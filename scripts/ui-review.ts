@@ -159,6 +159,8 @@ async function waitFor(url: string): Promise<void> {
 // Builds `dir` and serves it on a free port while `whileUp` runs. One server at a time: both would
 // claim the same inspector port.
 async function serve(dir: string, whileUp: (baseUrl: string) => Promise<void>): Promise<void> {
+	// A fresh database: setup is refused once any passkey exists (an e2e run leaves one).
+	rmSync(join(dir, ".cloudflare/state/v3/d1"), { recursive: true, force: true });
 	run("pnpm", ["db:migrate:local"], dir);
 	run("pnpm", ["build", "--mode", "test"], dir);
 	const port = await freePort();
