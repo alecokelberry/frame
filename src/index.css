@@ -320,6 +320,30 @@
 		@apply font-sans antialiased;
 		-webkit-tap-highlight-color: transparent;
 		text-size-adjust: 100%;
+		/* No pull-to-refresh or page rubber band over the app; inner scrollers contain their own. */
+		overscroll-behavior-y: none;
+	}
+	/* Taps respond at once (no double-tap-zoom wait), and long-press doesn't select control text. */
+	a,
+	button,
+	[role="button"],
+	[role="menuitem"],
+	[role="menuitemradio"] {
+		touch-action: manipulation;
+	}
+	button,
+	[role="button"] {
+		-webkit-user-select: none;
+		user-select: none;
+		-webkit-touch-callout: none;
+	}
+	h1,
+	h2,
+	h3 {
+		text-wrap: balance;
+	}
+	p {
+		text-wrap: pretty;
 	}
 	::selection {
 		background: color-mix(in oklch, var(--primary) 35%, transparent);

@@ -94,4 +94,4 @@ How to connect:
 
 ## Status
 
-All seven slices are done and live at https://frame.alecokelberry.workers.dev; Alec confirmed on 2026-12-20 that sign-in through Cloudflare Access and the `/mcp` connector work. Git history has the detail of each slice. Next: ask Alec.
+All seven slices are done and live at https://frame.alecokelberry.workers.dev; Alec confirmed on 2026-12-20 that sign-in through Cloudflare Access and the `/mcp` connector work. Git history has the detail of each slice. The Issues prototype (sidebar Search, New issue, Pinned and Recents with filters, `/issues`) is front end only: made-up data in the query cache (`src/lib/issues.ts`), so a reload resets it. Next: ask Alec.

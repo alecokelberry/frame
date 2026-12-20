@@ -35,4 +35,7 @@ document.head.append(
 	}),
 );
 
-afterEach(cleanup);
+afterEach(() => {
+	cleanup();
+	localStorage.clear();
+});
