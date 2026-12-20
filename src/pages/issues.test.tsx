@@ -34,7 +34,8 @@ it("searches and filters the list", async () => {
 it("creates an issue from the sidebar, opens it and lists it as recent", async () => {
 	const user = userEvent.setup();
 	renderApp("/");
-	await user.click(await screen.findByRole("button", { name: "New issue" }));
+	await screen.findByRole("heading", { level: 1 });
+	await user.click(nth(screen.getAllByRole("button", { name: "New issue" }), 0));
 	const dialog = await screen.findByRole("dialog", { name: "New issue" });
 	await user.type(within(dialog).getByRole("textbox", { name: "Title" }), "Printer is jammed");
 	await user.click(within(dialog).getByRole("button", { name: "Create issue" }));
@@ -77,7 +78,7 @@ it("collapses the Recents section", async () => {
 	expect(screen.queryByRole("list", { name: "Recent issues" })).toBeNull();
 });
 
-it("searches issues and projects from the sidebar", async () => {
+it("searches issues from the sidebar", async () => {
 	const user = userEvent.setup();
 	renderApp("/");
 	await user.click(await screen.findByRole("button", { name: "Search" }));
@@ -86,6 +87,19 @@ it("searches issues and projects from the sidebar", async () => {
 	expect(
 		await screen.findByRole("heading", { level: 1, name: "Add a dark roast to the coffee order" }),
 	).toBeTruthy();
+});
+
+it("opens search with Ctrl+K, and not on top of another dialog", async () => {
+	const user = userEvent.setup();
+	renderApp("/issues");
+	await screen.findByRole("heading", { level: 1, name: "Issues" });
+	await user.keyboard("{Control>}k{/Control}");
+	expect(await screen.findByRole("dialog", { name: "Search" })).toBeTruthy();
+	await user.keyboard("{Escape}");
+	await user.click(nth(screen.getAllByRole("button", { name: "New issue" }), 0));
+	await screen.findByRole("dialog", { name: "New issue" });
+	await user.keyboard("{Control>}k{/Control}");
+	expect(screen.queryByRole("dialog", { name: "Search" })).toBeNull();
 });
 
 it("keeps the list's filters in the URL, so coming back from an issue shows the same view", async () => {

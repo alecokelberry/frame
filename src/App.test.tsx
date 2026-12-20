@@ -12,32 +12,25 @@ beforeEach(() => {
 	return () => vi.unstubAllGlobals();
 });
 
-it("names every sidebar control and marks Home as the current page", async () => {
+it("opens on Issues, with search, New issue and the account in the sidebar", async () => {
 	renderApp("/");
-	expect(await screen.findByRole("heading", { level: 1, name: "Welcome back, Sam" })).toBeTruthy();
-	for (const name of ["Home", "Issues", "Projects"]) {
-		expect(screen.getByRole("link", { name })).toBeTruthy();
+	expect(await screen.findByRole("heading", { level: 1, name: "Issues" })).toBeTruthy();
+	const issues = screen.getByRole("link", { name: "Issues" });
+	expect(issues.getAttribute("aria-current")).toBe("page");
+	for (const name of ["Search", "New issue"]) {
+		expect(screen.getAllByRole("button", { name }).length).toBeGreaterThan(0);
 	}
-	for (const name of ["New issue", "Inbox", "People", "Handbook"]) {
-		expect(screen.getByRole("button", { name })).toBeTruthy();
+	// Nothing else is in the nav until it has a page.
+	for (const name of ["Home", "Inbox", "People", "Handbook", "Projects"]) {
+		expect(screen.queryByRole("link", { name })).toBeNull();
+		expect(screen.queryByRole("button", { name })).toBeNull();
 	}
-	expect(screen.getByRole("link", { name: "Home" }).getAttribute("aria-current")).toBe("page");
-	expect(screen.getByRole("link", { name: "Projects" }).hasAttribute("aria-current")).toBe(false);
-});
-
-it("goes to Projects from the sidebar and marks it current", async () => {
-	const user = userEvent.setup();
-	renderApp("/");
-	await user.click(await screen.findByRole("link", { name: "Projects" }));
-	expect(await screen.findByRole("heading", { level: 1, name: "Projects" })).toBeTruthy();
-	expect(screen.getByRole("link", { name: "Projects" }).getAttribute("aria-current")).toBe("page");
-	expect(screen.getByRole("link", { name: "Home" }).hasAttribute("aria-current")).toBe(false);
 });
 
 it("collapses and expands the sidebar from its toggle", async () => {
 	const user = userEvent.setup();
 	const { container } = renderApp("/");
-	await screen.findByRole("link", { name: "Home" });
+	await screen.findByRole("link", { name: "Issues" });
 	const state = () => container.querySelector("[data-state]")?.getAttribute("data-state");
 	expect(state()).toBe("expanded");
 	const toggle = nth(screen.getAllByRole("button", { name: "Toggle Sidebar" }), 0);

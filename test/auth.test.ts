@@ -66,7 +66,7 @@ describe("Cloudflare Access", () => {
 	});
 
 	it("guards every /api route, not just /api/me", async () => {
-		for (const path of ["/api/status", "/api/projects", "/api/nope"]) {
+		for (const path of ["/api/projects", "/api/nope"]) {
 			expect((await exports.default.fetch(`${live}${path}`)).status).toBe(401);
 		}
 	});

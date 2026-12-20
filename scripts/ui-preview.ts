@@ -10,7 +10,7 @@ import pixelmatch from "pixelmatch";
 import { PNG } from "pngjs";
 
 const screens = [
-	{ name: "home", path: "/" },
+	{ name: "issues", path: "/issues" },
 	{ name: "projects", path: "/projects" },
 	{ name: "design", path: "/design" },
 ];

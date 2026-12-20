@@ -9,16 +9,6 @@ const client = hc<AppType>("http://localhost", {
 		exports.default.fetch(new Request(input, init)),
 });
 
-it("answers /api/status with a message and the time it was served", async () => {
-	const before = Date.now();
-	const response = await client.api.status.$get();
-	expect(response.status).toBe(200);
-	expect(response.headers.get("content-type")).toMatch(/^application\/json/);
-	const body = await response.json();
-	expect(body.message).toBe("Hello from Frame");
-	expect(Date.parse(body.servedAt)).toBeGreaterThanOrEqual(before - 1000);
-});
-
 it("answers unknown /api paths with a JSON 404", async () => {
 	const response = await exports.default.fetch("http://localhost/api/nope");
 	expect(response.status).toBe(404);
