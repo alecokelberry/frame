@@ -16,6 +16,7 @@ import { z } from "zod";
 import { IssuePage } from "@/pages/issue";
 import { IssuesPage } from "@/pages/issues";
 import { ProjectsPage } from "@/pages/projects";
+import { AccountSettings, GeneralSettings, SettingsLayout } from "@/pages/settings";
 
 declare module "@tanstack/react-router" {
 	interface StaticDataRouteOption {
@@ -71,10 +72,40 @@ const issueRoute = createRoute({
 	component: IssuePage,
 });
 
+const settingsRoute = createRoute({
+	getParentRoute: () => rootRoute,
+	path: "/settings",
+	component: SettingsLayout,
+	staticData: { title: "Settings" },
+});
+
+// /settings itself opens on General.
+const settingsIndexRoute = createRoute({
+	getParentRoute: () => settingsRoute,
+	path: "/",
+	beforeLoad: () => {
+		// oxlint-disable-next-line typescript/only-throw-error
+		throw redirect({ to: "/settings/general", replace: true });
+	},
+});
+
+const settingsGeneralRoute = createRoute({
+	getParentRoute: () => settingsRoute,
+	path: "general",
+	component: GeneralSettings,
+});
+
+const settingsAccountRoute = createRoute({
+	getParentRoute: () => settingsRoute,
+	path: "account",
+	component: AccountSettings,
+});
+
 const routeTree = rootRoute.addChildren([
 	homeRoute,
 	issuesRoute.addChildren([issuesIndexRoute, issueRoute]),
 	projectsRoute,
+	settingsRoute.addChildren([settingsIndexRoute, settingsGeneralRoute, settingsAccountRoute]),
 ]);
 
 export function createAppRouter(history?: RouterHistory) {
