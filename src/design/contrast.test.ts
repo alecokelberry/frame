@@ -2,9 +2,19 @@ import { describe, expect, it } from "vite-plus/test";
 
 import { contrast, pairs, toHex } from "./contrast";
 import { readTokens, splitMoreContrast } from "./tokens";
+import type { Theme } from "./tokens";
 import css from "../index.css?raw";
 import boot from "../theme/boot.js?raw";
 import { themeColors } from "../theme/theme";
+
+const tokenNames = (theme: Theme) => [...readTokens(css, theme).keys()].sort();
+
+function changedByMore(theme: Theme) {
+	const normal = readTokens(css, theme);
+	return [...readTokens(css, theme, "more")]
+		.flatMap(([name, value]) => (value === normal.get(name) ? [] : [name]))
+		.sort();
+}
 
 describe("contrast math", () => {
 	it("matches WCAG's black-on-white maximum", () => {
@@ -29,15 +39,9 @@ describe("reading tokens", () => {
 	});
 
 	it("defines the same tokens in both themes, and in the higher-contrast overrides", () => {
-		const names = (theme: "light" | "dark") => [...readTokens(css, theme).keys()].sort();
-		expect(names("dark")).toEqual(names("light"));
-		const changed = (theme: "light" | "dark") =>
-			[...readTokens(css, theme, "more")]
-				.filter(([name, value]) => value !== readTokens(css, theme).get(name))
-				.map(([name]) => name)
-				.sort();
-		expect(changed("dark")).toEqual(changed("light"));
-		expect(changed("light").length).toBeGreaterThan(0);
+		expect(tokenNames("dark")).toEqual(tokenNames("light"));
+		expect(changedByMore("dark")).toEqual(changedByMore("light"));
+		expect(changedByMore("light").length).toBeGreaterThan(0);
 	});
 });
 

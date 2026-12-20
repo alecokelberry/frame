@@ -99,7 +99,9 @@ export function readThemeBlock(css: string) {
 
 // The first `:root { ... }` block: the primitive ramps and motion durations.
 export function readPrimitives(css: string) {
-	const [first] = blocks(splitMoreContrast(css).base).filter(({ selector }) => selector === ":root");
+	const [first] = blocks(splitMoreContrast(css).base).filter(
+		({ selector }) => selector === ":root",
+	);
 	return declarations(first?.body ?? "");
 }
 

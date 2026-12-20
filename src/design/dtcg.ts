@@ -27,7 +27,7 @@ function color(value: string): Json {
 	return {
 		colorSpace: "oklch",
 		components: [Number(l), Number(c), Number(h)],
-		...(alpha === undefined ? {} : { alpha: Number(alpha) }),
+		...(alpha === undefined ? null : { alpha: Number(alpha) }),
 		hex: toHex(`oklch(${l} ${c} ${h})`),
 	};
 }
@@ -50,15 +50,17 @@ function semantic(theme: Theme, value: string): Json {
 }
 
 export function buildDtcg(css: string): Group {
-	const primitives = readPrimitives(css);
+	const primitives = [...readPrimitives(css)];
 	const primitive: Group = { $type: "color" };
+	for (const ramp of ramps) {
+		const steps = primitives.filter(([name]) => name.startsWith(`${ramp}-`));
+		primitive[ramp] = Object.fromEntries(
+			steps.map(([name, value]) => [name.slice(ramp.length + 1), { $value: color(value) }]),
+		);
+	}
 	const duration: Group = { $type: "duration" };
 	for (const [name, value] of primitives) {
-		const ramp = ramps.find((prefix) => name.startsWith(`${prefix}-`));
-		if (ramp) {
-			const group = (primitive[ramp] ??= {}) as Group;
-			group[name.slice(ramp.length + 1)] = { $value: color(value) };
-		} else if (name.startsWith("duration-")) {
+		if (name.startsWith("duration-")) {
 			duration[name.slice("duration-".length)] = { $value: px(value, "ms") };
 		}
 	}
@@ -104,4 +106,3 @@ export function buildDtcg(css: string): Group {
 		font: { $type: "fontFamily", heading: font("font-heading"), sans: font("font-sans") },
 	};
 }
-

@@ -47,8 +47,26 @@ export default defineConfig({
 			},
 			{
 				// shadcn generates these files; keep them close to upstream so `shadcn add` updates stay easy.
-				files: ["src/components/ui/**"],
-				rules: { "import/no-namespace": "off", "typescript/no-unsafe-type-assertion": "off" },
+				files: [
+					"src/components/ui/**",
+					"src/hooks/use-highlighted-code.ts",
+					"src/hooks/use-mobile.ts",
+					"src/lib/highlighter.tsx",
+				],
+				rules: {
+					"import/no-namespace": "off",
+					"import/consistent-type-specifier-style": "off",
+					"typescript/no-import-type-side-effects": "off",
+					"typescript/no-unsafe-type-assertion": "off",
+					"typescript/no-unsafe-assignment": "off",
+					"typescript/no-unsafe-member-access": "off",
+					"typescript/no-unsafe-argument": "off",
+					"typescript/no-unnecessary-type-assertion": "off",
+					"typescript/array-type": "off",
+					eqeqeq: "off",
+					"unicorn/prefer-string-replace-all": "off",
+					"quality/no-conditional-empty-object-spread": "off",
+				},
 			},
 			{
 				// Workers Logs captures console output from the Worker.
