@@ -42,8 +42,20 @@ My own small version of an internal company app, built to learn. I'm a junior en
 - Use the Cloudflare connector for account-side work. Use the cf CLI to build and deploy.
 - If something needs me to sign in, stop and tell me what to click. Never ask me to paste a token.
 
+## Checks
+
+| Command              | What it runs                                                  |
+| -------------------- | ------------------------------------------------------------- |
+| `pnpm run check`     | Format, lint and types for the Worker, app, tests and configs |
+| `pnpm run typecheck` | Types only                                                    |
+| `pnpm test`          | Vitest: the Worker (in workerd) and the UI (in jsdom)         |
+| `pnpm e2e`           | Playwright on the production build, desktop and phone         |
+
+CI (`.github/workflows/ci.yml`) runs check, test and e2e on every pull request and push to main. `main` only changes through a pull request whose `checks` job passed.
+
 ## Status
 
 - Slice 1 (Hello) is done: the Worker answers "Hello from Frame" on any path that isn't a page or asset.
 - Slice 2 (Shell) is done: a React app shell (sidebar, top bar, empty main area) served as static assets at https://frame.alecokelberry.workers.dev.
-- Next: slice 3 (Checks).
+- Slice 3 (Checks) is done: the tests, CI and the `main` ruleset above.
+- Next: slice 4 (Handshake).

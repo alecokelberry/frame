@@ -1,6 +1,27 @@
 import { cloudflareTest } from "@cloudflare/vitest-plugin";
+import react from "@vitejs/plugin-react";
 import { defineConfig } from "vite-plus";
 
 export default defineConfig({
-	plugins: [cloudflareTest({ config: true })],
+	test: {
+		projects: [
+			{
+				extends: false,
+				plugins: [cloudflareTest({ config: true })],
+				test: { name: "worker", include: ["test/**/*.test.ts"] },
+			},
+			{
+				extends: false,
+				plugins: [react()],
+				resolve: { alias: { "@": new URL("./src", import.meta.url).pathname } },
+				test: {
+					name: "ui",
+					include: ["src/**/*.test.tsx"],
+					environment: "jsdom",
+					setupFiles: ["./src/test/setup.ts"],
+					css: false,
+				},
+			},
+		],
+	},
 });
