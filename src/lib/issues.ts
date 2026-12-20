@@ -194,7 +194,6 @@ export const issueSorts = {
 export type IssueSort = keyof typeof issueSorts;
 
 export const activityWindows = { all: null, "1d": 1, "3d": 3, "7d": 7, "30d": 30 } as const;
-export type ActivityWindow = keyof typeof activityWindows;
 
 export const recentsViewSchema = z.object({
 	status: z.enum(["all", "open", "in_progress", "done"]),
