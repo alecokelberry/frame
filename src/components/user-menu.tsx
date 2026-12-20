@@ -29,7 +29,7 @@ export function UserMenu() {
 					<SidebarMenuButton
 						size="lg"
 						tooltip={email ?? "Account"}
-						aria-label={email ? `Account: ${email}` : "Account"}
+						aria-label={email ? undefined : "Account"}
 					/>
 				}
 			>
