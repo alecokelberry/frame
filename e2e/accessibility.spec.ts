@@ -33,6 +33,9 @@ test("forced colors keep borders and focus visible", async ({ page }) => {
 	await page.goto("/design");
 	const ringed = page.locator('[class~="ring-1"]').first();
 	await expect(ringed).toHaveCSS("outline-style", "solid");
-	await page.getByRole("button", { name: /^Theme:/ }).focus();
-	await expect(page.getByRole("button", { name: /^Theme:/ })).toHaveCSS("outline-style", "solid");
+	await page.getByRole("button", { name: "Dark theme", exact: true }).focus();
+	await expect(page.getByRole("button", { name: "Dark theme", exact: true })).toHaveCSS(
+		"outline-style",
+		"solid",
+	);
 });

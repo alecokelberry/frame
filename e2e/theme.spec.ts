@@ -3,8 +3,8 @@ import { expect, test } from "./fixtures";
 
 test("a chosen theme is saved and applied before the first paint", async ({ page }) => {
 	await page.goto("/");
-	await page.getByRole("button", { name: "Theme: System" }).click();
-	await page.getByRole("menuitemradio", { name: "Dark" }).click();
+	await page.emulateMedia({ colorScheme: "light" });
+	await page.getByRole("button", { name: "Dark theme", exact: true }).click();
 	await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
 
 	// Empty the app's scripts: only the inline boot script can set the theme now.
@@ -18,7 +18,7 @@ test("a chosen theme is saved and applied before the first paint", async ({ page
 
 test("a keyboard user sees a focus outline", async ({ page }) => {
 	await page.goto("/");
-	const themeButton = page.getByRole("button", { name: /^Theme:/ });
+	const themeButton = page.getByRole("button", { name: "Dark theme", exact: true });
 	await themeButton.focus();
 	await page.keyboard.press("Shift+Tab");
 	await page.keyboard.press("Tab");
@@ -35,6 +35,6 @@ test("fits a phone without sideways scrolling, with touch-sized controls", async
 	await page.goto("/projects");
 	await expect(page.getByRole("heading", { level: 1, name: "Projects" })).toBeVisible();
 	expect(await page.evaluate("document.documentElement.scrollWidth")).toBe(390);
-	const box = await page.getByRole("button", { name: /^Theme:/ }).boundingBox();
+	const box = await page.getByRole("button", { name: "Dark theme", exact: true }).boundingBox();
 	expect(box?.height).toBeGreaterThanOrEqual(40);
 });
