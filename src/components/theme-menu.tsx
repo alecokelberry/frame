@@ -1,6 +1,8 @@
 // The theme switcher in the top bar: a menu with System, Light and Dark.
 import { MonitorIcon, MoonIcon, SunIcon } from "lucide-react";
 
+import { ThemeIcon } from "@/components/theme-icon";
+
 import { Button } from "@/components/ui/button";
 import {
 	DropdownMenu,
@@ -39,7 +41,7 @@ export function ThemeMenu() {
 					/>
 				}
 			>
-				<current.icon />
+				<ThemeIcon />
 			</DropdownMenuTrigger>
 			<DropdownMenuContent align="end" className="w-40">
 				<DropdownMenuRadioGroup
