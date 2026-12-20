@@ -1,0 +1,48 @@
+# Frame
+
+You're taking over my project "Frame". Save this brief as CLAUDE.md in the repo and keep it current.
+
+## What it is
+
+My own small version of an internal company app, built to learn. I'm a junior engineer. You write the code; I direct and review.
+
+## How we work
+
+- One small slice at a time. Nothing beyond the slice.
+- Explain each decision in one plain sentence.
+- Check current docs before each slice. Use latest stable versions.
+- If a step fails, show the error and your fix first.
+- Stop after each slice and tell me what's next.
+
+## Stack (add each piece only when its slice needs it)
+
+- Platform: Cloudflare Workers, cf CLI, D1
+- Language: TypeScript strict, Vite, pnpm
+- API: Hono, Drizzle, Zod
+- Screens: React, TanStack Router + Query, TanStack DB
+- UI: shadcn on the UI SDK base, Tailwind, my own tokens
+- Login: Cloudflare Access first, Better Auth later
+- Checks: types, Vitest, Playwright, then fast-check and Stryker
+- Agents: MCP server via Cloudflare's Agents SDK
+
+## Slices
+
+1. Hello: Worker returns "Hello from Frame", deployed
+2. Shell: sidebar, top bar, empty main area
+3. Checks: types, lint, tests, CI, repo rules
+4. Handshake: a screen calls the API with shared types
+5. First table: D1, migrations, one list screen
+6. Login
+7. MCP
+
+## Rules
+
+- Public GitHub repo named "frame". Never commit secrets, keys or real data. Made-up sample data only.
+- Cloudflare free plan. Ask before anything paid.
+- Use the Cloudflare connector for account-side work. Use the cf CLI to build and deploy.
+- If something needs me to sign in, stop and tell me what to click. Never ask me to paste a token.
+
+## Status
+
+- Slice 1 (Hello) is done: live at https://frame.alecokelberry.workers.dev; `pnpm run check` and `pnpm test` pass.
+- Next: slice 2 (Shell).
