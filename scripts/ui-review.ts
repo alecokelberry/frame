@@ -1,7 +1,7 @@
 // Review UI changes on this Mac, without waiting for CI: `pnpm review [--base <ref>] [--out <dir>]`.
 // It builds the base (default origin/main) and this checkout, then writes to .ui-review/:
 //   compare/   one image per changed screen: before on the left, after on the right
-//   flows/     short GIFs of the key interactions, before and after (phone and desktop)
+//   flows/     short MP4 videos of the key interactions, before and after (phone and desktop)
 //   summary.md what changed
 // A session attaches these files to its reply. To cover a new screen, add it to `screens` in
 // ui-shots.ts; to cover a new interaction, add it to `flows` below.
@@ -28,7 +28,7 @@ import { compare, shots } from "./ui-shots.ts";
 type Flow = { name: string; run: (page: Page, mobile: boolean) => Promise<void> };
 
 // Key interactions, recorded on both builds. A flow that fails on the base (say the feature is new)
-// just has no "before" GIF.
+// just has no "before" video.
 const flows: Array<Flow> = [
 	{
 		name: "new-issue",
@@ -77,8 +77,8 @@ const flows: Array<Flow> = [
 ];
 
 const flowDevices = [
-	{ name: "phone", viewport: { width: 390, height: 844 }, mobile: true, gifWidth: 390 },
-	{ name: "desktop", viewport: { width: 1280, height: 800 }, mobile: false, gifWidth: 960 },
+	{ name: "phone", viewport: { width: 390, height: 844 }, mobile: true, videoWidth: 390 },
+	{ name: "desktop", viewport: { width: 1280, height: 800 }, mobile: false, videoWidth: 960 },
 ] as const;
 
 const { values } = parseArgs({
@@ -170,7 +170,8 @@ async function recordFlows(baseUrl: string, dir: string): Promise<void> {
 				await context.close();
 				const source = await video?.path();
 				if (failure === undefined && source !== undefined) {
-					const filter = `fps=12,scale=${device.gifWidth}:-1:flags=lanczos,split[a][b];[a]palettegen[p];[b][p]paletteuse`;
+					// H.264 in yuv420p with the index up front plays inline on iOS; the sizes must be even.
+					const filter = `fps=30,scale=${device.videoWidth}:-2:flags=lanczos,format=yuv420p`;
 					run(
 						"ffmpeg",
 						[
@@ -181,7 +182,14 @@ async function recordFlows(baseUrl: string, dir: string): Promise<void> {
 							source,
 							"-vf",
 							filter,
-							join(dir, `${flow.name}-${device.name}.gif`),
+							"-c:v",
+							"libx264",
+							"-crf",
+							"23",
+							"-movflags",
+							"+faststart",
+							"-an",
+							join(dir, `${flow.name}-${device.name}.mp4`),
 						],
 						root,
 					);

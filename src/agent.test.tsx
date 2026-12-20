@@ -2,7 +2,7 @@ import { screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, expect, it, vi } from "vite-plus/test";
 
-import { allowStep, startAgent } from "@/agent";
+import { startAgent } from "@/agent";
 import { renderApp } from "@/test/render";
 
 let stop: (() => void) | undefined;
@@ -55,41 +55,14 @@ it("registers its tools with the browser's WebMCP", async () => {
 	expect([...tools.keys()].toSorted()).toEqual(["act", "query", "snapshot"]);
 });
 
-it("marks Sign out as something only the person does", async () => {
+it("leaves every control to the agent, Sign out included", async () => {
 	const user = userEvent.setup();
 	renderApp("/issues");
 	const started = startAgent();
 	stop = started.stop;
 	await user.click(await screen.findByRole("button", { name: /Account|^dev|@/ }));
-	const signOut = await screen.findByRole("menuitem", { name: "Sign out" });
-	expect(signOut.closest("[data-agent-confirm]")?.getAttribute("data-agent-confirm")).toBe(
-		"Signs you out of Frame",
-	);
-});
-
-it("runs a browser agent's steps, except those marked for a person", () => {
-	expect(allowStep({})).toBe(true);
-	expect(allowStep({ confirm: "Signs you out of Frame" })).toBe(false);
-});
-
-it("refuses a browser agent's request to press Sign out", async () => {
-	const tools = new Map<string, Tool>();
-	Object.defineProperty(document, "modelContext", {
-		configurable: true,
-		value: {
-			registerTool: async (tool: Tool) => {
-				tools.set(tool.name, tool);
-			},
-		},
-	});
-	const user = userEvent.setup();
-	renderApp("/issues");
-	stop = startAgent().stop;
-	await user.click(await screen.findByRole("button", { name: /^dev@frame\.test|^Account/ }));
 	await screen.findByRole("menuitem", { name: "Sign out" });
-	const result = await tools.get("act")?.execute({
-		steps: [{ ref: "Account", action: "press", args: ["Sign out"] }],
-	});
-	expect(result).toMatchObject({ ok: false });
-	expect(JSON.stringify(result)).toMatch(/person|refus|not allowed|declin/i);
+	const snapshot = started.agent.snapshot();
+	expect(snapshot.some((item) => item.label === "Account")).toBe(true);
+	expect(snapshot.filter((item) => item.confirm)).toEqual([]);
 });

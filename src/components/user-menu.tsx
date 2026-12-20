@@ -59,10 +59,7 @@ export function UserMenu() {
 						Settings
 					</DropdownMenuItem>
 					<DropdownMenuSeparator />
-					<DropdownMenuItem
-						render={<a href={signOutUrl} />}
-						data-agent-confirm="Signs you out of Frame"
-					>
+					<DropdownMenuItem render={<a href={signOutUrl} />}>
 						<LogOutIcon />
 						Sign out
 					</DropdownMenuItem>
