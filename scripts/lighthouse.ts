@@ -10,8 +10,10 @@ import { chromium } from "@playwright/test";
 import { launch } from "chrome-launcher";
 import lighthouse from "lighthouse";
 
-// Not 4190: browsers refuse to connect to that port.
-const port = 4195;
+import { freePort } from "./free-port.ts";
+
+// A free port, not a fixed one: other sessions on this Mac may be running servers too.
+const port = await freePort();
 // Scores are 0 to 1 (higher is better); the metrics are limits in ms (lower is better).
 // No SEO category: Frame sits behind a login and shouldn't be indexed. /design is the style guide,
 // a big page nobody waits on, and CI machines time it too unevenly, so only its accessibility and
