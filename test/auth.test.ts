@@ -203,4 +203,22 @@ describe("a signed-in user", () => {
 			user: { name: "ada@example.com" },
 		});
 	});
+
+	it("can change their name, trimmed, and /api/me shows it", async () => {
+		const cookie = sessionCookie(await claim());
+		const response = await post("/api/auth/update-user", { name: "  Ada King  " }, cookie);
+		expect(response.status).toBe(200);
+		const me = await get("/api/me", cookie);
+		expect(await me.json()).toMatchObject({ name: "Ada King", email: "ada@example.com" });
+	});
+
+	it("cannot make the name empty or longer than 100 characters", async () => {
+		const cookie = sessionCookie(await claim());
+		for (const name of ["   ", "x".repeat(101)]) {
+			const response = await post("/api/auth/update-user", { name }, cookie);
+			expect(response.status).toBe(400);
+		}
+		const me = await get("/api/me", cookie);
+		expect(await me.json()).toMatchObject({ name: "Ada Lovelace" });
+	});
 });

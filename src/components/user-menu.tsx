@@ -42,6 +42,7 @@ function useAccount() {
 
 	return {
 		email: me.data?.email,
+		name: me.data?.name,
 		failed: me.isError,
 		signOut: () => void signOut(),
 		addPasskey: () => void addPasskey(),
@@ -50,7 +51,7 @@ function useAccount() {
 }
 
 function AccountButton(props: ComponentProps<typeof SidebarMenuButton>) {
-	const { email, failed } = useAccount();
+	const { email, failed, name } = useAccount();
 	return (
 		<SidebarMenuButton
 			tooltip={email ?? "Account"}
@@ -61,7 +62,7 @@ function AccountButton(props: ComponentProps<typeof SidebarMenuButton>) {
 				aria-hidden="true"
 				className="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary text-xs font-semibold text-primary-foreground"
 			>
-				{email ? initials(email) : null}
+				{email ? initials(name || email) : null}
 			</span>
 			<span className="grid min-w-0 flex-1 leading-tight">
 				{email ? (

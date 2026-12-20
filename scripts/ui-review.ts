@@ -99,6 +99,26 @@ const flows: Array<Flow> = [
 			await page.waitForTimeout(800);
 		},
 	},
+	{
+		name: "edit-name",
+		// A different name on each device, so the second recording still has a change to save.
+		run: async (page, mobile) => {
+			await page.goto("/settings/account");
+			await page.getByRole("heading", { level: 1 }).waitFor();
+			await page.waitForTimeout(800);
+			const field = page.getByRole("textbox", { name: "Full name" });
+			await field.click();
+			await field.press("ControlOrMeta+a");
+			const target = mobile ? "Pat Preview" : "Sam Sample";
+			// Typing the name already saved (a second run on the same database) would change nothing.
+			const next = (await field.inputValue()) === target ? `${target} Jr` : target;
+			await field.pressSequentially(next, { delay: 80 });
+			await page.waitForTimeout(600);
+			await page.getByRole("button", { name: "Save" }).click();
+			await page.getByText("Saved").waitFor();
+			await page.waitForTimeout(1200);
+		},
+	},
 ];
 
 const flowDevices = [
