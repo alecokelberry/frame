@@ -100,9 +100,6 @@ import {
 	Drawer,
 	DrawerClose,
 	DrawerContent,
-	DrawerDescription,
-	DrawerFooter,
-	DrawerHeader,
 	DrawerTitle,
 	DrawerTrigger,
 } from "@/components/ui/drawer";
@@ -635,13 +632,11 @@ export function MoreOverlays() {
 					<Drawer>
 						<DrawerTrigger render={<Button variant="outline" />}>Open drawer</DrawerTrigger>
 						<DrawerContent>
-							<DrawerHeader>
+							<div className="flex flex-col gap-3 p-4">
 								<DrawerTitle>Filters</DrawerTitle>
-								<DrawerDescription>Narrow the list.</DrawerDescription>
-							</DrawerHeader>
-							<DrawerFooter>
+								<p className="text-sm text-muted-foreground">Narrow the list.</p>
 								<DrawerClose render={<Button variant="outline" />}>Close</DrawerClose>
-							</DrawerFooter>
+							</div>
 						</DrawerContent>
 					</Drawer>
 					<Popover>

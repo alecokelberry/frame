@@ -15,10 +15,10 @@ beforeEach(() => {
 it("names every sidebar control and marks Home as the current page", async () => {
 	renderApp("/");
 	expect(await screen.findByRole("heading", { level: 1, name: "Welcome back, Sam" })).toBeTruthy();
-	for (const name of ["Home", "Projects"]) {
+	for (const name of ["Home", "Issues", "Projects"]) {
 		expect(screen.getByRole("link", { name })).toBeTruthy();
 	}
-	for (const name of ["New", "Inbox", "People", "Handbook"]) {
+	for (const name of ["New issue", "Inbox", "People", "Handbook"]) {
 		expect(screen.getByRole("button", { name })).toBeTruthy();
 	}
 	expect(screen.getByRole("link", { name: "Home" }).getAttribute("aria-current")).toBe("page");
