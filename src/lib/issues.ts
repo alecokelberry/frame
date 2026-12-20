@@ -3,14 +3,15 @@
 // issue waits for the server, which chooses its number. The Recents view below only reshapes
 // the list the app already holds.
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { z } from "zod";
+// zod/mini: the same checks as zod in a fraction of the download.
+import { z } from "zod/mini";
 
 import { createIssue, getIssues, patchIssue } from "./api";
 import {
 	issuePriorities as priorityNames,
 	issueSorts as sortNames,
 	issueStatuses as statusNames,
-} from "../../worker/db/issue-schema";
+} from "../../worker/db/issue-values";
 import type { Issue, IssueChange } from "../../worker/db/issue-schema";
 
 export type { Issue };

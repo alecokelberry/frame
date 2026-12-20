@@ -5,7 +5,7 @@ import { index, integer, primaryKey, sqliteTable, text } from "drizzle-orm/sqlit
 import { z } from "zod";
 
 import { user } from "./auth-schema";
-import { issuePriorities, issueStatuses } from "./issue-schema";
+import { issuePriorities, issueStatuses } from "./issue-values";
 
 export const projectStatuses = ["on_track", "at_risk", "blocked", "done"] as const;
 

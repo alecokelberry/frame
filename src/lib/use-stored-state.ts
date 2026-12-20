@@ -1,9 +1,9 @@
 // useState that survives a reload: saved in localStorage and checked against a schema on
 // the way back in, so an old or hand-edited value can never break the app.
 import { useEffect, useState } from "react";
-import type { z } from "zod";
+import type { z } from "zod/mini";
 
-export function useStoredState<S extends z.ZodType>(
+export function useStoredState<S extends z.ZodMiniType>(
 	key: string,
 	schema: S,
 	fallback: z.infer<S>,

@@ -1,11 +1,9 @@
-// The shapes of an issue, with no database in them, so the app can import them as well as
-// the Worker: the allowed values, the issue as the API returns it, what a person can send to
-// file or change one, and how the list can be filtered. The `issues` table in schema.ts uses
-// the same allowed values.
+// The shapes of an issue, with no database in them, so the app can import their types as well
+// as the Worker: the issue as the API returns it, what a person can send to file or change
+// one, and how the list can be filtered.
 import { z } from "zod";
 
-export const issueStatuses = ["open", "in_progress", "done"] as const;
-export const issuePriorities = ["low", "medium", "high"] as const;
+import { issuePriorities, issueSorts, issueStatuses } from "./issue-values";
 
 const issueTitle = z.string().trim().min(1).max(120);
 const issueDescription = z.string().trim().max(2000);
@@ -42,8 +40,6 @@ export const issueChangeSchema = z
 	.partial()
 	.refine((change) => Object.keys(change).length > 0, "Change at least one field");
 export type IssueChange = z.infer<typeof issueChangeSchema>;
-
-export const issueSorts = ["updated", "created", "priority"] as const;
 
 // How the list can be narrowed and ordered. Everything is optional; `since` is an ISO time and
 // keeps issues updated at or after it, and `q` matches the id, title or description.

@@ -51,10 +51,10 @@ My own small version of an internal company app, built to learn. I'm a junior en
 | `pnpm run typecheck` | Types only                                                                                                                                                                                                    |
 | `pnpm test`          | Vitest: the Worker (workerd), the UI (jsdom), contrast (Node)                                                                                                                                                 |
 | `pnpm e2e`           | Playwright on the production build, desktop and phone, with axe scans (WCAG 2.2 AA) in light, dark and high contrast                                                                                          |
-| `pnpm mutate`        | Stryker mutation tests on auth, initials and theme (must score 99%+)                                                                                                                                          |
+| `pnpm mutate`        | Stryker mutation tests on auth, initials, time and theme (must score 99%+)                                                                                                                                    |
 | `pnpm tokens`        | Regenerate `tokens/frame.tokens.json` (DTCG 2025.10) from `src/index.css`                                                                                                                                     |
 | `pnpm knip`          | Unused files, exports and dependencies                                                                                                                                                                        |
-| `pnpm budget`        | Fails if a page's first load (gzipped JS and CSS, after `pnpm build`) passes `budgets.json`                                                                                                                   |
+| `pnpm budget`        | Fails if a page's first load (gzipped JS and CSS), the Worker's gzipped size or its startup time (`cf workers check`) passes `budgets.json` (run after `pnpm build`)                                          |
 | `pnpm lighthouse`    | Builds, serves and audits `/issues` and `/design` on a phone profile; fails below the scores or over the Web Vitals limits in `scripts/lighthouse.ts` (CI runs it; the limits tighten as the app gets faster) |
 
 ## Database
@@ -71,7 +71,7 @@ D1 database `frame-db`, id `6b6100e6-b11f-4478-be23-5d19fbd2fdad` (an identifier
 
 Worker tests apply the same migrations to a fresh local D1 on every run.
 
-CI (`.github/workflows/ci.yml`) runs check, skills check, knip, test and e2e on every pull request and push to main. `main` only changes through a pull request whose `checks` job passed.
+CI (`.github/workflows/ci.yml`) runs check, skills check, knip, test, mutation tests, e2e, Lighthouse and the budgets on every pull request and push to main; `.github/workflows/secrets.yml` scans the whole history for secrets with gitleaks (`.gitleaks.toml` holds the one allowed false positive). `main` only changes through a pull request whose `checks` job passed.
 
 ## Login
 

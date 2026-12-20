@@ -1,6 +1,7 @@
+import * as fc from "fast-check";
 import { expect, it } from "vite-plus/test";
 
-import { relativeTime } from "./time";
+import { fullDay, relativeTime, shortDay } from "./time";
 
 const now = Date.parse("2026-12-20T12:00:00Z");
 const ago = (ms: number) => new Date(now - ms).toISOString();
@@ -18,4 +19,49 @@ it("says how long ago in the largest sensible unit", () => {
 
 it("falls back to a date after a month", () => {
 	expect(relativeTime(ago(45 * day), now)).toMatch(/Nov/);
+});
+
+it("switches unit exactly at one minute, one hour, one day and thirty days", () => {
+	expect(relativeTime(ago(59_999), now)).toBe("just now");
+	expect(relativeTime(ago(minute), now)).toBe("1 minute ago");
+	expect(relativeTime(ago(hour - 1000), now)).toBe("60 minutes ago");
+	expect(relativeTime(ago(hour), now)).toBe("1 hour ago");
+	expect(relativeTime(ago(day - 1000), now)).toBe("24 hours ago");
+	expect(relativeTime(ago(day), now)).toBe("yesterday");
+	expect(relativeTime(ago(30 * day - 1000), now)).toBe("30 days ago");
+	expect(relativeTime(ago(30 * day), now)).toBe(shortDay.format(new Date(ago(30 * day))));
+});
+
+it("reads the future the same way", () => {
+	expect(relativeTime(ago(-20_000), now)).toBe("just now");
+	expect(relativeTime(ago(-5 * minute), now)).toBe("in 5 minutes");
+	expect(relativeTime(ago(-2 * hour), now)).toBe("in 2 hours");
+	expect(relativeTime(ago(-day), now)).toBe("tomorrow");
+	expect(relativeTime(ago(-3 * day), now)).toBe("in 3 days");
+});
+
+it("is 'just now' for every gap under a minute and never for a longer one", async () => {
+	await fc.assert(
+		fc.asyncProperty(fc.integer({ min: -3 * day, max: 3 * day }), async (offset) => {
+			const text = relativeTime(ago(offset), now);
+			expect(text === "just now").toBe(Math.abs(offset) < minute);
+		}),
+	);
+});
+
+it("never throws, and always answers with some text, for any valid date", async () => {
+	await fc.assert(
+		fc.asyncProperty(
+			fc.date({ min: new Date("2000-01-01"), max: new Date("2100-01-01"), noInvalidDate: true }),
+			async (date) => {
+				expect(relativeTime(date.toISOString(), now).length).toBeGreaterThan(0);
+			},
+		),
+	);
+});
+
+it("formats a full date with the time, and a short one without", () => {
+	const date = new Date(2026, 11, 20, 15, 30);
+	expect(fullDay.format(date)).toMatch(/Dec 20, 2026.*3:30\sPM/);
+	expect(shortDay.format(date)).toBe("Dec 20");
 });
