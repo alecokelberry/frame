@@ -3,6 +3,8 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { z } from "zod";
 
+import { dayGroup } from "./time";
+
 export const issueStatuses = {
 	open: { label: "Open", variant: "info" },
 	in_progress: { label: "In progress", variant: "warning" },
@@ -250,4 +252,23 @@ export function recentGroups(issues: Array<Issue>, view: RecentsView, limit = re
 					issues: shown.filter((issue) => issue.priority === priority),
 				}));
 	return groups.filter((group) => group.issues.length > 0);
+}
+
+// The Issues page's headings: a time bucket when sorted by a date, the priority when sorted by it.
+export function issueGroups(issues: Array<Issue>, sort: IssueSort, now = Date.now()) {
+	const sorted = [...issues].sort(issueSorts[sort].compare);
+	const groups: Array<{ label: string; issues: Array<Issue> }> = [];
+	for (const issue of sorted) {
+		const label =
+			sort === "priority"
+				? issuePriorities[issue.priority].label
+				: dayGroup(sort === "created" ? issue.createdAt : issue.updatedAt, now);
+		const last = groups.at(-1);
+		if (last?.label === label) {
+			last.issues.push(issue);
+		} else {
+			groups.push({ label, issues: [issue] });
+		}
+	}
+	return groups;
 }

@@ -23,3 +23,23 @@ export function relativeTime(iso: string, now = Date.now()) {
 	}
 	return shortDay.format(new Date(iso));
 }
+
+// The heading a date falls under in a list sorted by time, like claude.ai's Recents.
+export function dayGroup(iso: string, now = Date.now()) {
+	const startOfToday = new Date(now).setHours(0, 0, 0, 0);
+	const time = new Date(iso).getTime();
+	const days = Math.floor((startOfToday - time) / 86_400_000) + 1;
+	if (time >= startOfToday) {
+		return "Today";
+	}
+	if (days <= 1) {
+		return "Yesterday";
+	}
+	if (days <= 7) {
+		return "Previous 7 days";
+	}
+	if (days <= 30) {
+		return "Previous 30 days";
+	}
+	return "Older";
+}
