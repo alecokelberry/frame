@@ -1,95 +1,206 @@
+// Better Auth wired into the real Worker, against a fresh local D1: the setup code, the
+// session cookie, the sign-in check on /api, and the routes that must not exist.
 import { env, exports } from "cloudflare:workers";
-import { exportJWK, generateKeyPair, SignJWT } from "jose";
-import type { JWTPayload } from "jose";
-import { afterEach, describe, expect, it, vi } from "vite-plus/test";
+import { beforeEach, describe, expect, it } from "vite-plus/test";
 
-import config from "../cloudflare.config.ts";
+import { authFor } from "../worker/auth.ts";
 
-const team = env.TEAM_DOMAIN;
-const keys = await generateKeyPair("RS256");
-const otherKeys = await generateKeyPair("RS256");
-const jwks = { keys: [{ ...(await exportJWK(keys.publicKey)), kid: "k1", alg: "RS256" }] };
+const origin = "http://localhost";
+const code = env.SETUP_CODE ?? "";
+// The generated types leave the secret optional, because production gets it outside the config.
+const workerEnv = { ...env, BETTER_AUTH_SECRET: env.BETTER_AUTH_SECRET ?? "" };
 
-function token(claims: JWTPayload = {}, signWith = keys.privateKey) {
-	const now = Math.floor(Date.now() / 1000);
-	return new SignJWT({
-		email: "ada@example.com",
-		iss: team,
-		aud: env.POLICY_AUD,
-		iat: now,
-		exp: now + 300,
-		...claims,
-	})
-		.setProtectedHeader({ alg: "RS256", kid: "k1" })
-		.sign(signWith);
-}
-
-function serveTeamKeys() {
-	const realFetch = globalThis.fetch;
-	return vi.spyOn(globalThis, "fetch").mockImplementation((input, init) => {
-		const url = new Request(input).url;
-		if (url === `${team}/cdn-cgi/access/certs`) {
-			return Promise.resolve(Response.json(jwks));
-		}
-		return realFetch(input, init);
-	});
-}
-
-function me(host: string, jwt?: string) {
+function post(path: string, body: unknown, cookie?: string) {
 	return exports.default.fetch(
-		new Request(`${host}/api/me`, jwt ? { headers: { "cf-access-jwt-assertion": jwt } } : {}),
+		new Request(`${origin}${path}`, {
+			method: "POST",
+			headers: { "content-type": "application/json", origin, ...(cookie && { cookie }) },
+			body: JSON.stringify(body),
+		}),
 	);
 }
 
-const live = "https://frame.example.workers.dev";
+function get(path: string, cookie?: string) {
+	return exports.default.fetch(
+		new Request(`${origin}${path}`, cookie ? { headers: { cookie } } : {}),
+	);
+}
 
-afterEach(() => vi.restoreAllMocks());
+const claim = (body: Partial<{ code: string; email: string; name: string }> = {}) =>
+	post("/api/auth/setup/claim", {
+		code,
+		email: "Ada@Example.com",
+		name: "Ada Lovelace",
+		...body,
+	});
 
-describe("Cloudflare Access", () => {
-	it("lets a request with a valid Access token through as that user", async () => {
-		serveTeamKeys();
-		const response = await me(live, await token());
+// The session cookie (name=value) from a response, to send back like a browser would.
+function sessionCookie(response: Response) {
+	const cookie = response.headers.getSetCookie().find((c) => c.includes("session_token"));
+	return cookie?.split(";")[0] ?? "";
+}
+
+beforeEach(async () => {
+	await env.DB.batch(
+		["passkey", "session", "account", "verification", "rate_limit", "user"].map((table) =>
+			env.DB.prepare(`DELETE FROM ${table}`),
+		),
+	);
+});
+
+const attempt = (guess: string) =>
+	new Request(`${origin}/api/auth/setup/claim`, {
+		method: "POST",
+		headers: { "content-type": "application/json", origin },
+		body: JSON.stringify({ code: guess, email: "ada@example.com", name: "Ada" }),
+	});
+
+describe("the setup code", () => {
+	it("signs in whoever has it, as that email in lower case", async () => {
+		const response = await claim();
 		expect(response.status).toBe(200);
-		expect(await response.json()).toEqual({ email: "ada@example.com" });
+		expect(await response.json()).toMatchObject({
+			user: { email: "ada@example.com", name: "Ada Lovelace" },
+		});
+		const me = await get("/api/me", sessionCookie(response));
+		expect(me.status).toBe(200);
+		expect(await me.json()).toMatchObject({ email: "ada@example.com", name: "Ada Lovelace" });
 	});
 
-	it("refuses a request with no token", async () => {
-		const response = await me(live);
-		expect(response.status).toBe(401);
-		expect(await response.json()).toEqual({ error: "Sign in required" });
+	it("is refused when it is wrong, and makes no account", async () => {
+		const response = await claim({ code: `${code}x` });
+		expect(response.status).toBe(403);
+		expect(response.headers.getSetCookie()).toEqual([]);
+		expect((await env.DB.prepare("SELECT count(*) AS n FROM user").first<{ n: number }>())?.n).toBe(
+			0,
+		);
 	});
 
-	it("refuses a token signed with someone else's key", async () => {
-		serveTeamKeys();
-		vi.spyOn(console, "warn").mockImplementation(() => {});
-		expect((await me(live, await token({}, otherKeys.privateKey))).status).toBe(401);
+	it("is refused when no code is set, even an empty one", async () => {
+		const auth = authFor({ ...workerEnv, SETUP_CODE: undefined }, attempt(""));
+		for (const guess of ["", "x", "undefined"]) {
+			expect((await auth.handler(attempt(guess))).status).toBe(guess ? 403 : 400);
+		}
 	});
 
-	it("guards every /api route, not just /api/me", async () => {
-		for (const path of ["/api/projects", "/api/nope"]) {
-			expect((await exports.default.fetch(`${live}${path}`)).status).toBe(401);
+	it("refuses a bad email or an empty name", async () => {
+		expect((await claim({ email: "not-an-email" })).status).toBe(400);
+		expect((await claim({ name: "  " })).status).toBe(400);
+	});
+
+	it("can be used again until a passkey exists, then setup is closed to everyone", async () => {
+		const first = await claim();
+		const second = await claim();
+		expect(second.status).toBe(200);
+		const { user } = await first.json<{ user: { id: string } }>();
+		expect((await env.DB.prepare("SELECT count(*) AS n FROM user").first<{ n: number }>())?.n).toBe(
+			1,
+		);
+
+		await env.DB.prepare(
+			"INSERT INTO passkey (id, public_key, user_id, credential_id, counter, device_type, backed_up) VALUES ('k1', 'pk', ?, 'c1', 0, 'singleDevice', 0)",
+		)
+			.bind(user.id)
+			.run();
+		for (const email of ["ada@example.com", "someone.else@example.com"]) {
+			const refused = await claim({ email });
+			expect(refused.status).toBe(403);
+			expect(await refused.json()).toMatchObject({ code: "ALREADY_SET_UP" });
+		}
+		expect((await env.DB.prepare("SELECT count(*) AS n FROM user").first<{ n: number }>())?.n).toBe(
+			1,
+		);
+	});
+});
+
+describe("a signed-in request", () => {
+	it("reaches every /api route, and ends with sign out", async () => {
+		const cookie = sessionCookie(await claim());
+		for (const path of ["/api/projects", "/api/me"]) {
+			expect((await get(path, cookie)).status).toBe(200);
+		}
+		expect((await post("/api/auth/sign-out", {}, cookie)).status).toBe(200);
+		expect((await get("/api/me", cookie)).status).toBe(401);
+	});
+
+	it("is refused with a forged or someone else's cookie", async () => {
+		for (const cookie of ["better-auth.session_token=forged.value", "better-auth.session_token="]) {
+			expect((await get("/api/me", cookie)).status).toBe(401);
 		}
 	});
 });
 
-describe("the dev sign-in bypass", () => {
-	it("signs in the made-up dev user on localhost", async () => {
-		for (const host of ["http://localhost:4173", "http://127.0.0.1:8787", "http://[::1]:5173"]) {
-			const response = await me(host);
-			expect(response.status).toBe(200);
-			expect(await response.json()).toEqual({ email: "dev@frame.test" });
+describe("a request with no session", () => {
+	it("is refused on every /api route but Better Auth's own", async () => {
+		for (const path of ["/api/projects", "/api/me", "/api/nope"]) {
+			const response = await get(path);
+			expect(response.status).toBe(401);
+			expect(await response.json()).toEqual({ error: "Sign in required" });
 		}
 	});
 
-	it("is refused on any other host, even when set", async () => {
-		expect(env.DEV_USER_EMAIL).toBe("dev@frame.test");
-		expect((await me(live)).status).toBe(401);
-		expect((await me("https://localhost.example.com")).status).toBe(401);
+	it("can't start adding a passkey", async () => {
+		expect((await get("/api/auth/passkey/generate-register-options")).status).toBe(401);
 	});
 
-	it("is never set in the production config", () => {
-		const production = config({ mode: "production", isPreview: false });
-		expect(production.worker.env.DEV_USER_EMAIL).toBe(false);
-		expect(config({ mode: "test", isPreview: false }).worker.env.DEV_USER_EMAIL).toBeTruthy();
+	it("can ask for a passkey sign-in", async () => {
+		const response = await get("/api/auth/passkey/generate-authenticate-options");
+		expect(response.status).toBe(200);
+		expect(await response.json()).toMatchObject({
+			challenge: expect.any(String),
+			rpId: "localhost",
+		});
+	});
+});
+
+describe("what Better Auth must not offer", () => {
+	it.each(["/api/auth/sign-up/email", "/api/auth/sign-in/email"])(
+		"%s makes no account and no session",
+		async (path) => {
+			const response = await post(path, {
+				email: "a@b.co",
+				password: "correct horse battery",
+				name: "A",
+			});
+			expect(response.ok).toBe(false);
+			expect(response.headers.getSetCookie()).toEqual([]);
+			expect(
+				(await env.DB.prepare("SELECT count(*) AS n FROM user").first<{ n: number }>())?.n,
+			).toBe(0);
+		},
+	);
+});
+
+describe("in production", () => {
+	it("limits how often the setup code can be tried", async () => {
+		const live = "https://frame.example.workers.dev";
+		const request = () =>
+			new Request(`${live}/api/auth/setup/claim`, {
+				method: "POST",
+				headers: {
+					"content-type": "application/json",
+					origin: live,
+					"cf-connecting-ip": "203.0.113.9",
+				},
+				body: JSON.stringify({ code: "wrong", email: "ada@example.com", name: "Ada" }),
+			});
+		const auth = authFor({ ...workerEnv, APP_URL: live }, request());
+		const statuses: Array<number> = [];
+		for (let attempt = 0; attempt < 7; attempt++) {
+			statuses.push((await auth.handler(request())).status);
+		}
+		expect(statuses).toEqual([403, 403, 403, 403, 403, 429, 429]);
+	});
+});
+
+describe("a signed-in user", () => {
+	it("can start adding a passkey", async () => {
+		const cookie = sessionCookie(await claim());
+		const response = await get("/api/auth/passkey/generate-register-options", cookie);
+		expect(response.status).toBe(200);
+		expect(await response.json()).toMatchObject({
+			rp: { id: "localhost", name: "Frame" },
+			user: { name: "ada@example.com" },
+		});
 	});
 });

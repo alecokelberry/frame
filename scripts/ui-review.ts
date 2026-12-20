@@ -23,7 +23,7 @@ import { chromium } from "@playwright/test";
 import type { Page } from "@playwright/test";
 import { PNG } from "pngjs";
 
-import { compare, shots } from "./ui-shots.ts";
+import { compare, shots, signIn } from "./ui-shots.ts";
 
 type Flow = { name: string; run: (page: Page, mobile: boolean) => Promise<void> };
 
@@ -84,6 +84,31 @@ const flows: Array<Flow> = [
 			await page.waitForTimeout(900);
 			await switchTheme(page, "Light");
 			await page.waitForTimeout(900);
+		},
+	},
+	{
+		// The account menu, then Settings: the list on a phone, Account on desktop, then Appearance.
+		name: "account-and-settings",
+		run: async (page, mobile) => {
+			await page.goto("/issues");
+			await page.getByRole("heading", { level: 1 }).waitFor();
+			await page.waitForTimeout(600);
+			if (mobile) {
+				await page.getByRole("button", { name: "Toggle Sidebar" }).first().click();
+				await page.waitForTimeout(500);
+			}
+			await page.getByRole("button", { name: /^dev@frame\.test/ }).click();
+			await page.waitForTimeout(1000);
+			await page.getByRole(mobile ? "link" : "menuitem", { name: "Settings" }).click();
+			await page.getByRole("heading", { level: 1 }).waitFor();
+			await page.waitForTimeout(1000);
+			await page.getByRole("link", { name: "Appearance" }).click();
+			await page.getByRole("radio", { name: "Dark" }).waitFor();
+			await page.waitForTimeout(800);
+			await page.getByRole("radio", { name: "Dark" }).click();
+			await page.waitForTimeout(1000);
+			await page.getByRole("radio", { name: "Light" }).click();
+			await page.waitForTimeout(800);
 		},
 	},
 ];
@@ -171,6 +196,7 @@ async function recordFlows(baseUrl: string, dir: string): Promise<void> {
 					recordVideo: { dir: videos, size: device.viewport },
 				});
 				await context.addInitScript(() => localStorage.setItem("frame-theme", "light"));
+				await signIn(context, baseUrl);
 				const page = await context.newPage();
 				const video = page.video();
 				let failure: unknown;

@@ -55,14 +55,14 @@ it("registers its tools with the browser's WebMCP", async () => {
 	expect([...tools.keys()].toSorted()).toEqual(["act", "query", "snapshot"]);
 });
 
-it("leaves every control to the agent, Sign out included", async () => {
+it("leaves every control to the agent, Log out included", async () => {
 	const user = userEvent.setup();
 	renderApp("/issues");
 	const started = startAgent();
 	stop = started.stop;
 	await user.click(await screen.findByRole("button", { name: /Account|^dev|@/ }));
-	await screen.findByRole("menuitem", { name: "Sign out" });
+	await screen.findByRole("menuitem", { name: "Log out" });
 	const snapshot = started.agent.snapshot();
-	expect(snapshot.some((item) => item.label === "Account")).toBe(true);
+	expect(snapshot.some((item) => item.label === "dev@frame.test")).toBe(true);
 	expect(snapshot.filter((item) => item.confirm)).toEqual([]);
 });

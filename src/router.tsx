@@ -11,12 +11,18 @@ import {
 import type { RouterHistory } from "@tanstack/react-router";
 
 import { App } from "@/App";
+import { AuthGate } from "@/components/auth-gate";
 import { z } from "zod";
 
 import { IssuePage } from "@/pages/issue";
 import { IssuesPage } from "@/pages/issues";
 import { ProjectsPage } from "@/pages/projects";
-import { AccountSettings, GeneralSettings, SettingsLayout } from "@/pages/settings";
+import {
+	AccountSettings,
+	AppearanceSettings,
+	SettingsIndex,
+	SettingsLayout,
+} from "@/pages/settings";
 
 declare module "@tanstack/react-router" {
 	interface StaticDataRouteOption {
@@ -24,7 +30,14 @@ declare module "@tanstack/react-router" {
 	}
 }
 
-const rootRoute = createRootRoute({ component: App });
+// Nothing but the sign-in screen renders until /api/me says who is signed in.
+const rootRoute = createRootRoute({
+	component: () => (
+		<AuthGate>
+			<App />
+		</AuthGate>
+	),
+});
 
 // Frame opens on Issues.
 const homeRoute = createRoute({
@@ -79,20 +92,17 @@ const settingsRoute = createRoute({
 	staticData: { title: "Settings" },
 });
 
-// /settings itself opens on General.
+// /settings is the list of sections on a phone and opens the first one on desktop.
 const settingsIndexRoute = createRoute({
 	getParentRoute: () => settingsRoute,
 	path: "/",
-	beforeLoad: () => {
-		// oxlint-disable-next-line typescript/only-throw-error
-		throw redirect({ to: "/settings/general", replace: true });
-	},
+	component: SettingsIndex,
 });
 
-const settingsGeneralRoute = createRoute({
+const settingsAppearanceRoute = createRoute({
 	getParentRoute: () => settingsRoute,
-	path: "general",
-	component: GeneralSettings,
+	path: "appearance",
+	component: AppearanceSettings,
 });
 
 const settingsAccountRoute = createRoute({
@@ -105,7 +115,7 @@ const routeTree = rootRoute.addChildren([
 	homeRoute,
 	issuesRoute.addChildren([issuesIndexRoute, issueRoute]),
 	projectsRoute,
-	settingsRoute.addChildren([settingsIndexRoute, settingsGeneralRoute, settingsAccountRoute]),
+	settingsRoute.addChildren([settingsIndexRoute, settingsAppearanceRoute, settingsAccountRoute]),
 ]);
 
 export function createAppRouter(history?: RouterHistory) {
