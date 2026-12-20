@@ -39,7 +39,7 @@ My own small version of an internal company app, built to learn. I'm a junior en
 ## Rules
 
 - Public GitHub repo named "frame". Never commit secrets, keys or real data. Made-up sample data only.
-- Cloudflare free plan. Ask before anything paid.
+- Cloudflare free plan. Ask before anything paid. The account is on Zero Trust Free, Workers Free and D1 Free, with a card on file (Zero Trust asked for one), so usage past a free limit could be billed: enable nothing paid and add nothing metered without asking Alec.
 - Use the Cloudflare connector for account-side work. Use the cf CLI to build and deploy.
 - If something needs me to sign in, stop and tell me what to click. Never ask me to paste a token.
 
@@ -83,6 +83,8 @@ How to connect:
 
 ## Status
 
+All seven slices are done and live at https://frame.alecokelberry.workers.dev. Alec confirmed on 2026-12-20 that sign-in through Cloudflare Access works and that Claude connects to `/mcp` as a custom connector.
+
 - Slice 1 (Hello) is done: the Worker answered "Hello from Frame". Since slice 5 any non-`/api` path serves the app.
 - Slice 2 (Shell) is done: a React app shell (sidebar, top bar, empty main area) served as static assets at https://frame.alecokelberry.workers.dev.
 - Slice 3 (Checks) is done: the tests, CI and the `main` ruleset above.
@@ -91,4 +93,4 @@ How to connect:
 - Slice 5 (First table) is done: a `projects` table in D1 via Drizzle, `GET /api/projects` checked against one Zod schema shared with the app, and TanStack Router with Home (`/`) and Projects (`/projects`) wired to the sidebar.
 - Slice 6 (Login) is done: Access app "Frame" (team `shrill-sound-955c`, only Alec's email) guards the whole host, and the Worker checks its token on `/api/*`.
 - Slice 7 (MCP) is done: a read-only MCP server at `/mcp` behind the same login (see MCP above).
-- Next: all seven slices are done. Better Auth replaces Access when Frame needs its own accounts; Alec picks what comes next.
+- Next: ask Alec.
