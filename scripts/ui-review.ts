@@ -10,6 +10,7 @@ import {
 	existsSync,
 	mkdirSync,
 	mkdtempSync,
+	openSync,
 	readdirSync,
 	readFileSync,
 	rmSync,
@@ -23,6 +24,7 @@ import { chromium } from "@playwright/test";
 import type { Page } from "@playwright/test";
 import { PNG } from "pngjs";
 
+import { freePort } from "./free-port.ts";
 import { compare, shots, signIn } from "./ui-shots.ts";
 
 type Flow = { name: string; run: (page: Page, mobile: boolean) => Promise<void> };
@@ -128,6 +130,26 @@ const flows: Array<Flow> = [
 			await page.waitForTimeout(1200);
 		},
 	},
+	{
+		name: "edit-name",
+		// A different name on each device, so the second recording still has a change to save.
+		run: async (page, mobile) => {
+			await page.goto("/settings/account");
+			await page.getByRole("heading", { level: 1 }).waitFor();
+			await page.waitForTimeout(800);
+			const field = page.getByRole("textbox", { name: "Full name" });
+			await field.click();
+			await field.press("ControlOrMeta+a");
+			const target = mobile ? "Pat Preview" : "Sam Sample";
+			// Typing the name already saved (a second run on the same database) would change nothing.
+			const next = (await field.inputValue()) === target ? `${target} Jr` : target;
+			await field.pressSequentially(next, { delay: 80 });
+			await page.waitForTimeout(600);
+			await page.getByRole("button", { name: "Save" }).click();
+			await page.getByText("Saved").waitFor();
+			await page.waitForTimeout(1200);
+		},
+	},
 ];
 
 const flowDevices = [
@@ -171,31 +193,31 @@ async function waitFor(url: string): Promise<void> {
 	throw new Error(`Nothing answered at ${url}`);
 }
 
-// Builds `dir` and serves it on `port` while `whileUp` runs. One server at a time: both would claim the
-// same inspector port.
-async function serve(
-	dir: string,
-	port: number,
-	whileUp: (baseUrl: string) => Promise<void>,
-): Promise<void> {
+// Builds `dir` and serves it on a free port while `whileUp` runs. One server at a time: both would
+// claim the same inspector port.
+async function serve(dir: string, whileUp: (baseUrl: string) => Promise<void>): Promise<void> {
+	// A fresh database: setup is refused once any passkey exists (an e2e run leaves one).
+	rmSync(join(dir, ".cloudflare/state/v3/d1"), { recursive: true, force: true });
 	run("pnpm", ["db:migrate:local"], dir);
 	run("pnpm", ["build", "--mode", "test"], dir);
+	const port = await freePort();
 	const server = spawn("pnpm", ["exec", "vp", "preview", "--port", String(port), "--strictPort"], {
 		cwd: dir,
 		detached: true,
-		stdio: "ignore",
+		// The server's log, for when a screenshot can't connect.
+		stdio: ["ignore", openSync(join(out, `server-${port}.log`), "w"), "inherit"],
 	});
 	try {
 		const baseUrl = `http://localhost:${port}`;
 		await waitFor(baseUrl);
 		await whileUp(baseUrl);
 	} finally {
-		if (server.pid !== undefined) {
-			try {
+		try {
+			if (server.pid !== undefined) {
 				process.kill(-server.pid, "SIGTERM");
-			} catch {
-				// Already gone: the error that stopped it is the one worth seeing.
 			}
+		} catch {
+			// The server already stopped (its port was taken, say); the error that matters is above.
 		}
 		await sleep(1500);
 	}
@@ -297,11 +319,11 @@ try {
 	run("git", ["worktree", "add", "--detach", base, values.base], root);
 	run("pnpm", ["install", "--frozen-lockfile"], base);
 
-	await serve(base, 4181, async (url) => {
+	await serve(base, async (url) => {
 		await shots(url, beforeShots);
 		await recordFlows(url, join(out, "flows", "before"));
 	});
-	await serve(root, 4182, async (url) => {
+	await serve(root, async (url) => {
 		await shots(url, afterShots);
 		await recordFlows(url, join(out, "flows", "after"));
 	});
