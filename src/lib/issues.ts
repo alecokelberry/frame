@@ -1,7 +1,8 @@
 // Issues are a front-end prototype: made-up data held in the TanStack Query cache, so a
 // reload resets it. A real API would only replace these hooks.
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { z } from "zod";
+// zod/mini: the same checks as zod in a fraction of the download.
+import { z } from "zod/mini";
 
 import { dayGroup } from "./time";
 

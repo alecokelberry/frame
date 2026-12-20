@@ -3,6 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, expect, it, vi } from "vite-plus/test";
 
 import { jsonResponse, renderApp } from "@/test/render";
+import { z } from "zod";
 
 const desktopMatchMedia = window.matchMedia;
 
@@ -24,7 +25,9 @@ beforeEach(() => {
 		"fetch",
 		vi.fn((input: RequestInfo | URL) =>
 			String(input).includes("/api/me")
-				? Promise.resolve(jsonResponse({ email: "ada.lovelace@example.com" }))
+				? Promise.resolve(
+						jsonResponse({ id: "u1", email: "ada.lovelace@example.com", name: "Ada Lovelace" }),
+					)
 				: new Promise<Response>(() => {}),
 		),
 	);
@@ -82,4 +85,40 @@ it("moves between sections with the section list", async () => {
 	renderApp("/settings/account", { ask: true });
 	await user.click(await screen.findByRole("link", { name: "Appearance" }));
 	expect(await screen.findByRole("heading", { level: 2, name: "Theme" })).toBeTruthy();
+});
+
+it("saves a new full name, then asks /api/me again", async () => {
+	const user = userEvent.setup();
+	let name = "Ada Lovelace";
+	const fetchMock = vi.fn((input: RequestInfo | URL, init?: RequestInit) => {
+		const url = String(input);
+		if (url.includes("/api/auth/update-user")) {
+			name = z.object({ name: z.string() }).parse(JSON.parse(String(init?.body))).name;
+			return Promise.resolve(jsonResponse({ status: true }));
+		}
+		if (url.includes("/api/me")) {
+			return Promise.resolve(jsonResponse({ id: "u1", email: "ada.lovelace@example.com", name }));
+		}
+		return new Promise<Response>(() => {});
+	});
+	vi.stubGlobal("fetch", fetchMock);
+	renderApp("/settings/account", { ask: true });
+	const field = await screen.findByRole("textbox", { name: "Full name" });
+	expect(screen.queryByRole("button", { name: "Save" })).toBeNull();
+	await user.clear(field);
+	await user.type(field, "  Ada King ");
+	await user.click(screen.getByRole("button", { name: "Save" }));
+	expect(await screen.findByText("Saved")).toBeTruthy();
+	expect(name).toBe("Ada King");
+	expect(screen.getByRole<HTMLInputElement>("textbox", { name: "Full name" }).value).toBe(
+		"Ada King",
+	);
+});
+
+it("won't save an empty name", async () => {
+	const user = userEvent.setup();
+	renderApp("/settings/account", { ask: true });
+	const field = await screen.findByRole("textbox", { name: "Full name" });
+	await user.clear(field);
+	expect(screen.getByRole("button", { name: "Save" }).hasAttribute("disabled")).toBe(true);
 });

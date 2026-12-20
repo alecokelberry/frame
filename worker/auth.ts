@@ -106,6 +106,26 @@ function createAuth(env: AuthEnv, origin: string) {
 			storage: "database",
 			customRules: { "/setup/claim": { window: 60, max: 5 } },
 		},
+		// A name changed from Settings must be 1 to 100 characters, like the one made at setup.
+		databaseHooks: {
+			user: {
+				update: {
+					before: async (data) => {
+						if (data.name === undefined) {
+							return { data };
+						}
+						const name = z.string().trim().min(1).max(100).safeParse(data.name);
+						if (!name.success) {
+							throw APIError.from("BAD_REQUEST", {
+								code: "INVALID_NAME",
+								message: "A name is 1 to 100 characters",
+							});
+						}
+						return { data: { ...data, name: name.data } };
+					},
+				},
+			},
+		},
 		plugins: [
 			passkey({ rpID: new URL(origin).hostname, rpName: "Frame", origin }),
 			setupPlugin(env.SETUP_CODE),

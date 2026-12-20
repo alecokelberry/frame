@@ -7,6 +7,7 @@
 		"worker/access.ts",
 		"worker/auth-rules.ts",
 		"src/lib/initials.ts",
+		"src/lib/time.ts",
 		"src/theme/theme.ts"
 	],
 	"reporters": ["clear-text", "progress"],

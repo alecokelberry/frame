@@ -1,0 +1,8 @@
+# gitleaks reads this automatically. The one allowed path is a vendored skill whose docs show a
+# fake key ("sk-live-abc123...") as an example of what not to commit.
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Example of a bad config in a vendored skill's docs"
+paths = ['''\.claude/skills/workers-best-practices/references/configuration\.md''']
