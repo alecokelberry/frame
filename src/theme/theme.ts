@@ -76,3 +76,10 @@ function subscribe(listener: () => void) {
 export function useThemePreference(): ThemePreference {
 	return useSyncExternalStore(subscribe, getPreference);
 }
+
+// The theme in effect (System resolved), read from <html> so it matches what is painted.
+export function useTheme(): Theme {
+	return useSyncExternalStore(subscribe, () =>
+		document.documentElement.dataset.theme === "dark" ? "dark" : "light",
+	);
+}

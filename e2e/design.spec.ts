@@ -17,24 +17,27 @@ test("every contrast pair passes in both themes", async ({ page }) => {
 	const summary = page.getByRole("status").filter({ hasText: "pairs" });
 	await expect(summary).toHaveText(/^All \d+ pairs pass WCAG AA in the (light|dark) theme\.$/);
 
-	await page.getByRole("button", { name: /^Theme:/ }).click();
-	await page.getByRole("menuitemradio", { name: "Dark" }).click();
+	await page.emulateMedia({ colorScheme: "light" });
+	const toggle = page.getByRole("button", { name: "Dark theme", exact: true });
+	await toggle.click();
 	await expect(summary).toHaveText(/in the dark theme\.$/);
 	await expect(summary).toHaveText(/^All /);
 
-	await page.getByRole("menuitemradio", { name: "Light" }).click();
+	await toggle.click();
 	await expect(summary).toHaveText(/^All \d+ pairs pass WCAG AA in the light theme\.$/);
 });
 
 test("a chosen theme is saved and applied before the first paint", async ({ page }) => {
 	await page.goto("/");
-	await page.getByRole("button", { name: "Theme: System" }).click();
-	await page.getByRole("menuitemradio", { name: "Dark" }).click();
+	await page.emulateMedia({ colorScheme: "light" });
+	await page.getByRole("button", { name: "Dark theme", exact: true }).click();
 	await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
 
 	await page.goto("/design");
 	await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
-	await expect(page.getByRole("button", { name: "Theme: Dark" })).toBeVisible();
+	await expect(
+		page.getByRole("button", { name: "Dark theme", exact: true, pressed: true }),
+	).toBeVisible();
 	await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute("content", "#1c1a19");
 });
 
@@ -52,6 +55,6 @@ test("fits a phone without sideways scrolling, with touch-sized controls", async
 	test.skip(!isMobile, "Phone layout only");
 	await page.goto("/design");
 	expect(await page.evaluate("document.documentElement.scrollWidth")).toBe(390);
-	const box = await page.getByRole("button", { name: /^Theme:/ }).boundingBox();
+	const box = await page.getByRole("button", { name: "Dark theme", exact: true }).boundingBox();
 	expect(box?.height).toBeGreaterThanOrEqual(40);
 });

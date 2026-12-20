@@ -29,6 +29,18 @@ type Flow = { name: string; run: (page: Page, mobile: boolean) => Promise<void> 
 
 // Key interactions, recorded on both builds. A flow that fails on the base (say the feature is new)
 // just has no "before" video.
+// The base build has a theme menu, this checkout a one-tap toggle: handle both.
+async function switchTheme(page: Page, mode: "Dark" | "Light") {
+	const toggle = page.getByRole("button", { name: "Dark theme", exact: true });
+	if (await toggle.count()) {
+		await toggle.click();
+		return;
+	}
+	await page.getByRole("button", { name: /^Theme:/ }).click();
+	await page.waitForTimeout(400);
+	await page.getByRole("menuitemradio", { name: mode }).click();
+}
+
 const flows: Array<Flow> = [
 	{
 		name: "new-issue",
@@ -68,9 +80,9 @@ const flows: Array<Flow> = [
 				.getByRole("searchbox", { name: "Search issues" })
 				.pressSequentially("coffee", { delay: 70 });
 			await page.waitForTimeout(800);
-			await page.getByRole("button", { name: /^Theme:/ }).click();
-			await page.waitForTimeout(400);
-			await page.getByRole("menuitemradio", { name: "Dark" }).click();
+			await switchTheme(page, "Dark");
+			await page.waitForTimeout(900);
+			await switchTheme(page, "Light");
 			await page.waitForTimeout(900);
 		},
 	},
