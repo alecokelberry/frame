@@ -80,5 +80,5 @@ Dev sign-in bypass: outside production mode (`cf dev`, Vitest, e2e builds with `
 - Slice 4 (Handshake) is done: the Worker is a Hono app with `GET /api/status`; the home screen calls it through the typed Hono client (`hc<AppType>`) and TanStack Query.
 - Design system pass is done: layered tokens in `src/index.css` (primitives, semantic per `data-theme`, component), a System/Light/Dark menu saved in localStorage, gold restyle of every component, and a living style guide at `/design`. `src/design/contrast.test.ts` checks every color pair against WCAG AA.
 - Slice 5 (First table) is done: a `projects` table in D1 via Drizzle, `GET /api/projects` checked against one Zod schema shared with the app, and TanStack Router with Home (`/`) and Projects (`/projects`) wired to the sidebar.
-- Slice 6 (Login) is built on branch `slice-6-login`; it waits for Access to be turned on and its real ids.
-- Next: slice 6 merge and deploy, then slice 7 (MCP).
+- Slice 6 (Login) is done: Access app "Frame" (team `shrill-sound-955c`, only Alec's email) guards the whole host, and the Worker checks its token on `/api/*`.
+- Next: slice 7 (MCP).

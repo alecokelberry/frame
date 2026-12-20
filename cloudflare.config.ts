@@ -14,10 +14,14 @@ export default defineConfig(({ mode }) => ({
 			// Cloudflare Access: the team's sign-in domain and this app's audience tag (identifiers, not secrets).
 			TEAM_DOMAIN: bindings.text(
 				mode === "production"
-					? "https://TODO.cloudflareaccess.com"
+					? "https://shrill-sound-955c.cloudflareaccess.com"
 					: "https://frame-test.cloudflareaccess.com",
 			),
-			POLICY_AUD: bindings.text(mode === "production" ? "TODO" : "frame-test-aud"),
+			POLICY_AUD: bindings.text(
+				mode === "production"
+					? "8195c3b5acdfdd74cb4f3ca75c50187699c0f7c95ae4095dac0ad833dc659714"
+					: "frame-test-aud",
+			),
 			// DEV ONLY sign-in bypass: everyone on localhost is this made-up user. Never set in production.
 			DEV_USER_EMAIL: mode !== "production" && bindings.text("dev@frame.test"),
 		},
