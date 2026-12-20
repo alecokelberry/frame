@@ -1,0 +1,22 @@
+# Weekly updates for everything except the UI stack, which the Update UI stack workflow bumps daily.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    ignore:
+      - dependency-name: "@ui-sdk/*"
+      - dependency-name: shadcn
+      - dependency-name: "@tanstack/react-router"
+    groups:
+      minor-and-patch:
+        update-types: [minor, patch]
+    open-pull-requests-limit: 5
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      actions:
+        patterns: ["*"]
