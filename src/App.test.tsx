@@ -1,11 +1,21 @@
-import { render, screen } from "@testing-library/react";
+import { screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { expect, it } from "vite-plus/test";
+import { beforeEach, expect, it, vi } from "vite-plus/test";
+
+import { renderWithQuery } from "@/test/render";
 
 import { App } from "./App.tsx";
 
+beforeEach(() => {
+	vi.stubGlobal(
+		"fetch",
+		vi.fn(() => new Promise<Response>(() => {})),
+	);
+	return () => vi.unstubAllGlobals();
+});
+
 it("names every sidebar control and marks Home as the current page", () => {
-	render(<App />);
+	renderWithQuery(<App />);
 	for (const name of ["New", "Home", "Inbox", "Projects", "People", "Handbook"]) {
 		expect(screen.getByRole("button", { name })).toBeTruthy();
 	}
@@ -16,7 +26,7 @@ it("names every sidebar control and marks Home as the current page", () => {
 
 it("collapses and expands the sidebar from its toggle", async () => {
 	const user = userEvent.setup();
-	const { container } = render(<App />);
+	const { container } = renderWithQuery(<App />);
 	const state = () => container.querySelector("[data-state]")?.getAttribute("data-state");
 	expect(state()).toBe("expanded");
 	const [toggle] = screen.getAllByRole("button", { name: "Toggle Sidebar" });

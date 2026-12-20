@@ -1,6 +1,7 @@
 // Frame's app shell: sidebar, a quiet top bar and an empty main area.
 import { AppSidebar } from "@/components/app-sidebar";
 import { FrameMark } from "@/components/frame-mark";
+import { StatusCard } from "@/components/status-card";
 import { SidebarInset, SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 
 export function App() {
@@ -20,6 +21,9 @@ export function App() {
 					<p className="mt-3 max-w-md text-base text-pretty text-muted-foreground">
 						Nothing here yet. Your workspace will fill in as Frame grows.
 					</p>
+					<div className="mt-10 flex w-full justify-center">
+						<StatusCard />
+					</div>
 				</div>
 			</SidebarInset>
 		</SidebarProvider>

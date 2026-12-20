@@ -55,7 +55,8 @@ CI (`.github/workflows/ci.yml`) runs check, test and e2e on every pull request a
 
 ## Status
 
-- Slice 1 (Hello) is done: the Worker answers "Hello from Frame" on any path that isn't a page or asset.
+- Slice 1 (Hello) is done: the Worker answers "Hello from Frame" on any path that isn't a page, asset or `/api` route.
 - Slice 2 (Shell) is done: a React app shell (sidebar, top bar, empty main area) served as static assets at https://frame.alecokelberry.workers.dev.
 - Slice 3 (Checks) is done: the tests, CI and the `main` ruleset above.
-- Next: slice 4 (Handshake).
+- Slice 4 (Handshake) is done: the Worker is a Hono app with `GET /api/status`; the home screen calls it through the typed Hono client (`hc<AppType>`) and TanStack Query.
+- Next: slice 5 (First table).

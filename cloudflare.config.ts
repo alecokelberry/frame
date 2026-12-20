@@ -6,6 +6,7 @@ export default defineConfig({
 		name: "frame",
 		compatibilityDate: "2026-12-16",
 		entrypoint,
+		assets: { runWorkerFirst: ["/api/*"] },
 		observability: {
 			enabled: true,
 			logs: { enabled: true },
