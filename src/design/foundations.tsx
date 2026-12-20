@@ -200,7 +200,12 @@ export function ContrastTable() {
 					? `All ${rows.length} pairs pass WCAG AA in the ${theme} theme.`
 					: `${failing} of ${rows.length} pairs fail in the ${theme} theme.`}
 			</p>
-			<div className="overflow-x-auto rounded-xl ring-1 ring-border">
+			<div
+				tabIndex={0}
+				role="region"
+				aria-label="Color contrast pairs, scrolls sideways"
+				className="overflow-x-auto rounded-xl ring-1 ring-border focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+			>
 				<table className="w-full min-w-[34rem] text-left text-sm">
 					<thead className="bg-muted text-xs text-muted-foreground">
 						<tr>

@@ -95,7 +95,12 @@ function StateLabel({ children }: { children: React.ReactNode }) {
 function Buttons() {
 	return (
 		<Specimen title="Button" wide>
-			<div className="-mx-5 overflow-x-auto px-5">
+			<div
+				tabIndex={0}
+				role="region"
+				aria-label="Button states, scrolls sideways"
+				className="-mx-5 overflow-x-auto px-5 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+			>
 				<table className="text-left">
 					<thead>
 						<tr>
