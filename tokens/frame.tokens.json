@@ -715,6 +715,12 @@
 				"value": 280,
 				"unit": "ms"
 			}
+		},
+		"spin": {
+			"$value": {
+				"value": 300,
+				"unit": "ms"
+			}
 		}
 	},
 	"easing": {

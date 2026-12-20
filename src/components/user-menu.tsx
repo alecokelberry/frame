@@ -68,10 +68,7 @@ export function UserMenu() {
 						<FingerprintIcon />
 						{passkeyNote ?? "Add a passkey"}
 					</DropdownMenuItem>
-					<DropdownMenuItem
-						onClick={() => void signOut()}
-						data-agent-confirm="Signs you out of Frame"
-					>
+					<DropdownMenuItem onClick={() => void signOut()}>
 						<LogOutIcon />
 						Sign out
 					</DropdownMenuItem>
