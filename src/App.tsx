@@ -5,7 +5,7 @@ import { useEffect } from "react";
 import { AppSidebar } from "@/components/app-sidebar";
 import { NewIssueProvider } from "@/components/new-issue";
 import { SearchProvider } from "@/components/search";
-import { ThemeMenu } from "@/components/theme-menu";
+import { ThemeToggle } from "@/components/theme-toggle";
 import { SidebarInset, SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import { useIssuesQuery } from "@/lib/issues";
 
@@ -34,7 +34,7 @@ export function App() {
 								<SidebarTrigger className="-ml-1.5 text-muted-foreground md:hidden" />
 								<span className="text-sm font-medium text-muted-foreground">{title}</span>
 								<div className="ml-auto">
-									<ThemeMenu />
+									<ThemeToggle />
 								</div>
 							</div>
 						</header>

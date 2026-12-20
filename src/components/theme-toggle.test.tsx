@@ -2,10 +2,10 @@ import { act, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it } from "vite-plus/test";
 
-import { ThemeMenu } from "@/components/theme-menu";
+import { ThemeToggle } from "@/components/theme-toggle";
 import { themeColors, watchTheme } from "@/theme/theme";
 
-describe("ThemeMenu", () => {
+describe("ThemeToggle", () => {
 	let stop: () => void;
 
 	beforeEach(() => {
@@ -16,38 +16,35 @@ describe("ThemeMenu", () => {
 	});
 	afterEach(() => stop());
 
-	it("follows the system by default", () => {
-		render(<ThemeMenu />);
-		expect(screen.getByRole("button", { name: "Theme: System" })).toBeTruthy();
+	it("starts from the theme in effect", () => {
+		render(<ThemeToggle />);
+		expect(screen.getByRole("button", { name: "Dark theme", pressed: false })).toBeTruthy();
 		expect(document.documentElement.dataset.theme).toBe("light");
 	});
 
-	it("saves a chosen theme and applies it to the page", async () => {
+	it("switches between dark and light in one tap and saves the choice", async () => {
 		const user = userEvent.setup();
-		render(<ThemeMenu />);
+		render(<ThemeToggle />);
 
-		await user.click(screen.getByRole("button", { name: "Theme: System" }));
-		await user.click(await screen.findByRole("menuitemradio", { name: "Dark" }));
-
+		await user.click(screen.getByRole("button", { name: "Dark theme" }));
 		expect(document.documentElement.dataset.theme).toBe("dark");
 		expect(localStorage.getItem("frame-theme")).toBe("dark");
 		expect(document.querySelector('meta[name="theme-color"]')?.getAttribute("content")).toBe(
 			themeColors.dark,
 		);
-		expect(screen.getByRole("button", { name: "Theme: Dark" })).toBeTruthy();
+		expect(screen.getByRole("button", { name: "Dark theme", pressed: true })).toBeTruthy();
 
-		await user.click(screen.getByRole("menuitemradio", { name: "System" }));
-		expect(localStorage.getItem("frame-theme")).toBeNull();
+		await user.click(screen.getByRole("button", { name: "Dark theme" }));
 		expect(document.documentElement.dataset.theme).toBe("light");
+		expect(localStorage.getItem("frame-theme")).toBe("light");
 	});
 
-	it("picks up a theme chosen in another tab", () => {
-		render(<ThemeMenu />);
+	it("follows a theme chosen in another tab or in Settings", () => {
+		render(<ThemeToggle />);
 		act(() => {
 			localStorage.setItem("frame-theme", "dark");
 			window.dispatchEvent(new StorageEvent("storage", { key: "frame-theme" }));
 		});
-		expect(document.documentElement.dataset.theme).toBe("dark");
-		expect(screen.getByRole("button", { name: "Theme: Dark" })).toBeTruthy();
+		expect(screen.getByRole("button", { name: "Dark theme", pressed: true })).toBeTruthy();
 	});
 });

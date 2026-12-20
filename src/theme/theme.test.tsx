@@ -6,6 +6,7 @@ import {
 	resolveTheme,
 	setPreference,
 	themeColors,
+	useTheme,
 	useThemePreference,
 	watchTheme,
 } from "./theme";
@@ -126,5 +127,33 @@ describe("useThemePreference", () => {
 		const count = renders.mock.calls.length;
 		act(() => setPreference("light"));
 		expect(renders).toHaveBeenCalledTimes(count);
+	});
+
+	it("leaves no listener behind: after unmount, a change reads storage only once", () => {
+		const { unmount } = renderHook(useThemePreference);
+		unmount();
+		const read = vi.spyOn(Storage.prototype, "getItem");
+		act(() => setPreference("dark"));
+		// applyTheme reads the saved choice once; a lingering listener would read it again.
+		expect(read).toHaveBeenCalledTimes(1);
+		read.mockRestore();
+	});
+
+	it("goes back to following the system when System is chosen", () => {
+		act(() => setPreference("dark"));
+		expect(localStorage.getItem("frame-theme")).toBe("dark");
+		act(() => setPreference("system"));
+		expect(localStorage.getItem("frame-theme")).toBeNull();
+		expect(getPreference()).toBe("system");
+	});
+});
+
+describe("useTheme", () => {
+	it("is the theme in effect, and follows a change", () => {
+		const { result } = renderHook(useTheme);
+		act(() => setPreference("light"));
+		expect(result.current).toBe("light");
+		act(() => setPreference("dark"));
+		expect(result.current).toBe("dark");
 	});
 });

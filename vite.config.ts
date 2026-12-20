@@ -1,10 +1,11 @@
 import { readFileSync } from "node:fs";
+import compression from "compression";
 import workersLint from "@cloudflare/oxlint-config/vite-plus";
 import { cloudflare } from "@cloudflare/vite-plugin";
 import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
 import { defineConfig } from "vite-plus";
-import type { Plugin } from "vite";
+import type { Connect, Plugin } from "vite";
 
 // Inlines src/theme/boot.js into every page's <head> so the theme is set before first paint.
 const themeBoot: Plugin = {
@@ -18,8 +19,19 @@ const themeBoot: Plugin = {
 	],
 };
 
+// `vp preview` sends everything uncompressed, but Cloudflare compresses text. Doing the same in
+// preview makes local and CI audits (Lighthouse, the size budget's real-world cousin) honest.
+const compressPreview: Plugin = {
+	name: "frame-compress-preview",
+	configurePreviewServer(server) {
+		// compression() is typed for Express; Connect, which Vite uses, calls it the same way.
+		// oxlint-disable-next-line typescript/no-unsafe-type-assertion, quality/no-chained-type-assertions
+		server.middlewares.use(compression() as unknown as Connect.NextHandleFunction);
+	},
+};
+
 export default defineConfig({
-	plugins: [themeBoot, react(), tailwindcss(), cloudflare()],
+	plugins: [compressPreview, themeBoot, react(), tailwindcss(), cloudflare()],
 	// The style guide is a second page, served at /design.
 	environments: {
 		client: {

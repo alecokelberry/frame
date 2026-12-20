@@ -3,7 +3,7 @@
 import { ArrowLeftIcon } from "lucide-react";
 
 import { FrameMark } from "@/components/frame-mark";
-import { ThemeMenu } from "@/components/theme-menu";
+import { ThemeToggle } from "@/components/theme-toggle";
 import { Button } from "@/components/ui/button";
 import {
 	Colors,
@@ -99,7 +99,7 @@ export function StyleGuide() {
 					</span>
 					<span className="text-sm text-muted-foreground">Design system</span>
 					<div className="ml-auto">
-						<ThemeMenu />
+						<ThemeToggle />
 					</div>
 				</div>
 				<nav aria-label="Sections" className="mx-auto max-w-6xl overflow-x-auto px-4 md:px-8">
