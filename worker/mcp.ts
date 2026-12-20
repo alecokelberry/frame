@@ -12,13 +12,8 @@ import { eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/d1";
 
 import { user } from "./db/auth-schema";
-import {
-	issueFilterSchema,
-	issueSchema,
-	newIssueSchema,
-	projectSchema,
-	projectStatuses,
-} from "./db/schema";
+import { issueFilterSchema, issueSchema, newIssueSchema } from "./db/issue-schema";
+import { projectSchema, projectStatuses } from "./db/schema";
 import { createIssue, listIssues } from "./issues";
 import { getProject, listProjects } from "./projects";
 

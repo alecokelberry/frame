@@ -2,7 +2,7 @@ import { exports } from "cloudflare:workers";
 import { beforeAll, expect, it } from "vite-plus/test";
 import { z } from "zod";
 
-import { issueSchema } from "../worker/db/schema.ts";
+import { issueSchema } from "../worker/db/issue-schema.ts";
 import { signIn } from "./sign-in.ts";
 
 const origin = "http://localhost";

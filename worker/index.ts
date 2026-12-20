@@ -11,7 +11,7 @@ import { requireAccessUser } from "./access";
 import type { AccessEnv } from "./access";
 import { authFor, requireUser } from "./auth";
 import type { AuthEnv } from "./auth";
-import { issueChangeSchema, issueQuerySchema, newIssueSchema } from "./db/schema";
+import { issueChangeSchema, issueQuerySchema, newIssueSchema } from "./db/issue-schema";
 import { createIssue, listIssues, updateIssue } from "./issues";
 import { mcpHandler } from "./mcp";
 import { listProjects } from "./projects";

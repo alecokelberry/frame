@@ -4,8 +4,9 @@ import { and, asc, desc, eq, gte, or, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/d1";
 import type { AnyD1Database } from "drizzle-orm/d1";
 
-import { issues, issueSchema } from "./db/schema";
-import type { Issue, IssueChange, IssueFilter, NewIssue } from "./db/schema";
+import { issueSchema } from "./db/issue-schema";
+import type { Issue, IssueChange, IssueFilter, NewIssue } from "./db/issue-schema";
+import { issues } from "./db/schema";
 
 function toIssue(row: typeof issues.$inferSelect): Issue {
 	return issueSchema.parse({

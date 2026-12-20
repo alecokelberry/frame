@@ -1,7 +1,7 @@
 // Typed client for Frame's API: hc reads the routes and response types from the Worker's AppType.
 import { hc } from "hono/client";
 
-import type { Issue, IssueChange, NewIssue } from "../../worker/db/schema.ts";
+import type { Issue, IssueChange, NewIssue } from "../../worker/db/issue-schema.ts";
 import type { AppType } from "../../worker/index.ts";
 
 export const api = hc<AppType>("/");

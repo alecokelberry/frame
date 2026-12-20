@@ -10,8 +10,8 @@ import {
 	issuePriorities as priorityNames,
 	issueSorts as sortNames,
 	issueStatuses as statusNames,
-} from "../../worker/db/schema";
-import type { Issue, IssueChange } from "../../worker/db/schema";
+} from "../../worker/db/issue-schema";
+import type { Issue, IssueChange } from "../../worker/db/issue-schema";
 
 export type { Issue };
 export const issueStatuses = {

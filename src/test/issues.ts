@@ -2,7 +2,7 @@
 import { vi } from "vite-plus/test";
 
 import type { Issue } from "@/lib/issues";
-import { issueSchema } from "../../worker/db/schema";
+import { issueSchema } from "../../worker/db/issue-schema";
 import { jsonResponse } from "@/test/render";
 
 const dayMs = 24 * 60 * 60 * 1000;
