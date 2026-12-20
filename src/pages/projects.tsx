@@ -48,10 +48,7 @@ export function ProjectsPage() {
 
 	return (
 		<div className="mx-auto w-full max-w-4xl px-4 pt-6 pb-16 md:px-8 md:pt-10">
-			<p className="text-eyebrow font-semibold text-link uppercase">Acme Workspace</p>
-			<h1 className="mt-2 font-heading text-3xl font-normal tracking-tight md:text-title">
-				Projects
-			</h1>
+			<h1 className="font-heading text-3xl font-normal tracking-tight md:text-title">Projects</h1>
 			<p className="mt-1 text-sm text-muted-foreground" role="status">
 				{projects.isSuccess &&
 					`${projects.data.length} ${projects.data.length === 1 ? "project" : "projects"}`}

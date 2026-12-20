@@ -84,6 +84,10 @@ How to connect:
 - **Claude (or any remote MCP client):** add a custom connector with URL `https://frame.alecokelberry.workers.dev/mcp`. Access signs you in through its Managed OAuth (on for the Frame Access application); the Worker then checks the same Access token as for the app.
 - **Locally:** run `pnpm dev`, then point the MCP Inspector (`npx @modelcontextprotocol/inspector`) at `http://localhost:5173/mcp`. The dev bypass signs you in as `dev@frame.test`.
 
+## Agent bridge
+
+`src/agent.ts` starts ui-sdk's agent bridge at startup (`createAgent`, then `registerTools` for browsers with WebMCP), so a browser agent can read the page's ui-sdk components and call their actions. Mark anything an agent must not do alone with `data-agent-confirm="what it does"` (Sign out has one); those steps are refused. Any future control that deletes or changes data, spends anything or signs out must carry `data-agent-confirm` when it is added. Use ui-sdk components for new controls, since a plain `<a>` or `<div role=...>` is invisible to the bridge.
+
 ## Skills
 
 `.claude/skills/` holds agent skills for Cloudflare, UI SDK, shadcn, TanStack Router, React, design, accessibility and Vitest, each copied from a public source with its license. See `.claude/skills/README.md` for what each is, where it came from and how to update it. Frame's own tokens and rules in this file win over any skill's style advice.
@@ -92,7 +96,9 @@ How to connect:
 
 - A fresh checkout or worktree needs `pnpm install` first.
 - `.claude/settings.json` runs hooks: it formats a file after Claude edits it, blocks edits to existing migrations, the lockfile and copied skills, and runs `pnpm run check` and `pnpm test` before Claude can stop. `.claude/rules/` holds rules that load only for the files they name.
-- Alec asked on 2026-12-20 that Claude merge its own pull requests (squash) once the required `checks` job passes, so he isn't the bottleneck. Exceptions: a pull request that changes how the UI looks needs a before and after (screenshots, phone and desktop, light and dark) shown to Alec and approved in the thread first; the `UI preview` workflow posts those as a comment on the pull request, and `scripts/ui-preview.ts` lists the screens it covers (add new ones there), and a deploy or a live database change still needs him.
+- Alec asked on 2026-12-20 that Claude merge its own pull requests (squash) once the required `checks` job passes, so he isn't the bottleneck. Exceptions: a pull request that changes how the UI looks needs a before and after shown to Alec and approved in the thread first, and a deploy or a live database change still needs him.
+- Showing UI changes: run `pnpm review` on this Mac (about 80 seconds; `--base <ref>` changes the base, default `origin/main`). It builds the base and your checkout and writes `.ui-review/` (git-ignored): `compare/` has one image per changed screen with before on the left and after on the right (phone and desktop, light and dark), `flows/before` and `flows/after` have GIFs of the key interactions, and `summary.md` lists them. Attach the changed `compare/` images and the GIFs to the thread reply with `SendUserFile`. Add a new screen to `screens` in `scripts/ui-shots.ts` and a new interaction to `flows` in `scripts/ui-review.ts`. The `UI preview` workflow posts the same screenshots as a PR comment as a backup.
+- A live preview URL is not set up: Worker Previews (`cf previews deploy`) are public by default and share the production D1 database unless `cloudflare.config.ts` picks another one for `isPreview`. It needs Alec to turn on Access for preview URLs and a separate preview database first.
 - Before opening a pull request, run `/code-review` (it reads `REVIEW.md`). `/ship` opens the pull request and works on review feedback and failing checks.
 
 ## Design system
@@ -101,4 +107,4 @@ Layered tokens in `src/index.css` (primitives, semantic per `data-theme`, compon
 
 ## Status
 
-All seven slices are done and live at https://frame.alecokelberry.workers.dev; Alec confirmed on 2026-12-20 that sign-in through Cloudflare Access and the `/mcp` connector work. Git history has the detail of each slice. The Issues prototype (sidebar Search, New issue, Pinned and Recents with filters, `/issues`) is front end only: made-up data in the query cache (`src/lib/issues.ts`), so a reload resets it. Settings (in progress, one slice at a time): `/settings` has General (color mode) and Account (email, Sign out), reached from the account menu in the sidebar footer. Next: Profile, Team and roles, dev Sign in as, Connect (MCP), Passkeys (needs Better Auth).
+All seven slices are done and live at https://frame.alecokelberry.workers.dev; Alec confirmed on 2026-12-20 that sign-in through Cloudflare Access and the `/mcp` connector work. Git history has the detail of each slice. The app is deliberately small: the sidebar has New issue, Search (Ctrl/Cmd+K, via ui-sdk `useShortcut`), Issues with Pinned and Recents, and the account menu; `/` redirects to `/issues`. `/design` and `/projects` are reachable by URL but not in the nav. Add a nav item only when its screen exists. The Issues prototype is front end only: made-up data in the query cache (`src/lib/issues.ts`), so a reload resets it. Settings (in progress, one slice at a time): `/settings` has General (color mode) and Account (email, Sign out), reached from the account menu. Next: Profile, Team and roles, dev Sign in as, Connect (MCP), Passkeys (needs Better Auth).

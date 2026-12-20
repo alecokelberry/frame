@@ -6,6 +6,8 @@
 		"src/**/*.test.{ts,tsx}",
 		"test/**/*.test.ts",
 		"e2e/**/*.spec.ts",
+		// Run by pnpm review and the UI preview workflow; the folder isn't in `project`, so list the files.
+		"scripts/ui-shots.ts",
 	],
 	"project": ["worker/**/*.ts", "src/**/*.{ts,tsx}", "e2e/**/*.ts", "test/**/*.ts"],
 	// An export used only inside its own file is fine.

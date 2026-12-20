@@ -1,18 +1,18 @@
 // Frame's routes, defined in code (two pages don't need file-based generation): the shell
-// is the root layout and each page renders in its Outlet.
+// is the root layout and each page renders in its Outlet. Projects has no nav link; it is
+// reached by URL, like /design.
 import {
 	createRootRoute,
 	createRoute,
 	createRouter,
-	Navigate,
 	Outlet,
+	redirect,
 } from "@tanstack/react-router";
 import type { RouterHistory } from "@tanstack/react-router";
 
 import { App } from "@/App";
 import { z } from "zod";
 
-import { HomePage } from "@/pages/home";
 import { IssuePage } from "@/pages/issue";
 import { IssuesPage } from "@/pages/issues";
 import { ProjectsPage } from "@/pages/projects";
@@ -26,11 +26,15 @@ declare module "@tanstack/react-router" {
 
 const rootRoute = createRootRoute({ component: App });
 
+// Frame opens on Issues.
 const homeRoute = createRoute({
 	getParentRoute: () => rootRoute,
 	path: "/",
-	component: HomePage,
-	staticData: { title: "Home" },
+	beforeLoad: () => {
+		// TanStack Router redirects by throwing a `redirect` (it is not an Error).
+		// oxlint-disable-next-line typescript/only-throw-error
+		throw redirect({ to: "/issues", replace: true });
+	},
 });
 
 const projectsRoute = createRoute({
@@ -79,7 +83,10 @@ const settingsRoute = createRoute({
 const settingsIndexRoute = createRoute({
 	getParentRoute: () => settingsRoute,
 	path: "/",
-	component: () => <Navigate to="/settings/general" replace />,
+	beforeLoad: () => {
+		// oxlint-disable-next-line typescript/only-throw-error
+		throw redirect({ to: "/settings/general", replace: true });
+	},
 });
 
 const settingsGeneralRoute = createRoute({

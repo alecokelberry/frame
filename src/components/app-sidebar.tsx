@@ -1,19 +1,10 @@
-// Frame's left sidebar: wordmark, search, New issue, nav, pinned and recent issues, account.
+// Frame's left sidebar: wordmark, search, New issue, Issues, pinned and recent issues, account.
 // It collapses to an icon rail on desktop and becomes a full-width sheet on phones.
-import {
-	BookOpenIcon,
-	CircleDotIcon,
-	FolderIcon,
-	HouseIcon,
-	InboxIcon,
-	PlusIcon,
-	SearchIcon,
-	UsersIcon,
-	XIcon,
-} from "lucide-react";
+import { CircleDotIcon, PlusIcon, SearchIcon, XIcon } from "lucide-react";
 import { z } from "zod";
 
 import { Link, useRouterState } from "@tanstack/react-router";
+import { useShortcutHint } from "@ui-sdk/react/shortcuts";
 
 import { FrameMark } from "@/components/frame-mark";
 import { useNewIssue } from "@/components/new-issue";
@@ -36,29 +27,17 @@ import {
 import { defaultRecentsView, recentsViewSchema } from "@/lib/issues";
 import { useStoredState } from "@/lib/use-stored-state";
 
-// Items with a path are real pages; the rest are placeholders until their slice.
-const nav = [
-	{ label: "Home", icon: HouseIcon, to: "/" },
-	{ label: "Issues", icon: CircleDotIcon, to: "/issues" },
-	{ label: "Inbox", icon: InboxIcon },
-	{ label: "Projects", icon: FolderIcon, to: "/projects" },
-	{ label: "People", icon: UsersIcon },
-	{ label: "Handbook", icon: BookOpenIcon },
-] as const;
-
 const collapsedSchema = z.object({ pinned: z.boolean(), recents: z.boolean() });
 
 // Rows are 44px tall with 15px text on a phone (the touch minimum), 36px with 14px on desktop.
 const rowClass = "h-11 text-[0.9375rem] md:h-9 md:text-sm";
-
-// The Mac key for the search shortcut hint; everything else shows Ctrl.
-const searchHint = /Mac|iPhone|iPad/.test(navigator.userAgent) ? "⌘K" : "Ctrl K";
 
 export function AppSidebar() {
 	const pathname = useRouterState({ select: (state) => state.location.pathname });
 	const { setOpenMobile, isMobile } = useSidebar();
 	const newIssue = useNewIssue();
 	const search = useSearch();
+	const searchHint = useShortcutHint("mod+k");
 	// Held here, not in the list (the phone sheet unmounts its contents when it closes),
 	// and saved so the filters and folded sections survive a reload.
 	const [view, setView] = useStoredState(
@@ -102,6 +81,7 @@ export function AppSidebar() {
 						<SidebarMenuItem className="mb-1">
 							<SidebarMenuButton
 								tooltip="Search"
+								aria-keyshortcuts={searchHint.ariaKeyshortcuts}
 								className={`${rowClass} gap-2.5 bg-sidebar-accent text-muted-foreground`}
 								onClick={() => {
 									setOpenMobile(false);
@@ -114,7 +94,7 @@ export function AppSidebar() {
 									aria-hidden="true"
 									className="ml-auto font-sans text-xs text-muted-foreground max-md:hidden group-data-[collapsible=icon]:hidden"
 								>
-									{searchHint}
+									{searchHint.text}
 								</kbd>
 							</SidebarMenuButton>
 						</SidebarMenuItem>
@@ -133,30 +113,18 @@ export function AppSidebar() {
 								<span>New issue</span>
 							</SidebarMenuButton>
 						</SidebarMenuItem>
-						{nav.map((item) => {
-							const current = "to" in item && pathname === item.to;
-							// An issue's own page keeps Issues highlighted.
-							const active =
-								current || (item.label === "Issues" && pathname.startsWith("/issues/"));
-							return (
-								<SidebarMenuItem key={item.label}>
-									<SidebarMenuButton
-										tooltip={item.label}
-										isActive={active}
-										aria-current={current ? "page" : undefined}
-										className={`${rowClass} data-active:[&>svg]:text-link`}
-										render={
-											"to" in item ? (
-												<Link to={item.to} onClick={() => setOpenMobile(false)} />
-											) : undefined
-										}
-									>
-										<item.icon />
-										<span>{item.label}</span>
-									</SidebarMenuButton>
-								</SidebarMenuItem>
-							);
-						})}
+						<SidebarMenuItem>
+							<SidebarMenuButton
+								tooltip="Issues"
+								isActive={pathname.startsWith("/issues")}
+								aria-current={pathname === "/issues" ? "page" : undefined}
+								className={`${rowClass} data-active:[&>svg]:text-link`}
+								render={<Link to="/issues" onClick={() => setOpenMobile(false)} />}
+							>
+								<CircleDotIcon />
+								<span>Issues</span>
+							</SidebarMenuButton>
+						</SidebarMenuItem>
 					</SidebarMenu>
 				</SidebarGroup>
 

@@ -1,16 +1,11 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { createMemoryHistory, RouterProvider } from "@tanstack/react-router";
 import { render } from "@testing-library/react";
-import type { ReactNode } from "react";
 
 import { createAppRouter } from "@/router";
 
 function testQueryClient() {
 	return new QueryClient({ defaultOptions: { queries: { retry: false } } });
-}
-
-export function renderWithQuery(ui: ReactNode) {
-	return render(<QueryClientProvider client={testQueryClient()}>{ui}</QueryClientProvider>);
 }
 
 // The whole app (shell, router and pages) starting at `path`.
