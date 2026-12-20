@@ -4,14 +4,17 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link, Navigate, Outlet, useRouterState } from "@tanstack/react-router";
 import {
+	CheckIcon,
 	ChevronLeftIcon,
+	CopyIcon,
 	MonitorIcon,
 	MoonIcon,
 	PaletteIcon,
+	PlugIcon,
 	SunIcon,
 	UserIcon,
 } from "lucide-react";
-import { useId } from "react";
+import { useEffect, useId, useState } from "react";
 import type { ReactNode } from "react";
 import { Radio, RadioGroup } from "@ui-sdk/react/radio";
 
@@ -29,6 +32,7 @@ import type { ThemePreference } from "@/theme/theme";
 const groups = [
 	[{ label: "Account", to: "/settings/account", icon: UserIcon }],
 	[{ label: "Appearance", to: "/settings/appearance", icon: PaletteIcon }],
+	[{ label: "Connect", to: "/settings/connect", icon: PlugIcon }],
 ] as const;
 
 // The section list: icon rows on a phone, a quieter list beside the page on desktop.
@@ -63,6 +67,7 @@ function SectionList({ phone }: { phone: boolean }) {
 const titles: Record<string, string | undefined> = {
 	"/settings/account": "Account",
 	"/settings/appearance": "Appearance",
+	"/settings/connect": "Connect",
 };
 
 export function SettingsLayout() {
@@ -206,6 +211,83 @@ export function AccountSettings() {
 						Log out
 					</Button>
 				</div>
+			</Section>
+		</>
+	);
+}
+
+// Frame's MCP server (worker/mcp.ts), for AI clients such as Claude. The address is this page's
+// own origin, so it is right on localhost and in production alike.
+const mcpTools = [
+	{ name: "list_projects", about: "Lists the projects, optionally by status." },
+	{ name: "get_project", about: "Gets one project by its id." },
+] as const;
+
+function CopyUrl({ url }: { url: string }) {
+	const [state, setState] = useState<"idle" | "copied" | "failed">("idle");
+	useEffect(() => {
+		if (state === "idle") {
+			return;
+		}
+		const timeout = setTimeout(() => setState("idle"), 2000);
+		return () => clearTimeout(timeout);
+	}, [state]);
+	const copy = () => {
+		// navigator.clipboard is missing on plain-http origins, so check before calling it.
+		if (!navigator.clipboard) {
+			setState("failed");
+			return;
+		}
+		navigator.clipboard.writeText(url).then(
+			() => setState("copied"),
+			() => setState("failed"),
+		);
+	};
+	return (
+		<div className="flex min-w-0 items-center gap-2">
+			<code className="min-w-0 flex-1 rounded-lg border border-border px-3 py-2 text-sm break-all md:flex-none">
+				{url}
+			</code>
+			<Button variant="secondary" onClick={copy}>
+				{state === "copied" ? <CheckIcon aria-hidden="true" /> : <CopyIcon aria-hidden="true" />}
+				{state === "copied" ? "Copied" : "Copy"}
+			</Button>
+			<span role="status" className="sr-only">
+				{state === "copied"
+					? "Copied to clipboard"
+					: state === "failed"
+						? "Couldn’t copy. Select the address and copy it."
+						: ""}
+			</span>
+		</div>
+	);
+}
+
+export function ConnectSettings() {
+	const url = `${window.location.origin}/mcp`;
+	return (
+		<>
+			<Section title="MCP server">
+				<Row label="Server URL">
+					<CopyUrl url={url} />
+				</Row>
+				<div className="py-3 text-base text-muted-foreground md:text-sm">
+					<p>
+						To add Frame to Claude, open Settings, then Connectors, and add a custom connector with
+						this URL.
+					</p>
+					<p className="mt-2">
+						Cloudflare Access signs you in the first time, separately from your passkey, and only
+						people it lets through can connect.
+					</p>
+				</div>
+			</Section>
+			<Section title="Tools">
+				{mcpTools.map((tool) => (
+					<Row key={tool.name} label={tool.name}>
+						<p className="text-base text-muted-foreground md:text-sm">{tool.about}</p>
+					</Row>
+				))}
 			</Section>
 		</>
 	);

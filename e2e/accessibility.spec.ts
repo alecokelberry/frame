@@ -10,6 +10,7 @@ const routes = [
 	"/settings",
 	"/settings/appearance",
 	"/settings/account",
+	"/settings/connect",
 	"/design",
 ];
 const tags = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];

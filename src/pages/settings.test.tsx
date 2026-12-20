@@ -46,7 +46,7 @@ it("opens on Account from /settings on desktop, with the section list beside it"
 			"page",
 		),
 	);
-	expect(nav.querySelectorAll("a")).toHaveLength(2);
+	expect(nav.querySelectorAll("a")).toHaveLength(3);
 	expect(screen.getByRole("heading", { level: 2, name: "Profile" })).toBeTruthy();
 });
 
@@ -85,6 +85,28 @@ it("moves between sections with the section list", async () => {
 	renderApp("/settings/account", { ask: true });
 	await user.click(await screen.findByRole("link", { name: "Appearance" }));
 	expect(await screen.findByRole("heading", { level: 2, name: "Theme" })).toBeTruthy();
+});
+
+it("Connect shows the MCP server address and copies it", async () => {
+	const user = userEvent.setup();
+	const writeText = vi.fn(() => Promise.resolve());
+	Object.defineProperty(navigator, "clipboard", { value: { writeText }, configurable: true });
+	renderApp("/settings/connect");
+	const url = `${window.location.origin}/mcp`;
+	expect(await screen.findByText(url)).toBeTruthy();
+	expect(screen.getByText("list_projects")).toBeTruthy();
+	await user.click(screen.getByRole("button", { name: "Copy" }));
+	expect(writeText).toHaveBeenCalledWith(url);
+	expect(await screen.findByRole("button", { name: "Copied" })).toBeTruthy();
+});
+
+it("Connect says so when the address can't be copied", async () => {
+	const user = userEvent.setup();
+	Object.defineProperty(navigator, "clipboard", { value: undefined, configurable: true });
+	renderApp("/settings/connect");
+	await user.click(await screen.findByRole("button", { name: "Copy" }));
+	expect((await screen.findByRole("status")).textContent).toContain("Couldn’t copy");
+	expect(screen.getByRole("button", { name: "Copy" })).toBeTruthy();
 });
 
 it("saves a new full name, then asks /api/me again", async () => {
