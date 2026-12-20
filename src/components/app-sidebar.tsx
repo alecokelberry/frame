@@ -1,18 +1,11 @@
 // Frame's left sidebar: wordmark, New, made-up nav and recents, and the account footer.
 // It collapses to an icon rail on desktop and becomes a drawer on phones (shadcn Sidebar).
-import {
-	BookOpenIcon,
-	ChevronsUpDownIcon,
-	FolderIcon,
-	HouseIcon,
-	InboxIcon,
-	PlusIcon,
-	UsersIcon,
-} from "lucide-react";
+import { BookOpenIcon, FolderIcon, HouseIcon, InboxIcon, PlusIcon, UsersIcon } from "lucide-react";
 
 import { Link, useRouterState } from "@tanstack/react-router";
 
 import { FrameMark } from "@/components/frame-mark";
+import { UserMenu } from "@/components/user-menu";
 import {
 	Sidebar,
 	SidebarContent,
@@ -115,19 +108,7 @@ export function AppSidebar() {
 			<SidebarFooter className="border-t border-sidebar-border px-3 py-2">
 				<SidebarMenu>
 					<SidebarMenuItem>
-						<SidebarMenuButton size="lg" tooltip="Sam Rivera">
-							<span
-								aria-hidden="true"
-								className="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary text-xs font-semibold text-primary-foreground"
-							>
-								SR
-							</span>
-							<span className="grid min-w-0 flex-1 leading-tight">
-								<span className="truncate font-medium">Sam Rivera</span>
-								<span className="truncate text-xs text-muted-foreground">Acme Workspace</span>
-							</span>
-							<ChevronsUpDownIcon className="ml-auto text-muted-foreground" />
-						</SidebarMenuButton>
+						<UserMenu />
 					</SidebarMenuItem>
 				</SidebarMenu>
 			</SidebarFooter>

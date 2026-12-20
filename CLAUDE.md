@@ -66,6 +66,12 @@ Worker tests apply the same migrations to a fresh local D1 on every run.
 
 CI (`.github/workflows/ci.yml`) runs check, test and e2e on every pull request and push to main. `main` only changes through a pull request whose `checks` job passed.
 
+## Login
+
+Cloudflare Access (Zero Trust free plan) stands in front of the whole app. The Worker also checks Access's signed token on every `/api/*` request (`worker/auth.ts`): signature against the team's keys, audience `POLICY_AUD` and issuer `TEAM_DOMAIN`, both plain config in `cloudflare.config.ts`. `/api/me` returns the signed-in email; Sign out goes to `/cdn-cgi/access/logout`.
+
+Dev sign-in bypass: outside production mode (`cf dev`, Vitest, e2e builds with `--mode test`) `DEV_USER_EMAIL` signs everyone on localhost in as the made-up `dev@frame.test`. Production mode never sets it, the Worker refuses it on any host but localhost, and CI fails if the production build contains it or placeholder Access ids.
+
 ## Status
 
 - Slice 1 (Hello) is done: the Worker answered "Hello from Frame". Since slice 5 any non-`/api` path serves the app.
@@ -74,4 +80,5 @@ CI (`.github/workflows/ci.yml`) runs check, test and e2e on every pull request a
 - Slice 4 (Handshake) is done: the Worker is a Hono app with `GET /api/status`; the home screen calls it through the typed Hono client (`hc<AppType>`) and TanStack Query.
 - Design system pass is done: layered tokens in `src/index.css` (primitives, semantic per `data-theme`, component), a System/Light/Dark menu saved in localStorage, gold restyle of every component, and a living style guide at `/design`. `src/design/contrast.test.ts` checks every color pair against WCAG AA.
 - Slice 5 (First table) is done: a `projects` table in D1 via Drizzle, `GET /api/projects` checked against one Zod schema shared with the app, and TanStack Router with Home (`/`) and Projects (`/projects`) wired to the sidebar.
-- Next: slice 6 (Login).
+- Slice 6 (Login) is built on branch `slice-6-login`; it waits for Access to be turned on and its real ids.
+- Next: slice 6 merge and deploy, then slice 7 (MCP).

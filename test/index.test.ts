@@ -4,7 +4,7 @@ import { expect, it } from "vite-plus/test";
 
 import type { AppType } from "../worker/index.ts";
 
-const client = hc<AppType>("https://example.com", {
+const client = hc<AppType>("http://localhost", {
 	fetch: (input: RequestInfo | URL, init?: RequestInit) =>
 		exports.default.fetch(new Request(input, init)),
 });
@@ -20,7 +20,7 @@ it("answers /api/status with a message and the time it was served", async () => 
 });
 
 it("answers unknown /api paths with a JSON 404", async () => {
-	const response = await exports.default.fetch("https://example.com/api/nope");
+	const response = await exports.default.fetch("http://localhost/api/nope");
 	expect(response.status).toBe(404);
 	expect(await response.json()).toEqual({ error: "Not found" });
 });

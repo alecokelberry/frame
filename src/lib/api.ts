@@ -20,3 +20,11 @@ export async function getProjects() {
 	}
 	return (await response.json()).projects;
 }
+
+export async function getMe() {
+	const response = await api.api.me.$get();
+	if (!response.ok) {
+		throw new Error(`The API answered ${response.status}`);
+	}
+	return response.json();
+}

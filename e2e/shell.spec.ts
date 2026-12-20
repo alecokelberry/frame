@@ -62,3 +62,11 @@ test("opens the phone drawer and closes it with Escape", async ({ page }, testIn
 	await page.keyboard.press("Escape");
 	await expect(drawer).toBeHidden();
 });
+
+test("the sidebar footer shows the signed-in (dev) user", async ({ page, isMobile }) => {
+	await page.goto("/");
+	if (isMobile) {
+		await page.getByRole("button", { name: "Toggle Sidebar" }).first().click();
+	}
+	await expect(page.getByRole("button", { name: "Account: dev@frame.test" })).toBeVisible();
+});
