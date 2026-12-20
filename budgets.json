@@ -1,4 +1,7 @@
 {
-	"index.html": { "js": 305, "css": 37 },
-	"design.html": { "js": 310, "css": 37 }
+	"pages": {
+		"index.html": { "js": 265, "css": 37 },
+		"design.html": { "js": 310, "css": 37 }
+	},
+	"worker": { "gzipKb": 750, "startupMs": 300 }
 }

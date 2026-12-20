@@ -9,7 +9,8 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { authClient, claimSetup } from "@/lib/auth-client";
+import { claimSetup } from "@/lib/auth-client";
+import { authClient } from "@/lib/better-auth";
 
 function messageOf(error: unknown, fallback: string) {
 	return error instanceof Error && error.message ? error.message : fallback;
