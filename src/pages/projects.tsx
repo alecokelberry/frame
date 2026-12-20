@@ -7,6 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getProjects } from "@/lib/api";
+import { initials } from "@/lib/initials";
 import type { Project } from "../../worker/db/schema";
 
 const statusBadge: Record<
@@ -20,15 +21,6 @@ const statusBadge: Record<
 };
 
 const day = new Intl.DateTimeFormat(undefined, { month: "short", day: "numeric" });
-
-function initials(name: string) {
-	return name
-		.split(" ")
-		.map((part) => part[0])
-		.join("")
-		.slice(0, 2)
-		.toUpperCase();
-}
 
 function ProjectRow({ project }: { project: Project }) {
 	const status = statusBadge[project.status];

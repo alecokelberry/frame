@@ -14,20 +14,9 @@ import {
 import { SidebarMenuButton } from "@/components/ui/sidebar";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getMe } from "@/lib/api";
+import { initials } from "@/lib/initials";
 
-export const signOutUrl = "/cdn-cgi/access/logout";
-
-function initials(email: string) {
-	const parts = email
-		.split("@")[0]
-		.split(/[._-]+/)
-		.filter(Boolean);
-	return parts
-		.slice(0, 2)
-		.map((part) => part[0])
-		.join("")
-		.toUpperCase();
-}
+const signOutUrl = "/cdn-cgi/access/logout";
 
 export function UserMenu() {
 	const me = useQuery({ queryKey: ["me"], queryFn: getMe, staleTime: Infinity });

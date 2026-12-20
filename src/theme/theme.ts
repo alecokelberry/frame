@@ -74,5 +74,5 @@ function subscribe(listener: () => void) {
 }
 
 export function useThemePreference(): ThemePreference {
-	return useSyncExternalStore(subscribe, getPreference, () => "system");
+	return useSyncExternalStore(subscribe, getPreference);
 }

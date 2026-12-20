@@ -2,7 +2,7 @@ import { screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, expect, it, vi } from "vite-plus/test";
 
-import { renderApp } from "@/test/render";
+import { nth, renderApp } from "@/test/render";
 
 beforeEach(() => {
 	vi.stubGlobal(
@@ -40,7 +40,7 @@ it("collapses and expands the sidebar from its toggle", async () => {
 	await screen.findByRole("link", { name: "Home" });
 	const state = () => container.querySelector("[data-state]")?.getAttribute("data-state");
 	expect(state()).toBe("expanded");
-	const [toggle] = screen.getAllByRole("button", { name: "Toggle Sidebar" });
+	const toggle = nth(screen.getAllByRole("button", { name: "Toggle Sidebar" }), 0);
 	await user.click(toggle);
 	expect(state()).toBe("collapsed");
 	await user.click(toggle);

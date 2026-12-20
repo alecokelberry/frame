@@ -1,10 +1,10 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "vite-plus/test";
 
 import { contrast, pairs, toHex } from "./contrast";
 import { readTokens } from "./tokens";
 import css from "../index.css?raw";
-import boot from "../theme/boot.js?raw";
-import { themeColors } from "../theme/theme";
+import boot from "./boot.js?raw";
+import { themeColors } from "./theme";
 
 describe("contrast math", () => {
 	it("matches WCAG's black-on-white maximum", () => {

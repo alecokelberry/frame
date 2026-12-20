@@ -3,7 +3,7 @@
  * 1. Primitives: raw ramps (gold, warm stone, status hues). Not exposed as utilities,
  *    so components can't reach for a raw color.
  * 2. Semantic: what a color is for (background, text, accent, focus, danger...),
- *    set per theme on [data-theme]. src/design/contrast.test.ts checks every pair.
+ *    set per theme on [data-theme]. src/theme/contrast.test.ts checks every pair.
  * 3. Component: sizes, fills and elevations a component family shares.
  * The theme is chosen by src/theme (system by default, saved in localStorage).
  */
@@ -16,31 +16,12 @@
 
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
-/* Hover only where a pointer can hover, so taps never leave a stuck hover. data-force shows a state on /design. */
+/* Hover only where a pointer can hover, so taps never leave a stuck hover. */
 @custom-variant hover {
 	@media (hover: hover) {
 		&:hover {
 			@slot;
 		}
-	}
-	&:where([data-force~="hover"]) {
-		@slot;
-	}
-}
-@custom-variant active {
-	&:active {
-		@slot;
-	}
-	&:where([data-force~="active"]) {
-		@slot;
-	}
-}
-@custom-variant focus-visible {
-	&:focus-visible {
-		@slot;
-	}
-	&:where([data-force~="focus"]) {
-		@slot;
 	}
 }
 

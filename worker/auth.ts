@@ -1,8 +1,8 @@
 // Who is signed in. In production Cloudflare Access stands in front of the whole app and
 // adds a signed JWT (Cf-Access-Jwt-Assertion) to every request it lets through; we check its
-// signature against the team's public keys, plus its audience and issuer, and read the email.
-// DEV_USER_EMAIL is the local-only bypass: the production config never sets it, and it is
-// refused on any host but localhost, so a stray value can't open the live app.
+// signature against the team's public keys, plus its audience, issuer and expiry, and read
+// the email. DEV_USER_EMAIL is the local-only bypass: the production config never sets it,
+// and it is refused on any host but localhost, so a stray value can't open the live app.
 import { createMiddleware } from "hono/factory";
 import { createRemoteJWKSet, jwtVerify } from "jose";
 import type { JWTVerifyGetKey } from "jose";
@@ -18,6 +18,7 @@ export type User = { email: string };
 const localHosts = new Set(["localhost", "127.0.0.1", "[::1]"]);
 const keySets = new Map<string, JWTVerifyGetKey>();
 
+// One key set per team, so jose can cache the keys between requests.
 function teamKeys(teamDomain: string) {
 	let keys = keySets.get(teamDomain);
 	if (!keys) {
@@ -27,23 +28,35 @@ function teamKeys(teamDomain: string) {
 	return keys;
 }
 
+async function userFromToken(
+	token: string,
+	env: AuthEnv,
+	keys: JWTVerifyGetKey,
+): Promise<User | null> {
+	try {
+		const { payload } = await jwtVerify(token, keys, {
+			issuer: env.TEAM_DOMAIN,
+			audience: env.POLICY_AUD,
+			algorithms: ["RS256"],
+			requiredClaims: ["exp"],
+		});
+		return typeof payload.email === "string" && payload.email ? { email: payload.email } : null;
+	} catch (error) {
+		// The message only: a claim error also carries the token's payload, which has the email.
+		console.warn("Access token refused:", String(error));
+		return null;
+	}
+}
+
 export async function currentUser(
 	request: Request,
 	env: AuthEnv,
-	keys: JWTVerifyGetKey = teamKeys(env.TEAM_DOMAIN),
+	keys?: JWTVerifyGetKey,
 ): Promise<User | null> {
 	const token = request.headers.get("cf-access-jwt-assertion");
-	if (token) {
-		try {
-			const { payload } = await jwtVerify(token, keys, {
-				issuer: env.TEAM_DOMAIN,
-				audience: env.POLICY_AUD,
-				algorithms: ["RS256"],
-			});
-			return typeof payload.email === "string" ? { email: payload.email } : null;
-		} catch {
-			return null;
-		}
+	// A request that carries a token is judged by that token alone, even an empty one.
+	if (token !== null) {
+		return userFromToken(token, env, keys ?? teamKeys(env.TEAM_DOMAIN));
 	}
 	if (env.DEV_USER_EMAIL && localHosts.has(new URL(request.url).hostname)) {
 		return { email: env.DEV_USER_EMAIL };
@@ -60,5 +73,5 @@ export const requireUser = createMiddleware<{
 		return c.json({ error: "Sign in required" }, 401);
 	}
 	c.set("user", user);
-	await next();
+	return next();
 });

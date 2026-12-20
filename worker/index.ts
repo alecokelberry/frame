@@ -20,7 +20,12 @@ const app = new Hono<{ Bindings: AuthEnv & { DB: AnyD1Database } }>()
 	)
 	.get("/api/me", (c) => c.json(c.var.user, 200))
 	.get("/api/projects", async (c) => c.json({ projects: await listProjects(c.env.DB) }, 200))
-	.all("/api/*", (c) => c.json({ error: "Not found" }, 404));
+	.all("/api/*", (c) => c.json({ error: "Not found" }, 404))
+	// Log what broke for Workers Logs, and tell the caller nothing about it.
+	.onError((error, c) => {
+		console.error(error);
+		return c.json({ error: "Something went wrong" }, 500);
+	});
 
 export type AppType = typeof app;
 export default app;

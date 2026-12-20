@@ -20,12 +20,6 @@ const themeBoot: Plugin = {
 
 export default defineConfig({
 	plugins: [themeBoot, react(), tailwindcss(), cloudflare()],
-	// The style guide is a second page, served at /design.
-	environments: {
-		client: {
-			build: { rollupOptions: { input: { main: "index.html", design: "design.html" } } },
-		},
-	},
 	resolve: { alias: { "@": new URL("./src", import.meta.url).pathname } },
 	fmt: { useTabs: true },
 	lint: {
@@ -38,6 +32,11 @@ export default defineConfig({
 				// `import * as entrypoint` lets defineConfig infer the Worker's types.
 				// cf only reads the entrypoint's path and doesn't load the module.
 				files: ["cloudflare.config.ts"],
+				rules: { "import/no-namespace": "off" },
+			},
+			{
+				// fast-check has no default export.
+				files: ["**/*.test.ts"],
 				rules: { "import/no-namespace": "off" },
 			},
 			{

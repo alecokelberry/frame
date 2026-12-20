@@ -1,6 +1,6 @@
 import { env, exports } from "cloudflare:workers";
 import { hc } from "hono/client";
-import { expect, it } from "vite-plus/test";
+import { expect, it, vi } from "vite-plus/test";
 
 import type { AppType } from "../worker/index.ts";
 
@@ -45,6 +45,8 @@ it("refuses a row that breaks the schema instead of sending it", async () => {
 	await env.DB.prepare(
 		"INSERT INTO projects (id, name, status, owner, updated_at) VALUES ('bad', 'Bad', 'lost', 'X', '2026-12-20T00:00:00Z')",
 	).run();
+	vi.spyOn(console, "error").mockImplementation(() => {});
 	const response = await client.api.projects.$get();
 	expect(response.status).toBe(500);
+	expect(await response.json()).toEqual({ error: "Something went wrong" });
 });
