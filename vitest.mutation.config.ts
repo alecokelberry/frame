@@ -11,6 +11,7 @@ export default defineConfig({
 			"worker/access.test.ts",
 			"worker/auth-rules.test.ts",
 			"src/lib/initials.test.ts",
+			"src/lib/time.test.ts",
 			"src/theme/**/*.test.ts*",
 			"src/design/contrast.test.ts",
 			"src/components/theme-toggle.test.tsx",
