@@ -1,9 +1,12 @@
 import workersLint from "@cloudflare/oxlint-config/vite-plus";
 import { cloudflare } from "@cloudflare/vite-plugin";
+import tailwindcss from "@tailwindcss/vite";
+import react from "@vitejs/plugin-react";
 import { defineConfig } from "vite-plus";
 
 export default defineConfig({
-	plugins: [cloudflare()],
+	plugins: [react(), tailwindcss(), cloudflare()],
+	resolve: { alias: { "@": new URL("./src", import.meta.url).pathname } },
 	fmt: { useTabs: true },
 	lint: {
 		extends: [workersLint],
@@ -18,8 +21,13 @@ export default defineConfig({
 				rules: { "import/no-namespace": "off" },
 			},
 			{
+				// shadcn generates these files; keep them close to upstream so `shadcn add` updates stay easy.
+				files: ["src/components/ui/**"],
+				rules: { "import/no-namespace": "off", "typescript/no-unsafe-type-assertion": "off" },
+			},
+			{
 				// Workers Logs captures console output from the Worker.
-				files: ["src/**"],
+				files: ["worker/**"],
 				rules: {
 					"no-console": ["error", { allow: ["log", "warn", "error"] }],
 				},

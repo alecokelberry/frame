@@ -10,7 +10,8 @@
 		"allowImportingTsExtensions": true,
 		"isolatedModules": true,
 		"verbatimModuleSyntax": true,
-		"skipLibCheck": true
+		"skipLibCheck": true,
+		"paths": { "@/*": ["./src/*"] }
 	},
-	"include": ["src", "test", "cloudflare.config.ts", ".cloudflare/types"]
+	"include": ["worker", "test", "cloudflare.config.ts", "vite.config.ts", ".cloudflare/types"]
 }
