@@ -40,8 +40,7 @@ export function UserMenu() {
 					<SidebarMenuButton
 						size="lg"
 						tooltip={email ?? "Account"}
-						// Once the email shows, the visible text is the name (WCAG 2.5.3); before that, say "Account".
-						aria-label={email ? undefined : "Account"}
+						// No aria-label: the visible text is the name (WCAG 2.5.3), also while the email loads.
 					/>
 				}
 			>
