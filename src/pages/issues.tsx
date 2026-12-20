@@ -115,7 +115,7 @@ function IssueRow({ issue }: { issue: Issue }) {
 				<span dir="auto" className="truncate text-base">
 					{issue.title}
 				</span>
-				<span className="truncate text-sm text-muted-foreground">
+				<span className="line-clamp-2 text-sm text-muted-foreground">
 					<span className="tabular-nums">{issue.id}</span>
 					{" · "}
 					{issueStatuses[issue.status].label}
