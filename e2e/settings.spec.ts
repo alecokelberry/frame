@@ -44,9 +44,8 @@ test("the color mode choice applies at once and survives a reload", async ({ pag
 	await expect(page.getByRole("radio", { name: "Dark" })).toBeChecked();
 });
 
-test("a new full name is saved and the sidebar initials follow", async ({ page }, testInfo) => {
-	// One shared test user: only one project may edit its name.
-	test.skip(testInfo.project.name !== "desktop", "edits the shared user, so desktop only");
+test("a new full name is saved and the sidebar initials follow", async ({ page, isMobile }) => {
+	test.skip(isMobile, "the account button is inside the sidebar drawer on a phone");
 	await page.goto("/settings/account");
 	const field = page.getByRole("textbox", { name: "Full name" });
 	const original = await field.inputValue();
@@ -57,7 +56,9 @@ test("a new full name is saved and the sidebar initials follow", async ({ page }
 		await expect(page.getByText("Saved")).toBeVisible();
 		await page.reload();
 		await expect(page.getByRole("textbox", { name: "Full name" })).toHaveValue(next);
-		await expect(page.getByRole("button", { name: /^e2e@frame\.test/ })).toContainText("ZQ");
+		await expect(
+			page.getByRole("button", { name: /^e2e-(desktop|phone)@frame\.test/ }),
+		).toContainText("ZQ");
 	} finally {
 		await page.getByRole("textbox", { name: "Full name" }).fill(original);
 		await page.getByRole("button", { name: "Save" }).click();
