@@ -13,7 +13,7 @@ export default defineConfig({
 			"src/lib/initials.test.ts",
 			"src/theme/**/*.test.ts*",
 			"src/design/contrast.test.ts",
-			"src/components/theme-menu.test.tsx",
+			"src/components/theme-toggle.test.tsx",
 		],
 		// The contrast test reads index.css, which also pins the browser chrome colors.
 		css: true,

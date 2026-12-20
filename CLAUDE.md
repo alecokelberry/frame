@@ -45,15 +45,17 @@ My own small version of an internal company app, built to learn. I'm a junior en
 
 ## Checks
 
-| Command              | What it runs                                                                                                         |
-| -------------------- | -------------------------------------------------------------------------------------------------------------------- |
-| `pnpm run check`     | Format, lint and types for the Worker, app, tests and configs                                                        |
-| `pnpm run typecheck` | Types only                                                                                                           |
-| `pnpm test`          | Vitest: the Worker (workerd), the UI (jsdom), contrast (Node)                                                        |
-| `pnpm e2e`           | Playwright on the production build, desktop and phone, with axe scans (WCAG 2.2 AA) in light, dark and high contrast |
-| `pnpm mutate`        | Stryker mutation tests on auth, initials and theme (must score 99%+)                                                 |
-| `pnpm tokens`        | Regenerate `tokens/frame.tokens.json` (DTCG 2025.10) from `src/index.css`                                            |
-| `pnpm knip`          | Unused files, exports and dependencies                                                                               |
+| Command              | What it runs                                                                                                                                                                                                  |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `pnpm run check`     | Format, lint and types for the Worker, app, tests and configs                                                                                                                                                 |
+| `pnpm run typecheck` | Types only                                                                                                                                                                                                    |
+| `pnpm test`          | Vitest: the Worker (workerd), the UI (jsdom), contrast (Node)                                                                                                                                                 |
+| `pnpm e2e`           | Playwright on the production build, desktop and phone, with axe scans (WCAG 2.2 AA) in light, dark and high contrast                                                                                          |
+| `pnpm mutate`        | Stryker mutation tests on auth, initials and theme (must score 99%+)                                                                                                                                          |
+| `pnpm tokens`        | Regenerate `tokens/frame.tokens.json` (DTCG 2025.10) from `src/index.css`                                                                                                                                     |
+| `pnpm knip`          | Unused files, exports and dependencies                                                                                                                                                                        |
+| `pnpm budget`        | Fails if a page's first load (gzipped JS and CSS, after `pnpm build`) passes `budgets.json`                                                                                                                   |
+| `pnpm lighthouse`    | Builds, serves and audits `/issues` and `/design` on a phone profile; fails below the scores or over the Web Vitals limits in `scripts/lighthouse.ts` (CI runs it; the limits tighten as the app gets faster) |
 
 ## Database
 
@@ -112,4 +114,4 @@ Layered tokens in `src/index.css` (primitives, semantic per `data-theme`, compon
 
 ## Status
 
-All seven slices are done and live at https://frame.alecokelberry.workers.dev (until the login move below is deployed, still behind Cloudflare Access); Alec confirmed on 2026-12-20 that sign-in through Cloudflare Access and the `/mcp` connector work. Git history has the detail of each slice. The app is deliberately small: the sidebar has New issue, Search (Ctrl/Cmd+K, via ui-sdk `useShortcut`), Issues with Pinned and Recents, and the account menu; `/` redirects to `/issues`. `/design` and `/projects` are reachable by URL but not in the nav. Add a nav item only when its screen exists. The Issues prototype is front end only: made-up data in the query cache (`src/lib/issues.ts`), so a reload resets it. Settings (in progress, one slice at a time): `/settings` has General (color mode) and Account (email, Sign out), reached from the account menu. Login moved from Cloudflare Access to Better Auth (passkeys): Access now guards `/mcp` only, and Settings can build Passkeys on it (the account menu already has Add a passkey). Next: Profile, Team and roles, dev Sign in as, Connect (MCP), Passkeys list.
+All seven slices are done and live at https://frame.alecokelberry.workers.dev; Alec confirmed on 2026-12-20 that the `/mcp` connector worked behind Cloudflare Access. Git history has the detail of each slice. The app is deliberately small: the sidebar has New issue, Search (Ctrl/Cmd+K, via ui-sdk `useShortcut`), Issues with Pinned and Recents, and the account menu; `/` redirects to `/issues`. `/design` and `/projects` are reachable by URL but not in the nav. Add a nav item only when its screen exists. The Issues prototype is front end only: made-up data in the query cache (`src/lib/issues.ts`), so a reload resets it. Settings (in progress, one slice at a time): `/settings` has General (color mode) and Account (email, Sign out), reached from the account menu. Login moved from Cloudflare Access to Better Auth (passkeys) on 2026-12-20 and is live: Alec's account and first passkey exist, `SETUP_CODE` is deleted (only `BETTER_AUTH_SECRET` is set), and Access guards `/mcp` only (not yet re-checked with Claude's own connector), and Settings can build Passkeys on it (the account menu already has Add a passkey). Next: Profile, Team and roles, dev Sign in as, Connect (MCP), Passkeys list.
