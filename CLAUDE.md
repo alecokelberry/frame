@@ -90,7 +90,7 @@ How to connect:
 
 - A fresh checkout or worktree needs `pnpm install` first.
 - `.claude/settings.json` runs hooks: it formats a file after Claude edits it, blocks edits to existing migrations, the lockfile and copied skills, and runs `pnpm run check` and `pnpm test` before Claude can stop. `.claude/rules/` holds rules that load only for the files they name.
-- Alec asked on 2026-12-20 that Claude merge its own pull requests (squash) once the required `checks` job passes, so he isn't the bottleneck. Exceptions: a pull request that changes how the UI looks needs a before and after (screenshots, phone and desktop, light and dark) shown to Alec and approved in the thread first, and a deploy or a live database change still needs him.
+- Alec asked on 2026-12-20 that Claude merge its own pull requests (squash) once the required `checks` job passes, so he isn't the bottleneck. Exceptions: a pull request that changes how the UI looks needs a before and after (screenshots, phone and desktop, light and dark) shown to Alec and approved in the thread first; the `UI preview` workflow posts those as a comment on the pull request, and `scripts/ui-preview.ts` lists the screens it covers (add new ones there), and a deploy or a live database change still needs him.
 - Before opening a pull request, run `/code-review` (it reads `REVIEW.md`). `/ship` opens the pull request and works on review feedback and failing checks.
 
 ## Status
