@@ -35,12 +35,16 @@ jobs:
       - run: pnpm test
       # Breaks the sign-in, theme and initials code on purpose and fails if no test notices.
       - run: pnpm mutate
-      - run: pnpm exec playwright install --with-deps --only-shell chromium
+      - run: pnpm exec playwright install --with-deps chromium
       - run: pnpm e2e
+      # Lighthouse needs the full Chromium, not the headless shell.
+      - name: Lighthouse scores and Core Web Vitals
+        run: pnpm lighthouse
       # The build that deploys must have the real Access ids and the live address, and none of the dev-only sign-in values.
       - name: Production build is safe to deploy
         run: |
           pnpm build
+          pnpm budget
           config=.cloudflare/output/v1/workers/default/worker.config.json
           for dev in DEV_USER_EMAIL SETUP_CODE BETTER_AUTH_SECRET; do
             if grep -q "$dev" "$config"; then echo "$dev in the production build"; exit 1; fi
