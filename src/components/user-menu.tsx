@@ -27,7 +27,6 @@ export function UserMenu() {
 			<DropdownMenuTrigger
 				render={
 					<SidebarMenuButton
-						size="lg"
 						tooltip={email ?? "Account"}
 						aria-label={email ? undefined : "Account"}
 					/>
@@ -47,7 +46,6 @@ export function UserMenu() {
 					) : (
 						<Skeleton className="h-4 w-32" />
 					)}
-					<span className="truncate text-xs text-muted-foreground">Acme Workspace</span>
 				</span>
 				<ChevronsUpDownIcon className="ml-auto text-muted-foreground" />
 			</DropdownMenuTrigger>

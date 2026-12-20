@@ -101,4 +101,4 @@ Layered tokens in `src/index.css` (primitives, semantic per `data-theme`, compon
 
 ## Status
 
-All seven slices are done and live at https://frame.alecokelberry.workers.dev; Alec confirmed on 2026-12-20 that sign-in through Cloudflare Access and the `/mcp` connector work. Git history has the detail of each slice. The Issues prototype (sidebar Search, New issue, Pinned and Recents with filters, `/issues`) is front end only: made-up data in the query cache (`src/lib/issues.ts`), so a reload resets it. Next: ask Alec.
+All seven slices are done and live at https://frame.alecokelberry.workers.dev; Alec confirmed on 2026-12-20 that sign-in through Cloudflare Access and the `/mcp` connector work. Git history has the detail of each slice. The app is deliberately small: the sidebar has New issue, Search (Ctrl/Cmd+K, via ui-sdk `useShortcut`), Issues with Pinned and Recents, and the account menu; `/` redirects to `/issues`. `/design` and `/projects` are reachable by URL but not in the nav. Add a nav item only when its screen exists. The Issues prototype is front end only: made-up data in the query cache (`src/lib/issues.ts`), so a reload resets it. Next: ask Alec.
