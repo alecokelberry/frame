@@ -69,7 +69,14 @@ jobs:
           (cd base && nohup pnpm exec vp preview --port 4173 --strictPort > ../base.log 2>&1 &)
           (cd head && nohup pnpm exec vp preview --port 4174 --strictPort > ../head.log 2>&1 &)
           for port in 4173 4174; do
-            curl --retry 30 --retry-delay 1 --retry-connrefused --silent --fail "http://localhost:$port/" > /dev/null
+            ready=false
+            for _ in $(seq 1 60); do
+              if curl --silent --fail "http://localhost:$port/" > /dev/null; then ready=true; break; fi
+              sleep 1
+            done
+            if [ "$ready" != true ]; then
+              echo "Nothing answered on port $port"; cat base.log head.log; exit 1
+            fi
           done
           # The script comes from the pull request for both, so the two sets of screenshots match.
           node head/scripts/ui-preview.ts shots http://localhost:4173 out/before
