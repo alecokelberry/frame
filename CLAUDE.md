@@ -31,6 +31,7 @@ My own small version of an internal company app, built to learn. I'm a junior en
 2. Shell: sidebar, top bar, empty main area
 3. Checks: types, lint, tests, CI, repo rules
 4. Handshake: a screen calls the API with shared types
+   - Design system pass: gold-on-warm-neutral tokens, light/dark, every component and state, `/design`
 5. First table: D1, migrations, one list screen
 6. Login
 7. MCP
@@ -48,7 +49,7 @@ My own small version of an internal company app, built to learn. I'm a junior en
 | -------------------- | ------------------------------------------------------------- |
 | `pnpm run check`     | Format, lint and types for the Worker, app, tests and configs |
 | `pnpm run typecheck` | Types only                                                    |
-| `pnpm test`          | Vitest: the Worker (in workerd) and the UI (in jsdom)         |
+| `pnpm test`          | Vitest: the Worker (workerd), the UI (jsdom), contrast (Node) |
 | `pnpm e2e`           | Playwright on the production build, desktop and phone         |
 
 CI (`.github/workflows/ci.yml`) runs check, test and e2e on every pull request and push to main. `main` only changes through a pull request whose `checks` job passed.
@@ -59,4 +60,5 @@ CI (`.github/workflows/ci.yml`) runs check, test and e2e on every pull request a
 - Slice 2 (Shell) is done: a React app shell (sidebar, top bar, empty main area) served as static assets at https://frame.alecokelberry.workers.dev.
 - Slice 3 (Checks) is done: the tests, CI and the `main` ruleset above.
 - Slice 4 (Handshake) is done: the Worker is a Hono app with `GET /api/status`; the home screen calls it through the typed Hono client (`hc<AppType>`) and TanStack Query.
+- Design system pass is done: layered tokens in `src/index.css` (primitives, semantic per `data-theme`, component), a System/Light/Dark menu saved in localStorage, gold restyle of every component, and a living style guide at `/design`. `src/design/contrast.test.ts` checks every color pair against WCAG AA.
 - Next: slice 5 (First table).

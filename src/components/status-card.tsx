@@ -19,7 +19,7 @@ export function StatusCard() {
 		<section
 			aria-labelledby="status-title"
 			aria-busy={status.isPending}
-			className="w-full max-w-sm rounded-2xl border border-border bg-card px-5 py-4 text-left shadow-[0_1px_2px_oklch(0_0_0/0.04)]"
+			className="w-full max-w-sm rounded-2xl bg-card px-5 py-4 text-left shadow-xs ring-1 ring-border"
 		>
 			<div className="flex items-center gap-2">
 				<span
@@ -28,13 +28,13 @@ export function StatusCard() {
 						status.isError
 							? "size-2 rounded-full bg-destructive"
 							: status.isSuccess
-								? "size-2 rounded-full bg-primary"
-								: "size-2 animate-pulse rounded-full bg-muted-foreground/50"
+								? "size-2 rounded-full bg-success"
+								: "size-2 animate-pulse rounded-full bg-skeleton"
 					}
 				/>
 				<h2
 					id="status-title"
-					className="text-xs font-medium tracking-wide text-muted-foreground uppercase"
+					className="text-eyebrow font-semibold text-muted-foreground uppercase"
 				>
 					API
 				</h2>
@@ -44,8 +44,8 @@ export function StatusCard() {
 				{status.isPending && (
 					<>
 						<span className="sr-only">Checking the API…</span>
-						<Skeleton className="h-5 w-40 bg-foreground/10" />
-						<Skeleton className="mt-2 h-4 w-28 bg-foreground/10" />
+						<Skeleton className="h-5 w-40" />
+						<Skeleton className="mt-2 h-4 w-28" />
 					</>
 				)}
 				{status.isError && (
@@ -56,9 +56,10 @@ export function StatusCard() {
 						</div>
 						<Button
 							variant="outline"
-							className="h-10 shrink-0 px-3.5 md:h-8 md:px-3"
+							size="sm"
+							className="shrink-0"
 							onClick={() => status.refetch()}
-							disabled={status.isFetching}
+							loading={status.isFetching}
 						>
 							Retry
 						</Button>

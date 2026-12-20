@@ -1,11 +1,31 @@
+import { readFileSync } from "node:fs";
 import workersLint from "@cloudflare/oxlint-config/vite-plus";
 import { cloudflare } from "@cloudflare/vite-plugin";
 import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
 import { defineConfig } from "vite-plus";
+import type { Plugin } from "vite";
+
+// Inlines src/theme/boot.js into every page's <head> so the theme is set before first paint.
+const themeBoot: Plugin = {
+	name: "frame-theme-boot",
+	transformIndexHtml: () => [
+		{
+			tag: "script",
+			children: readFileSync("src/theme/boot.js", "utf8"),
+			injectTo: "head",
+		},
+	],
+};
 
 export default defineConfig({
-	plugins: [react(), tailwindcss(), cloudflare()],
+	plugins: [themeBoot, react(), tailwindcss(), cloudflare()],
+	// The style guide is a second page, served at /design.
+	environments: {
+		client: {
+			build: { rollupOptions: { input: { main: "index.html", design: "design.html" } } },
+		},
+	},
 	resolve: { alias: { "@": new URL("./src", import.meta.url).pathname } },
 	fmt: { useTabs: true },
 	lint: {

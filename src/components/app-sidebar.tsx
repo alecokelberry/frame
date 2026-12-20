@@ -48,10 +48,10 @@ export function AppSidebar() {
 					href="/"
 					className="flex min-w-0 items-center gap-2 rounded-md px-1 font-heading text-[1.35rem] leading-none font-medium tracking-tight group-data-[collapsible=icon]:hidden"
 				>
-					<FrameMark className="size-5 shrink-0 text-primary" />
+					<FrameMark className="size-5 shrink-0 text-primary-active" />
 					Frame
 				</a>
-				<SidebarTrigger className="size-10 text-muted-foreground md:size-8" />
+				<SidebarTrigger className="text-muted-foreground" />
 			</SidebarHeader>
 
 			<SidebarContent className="px-1">
@@ -71,7 +71,7 @@ export function AppSidebar() {
 									tooltip={item.label}
 									isActive={item.active}
 									aria-current={item.active ? "page" : undefined}
-									className="h-10 md:h-9"
+									className="h-10 md:h-9 data-active:[&>svg]:text-link"
 								>
 									<item.icon />
 									<span>{item.label}</span>
@@ -103,7 +103,7 @@ export function AppSidebar() {
 						<SidebarMenuButton size="lg" tooltip="Sam Rivera">
 							<span
 								aria-hidden="true"
-								className="flex size-8 shrink-0 items-center justify-center rounded-full bg-foreground text-xs font-semibold text-background"
+								className="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary text-xs font-semibold text-primary-foreground"
 							>
 								SR
 							</span>
