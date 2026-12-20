@@ -22,6 +22,8 @@
 		"vitest.config.ts",
 		"playwright.config.ts",
 		"e2e",
+		".claude/hooks",
+		"scripts",
 		".cloudflare/types"
 	]
 }

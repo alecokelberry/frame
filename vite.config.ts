@@ -27,11 +27,12 @@ export default defineConfig({
 		},
 	},
 	resolve: { alias: { "@": new URL("./src", import.meta.url).pathname } },
-	fmt: { useTabs: true },
+	// Skills are copied from other projects; leave them exactly as published.
+	fmt: { useTabs: true, ignorePatterns: [".claude/skills/**"] },
 	lint: {
 		extends: [workersLint],
 		env: workersLint.env,
-		ignorePatterns: workersLint.ignorePatterns,
+		ignorePatterns: [...workersLint.ignorePatterns, ".claude/skills/**"],
 		options: { typeAware: true, typeCheck: true },
 		overrides: [
 			{
@@ -44,6 +45,11 @@ export default defineConfig({
 				// shadcn generates these files; keep them close to upstream so `shadcn add` updates stay easy.
 				files: ["src/components/ui/**"],
 				rules: { "import/no-namespace": "off", "typescript/no-unsafe-type-assertion": "off" },
+			},
+			{
+				// Maintenance scripts talk to the terminal.
+				files: ["scripts/**"],
+				rules: { "no-console": "off" },
 			},
 			{
 				// Workers Logs captures console output from the Worker.

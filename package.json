@@ -11,6 +11,9 @@
 		"test": "vp test",
 		"typecheck": "cf workers types && vp check --no-fmt --no-lint",
 		"e2e": "playwright test",
+		"skills:check": "node scripts/skills.ts check",
+		"skills:sync": "node scripts/skills.ts sync",
+		"skills:upstream": "node scripts/skills.ts sync --upstream",
 		"db:generate": "drizzle-kit generate",
 		"db:migrate:local": "cf d1 migrations apply 6b6100e6-b11f-4478-be23-5d19fbd2fdad --local"
 	},

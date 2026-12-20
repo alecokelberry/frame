@@ -12,3 +12,10 @@ allowBuilds:
   workerd: true
   # Its postinstall only prints a funding banner.
   core-js-pure: false
+
+# Packages whose agent skills pnpm links into .claude/skills on install, so they always match the installed version.
+permissions:
+  "@tanstack/react-router":
+    skills: true
+  "@ui-sdk/core":
+    skills: true

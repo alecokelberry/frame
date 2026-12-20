@@ -1,0 +1,177 @@
+{
+	"packages": [
+		{
+			"package": "@tanstack/react-router",
+			"license": "MIT",
+			"licenseFile": "LICENSES/tanstack-router.MIT.txt",
+			"skills": [
+				{
+					"name": "router-query",
+					"path": "skills/compositions/router-query"
+				}
+			]
+		},
+		{
+			"package": "@tanstack/router-core",
+			"resolveFrom": "@tanstack/react-router",
+			"license": "MIT",
+			"licenseFile": "LICENSES/tanstack-router.MIT.txt",
+			"skills": [
+				{
+					"name": "router-core",
+					"path": "skills/router-core"
+				}
+			]
+		}
+	],
+	"repos": [
+		{
+			"repo": "shadcn-ui/ui",
+			"license": "MIT",
+			"licenseFile": "LICENSES/shadcn-ui.MIT.txt",
+			"upstreamLicense": "LICENSE.md",
+			"skills": [
+				{
+					"name": "shadcn",
+					"path": "skills/shadcn",
+					"exclude": [
+						"evals",
+						"agents"
+					]
+				}
+			]
+		},
+		{
+			"repo": "cloudflare/skills",
+			"license": "Apache-2.0",
+			"licenseFile": "LICENSES/cloudflare-skills.Apache-2.0.txt",
+			"upstreamLicense": "LICENSE",
+			"skills": [
+				{
+					"name": "cloudflare",
+					"path": "skills/cloudflare"
+				},
+				{
+					"name": "cf-cli",
+					"path": "skills/cf-cli"
+				},
+				{
+					"name": "workers-best-practices",
+					"path": "skills/workers-best-practices"
+				},
+				{
+					"name": "workers-development",
+					"path": "skills/workers-development"
+				},
+				{
+					"name": "agents-sdk",
+					"path": "skills/agents-sdk"
+				},
+				{
+					"name": "cloudflare-one",
+					"path": "skills/cloudflare-one"
+				},
+				{
+					"name": "frameworks-on-cloudflare",
+					"path": "skills/frameworks-on-cloudflare"
+				},
+				{
+					"name": "web-perf",
+					"path": "skills/web-perf"
+				}
+			]
+		},
+		{
+			"repo": "emilkowalski/skill",
+			"license": "MIT",
+			"licenseFile": "LICENSES/emilkowalski-skill.MIT.txt",
+			"upstreamLicense": "LICENSE",
+			"skills": [
+				{
+					"name": "emil-design-eng",
+					"path": "skills/emil-design-eng"
+				},
+				{
+					"name": "animate",
+					"path": "skills/animate"
+				},
+				{
+					"name": "review-animations",
+					"path": "skills/review-animations"
+				},
+				{
+					"name": "animation-performance",
+					"path": "skills/animation-performance"
+				},
+				{
+					"name": "interrupt-ui",
+					"path": "skills/interrupt-ui"
+				},
+				{
+					"name": "fix-layout-shift",
+					"path": "skills/fix-layout-shift"
+				},
+				{
+					"name": "break-ui",
+					"path": "skills/break-ui"
+				},
+				{
+					"name": "mobile-native",
+					"path": "skills/mobile-native"
+				}
+			]
+		},
+		{
+			"repo": "vercel-labs/agent-skills",
+			"license": "MIT (declared in the README; the repo has no license file)",
+			"skills": [
+				{
+					"name": "react-best-practices",
+					"path": "skills/react-best-practices"
+				},
+				{
+					"name": "composition-patterns",
+					"path": "skills/composition-patterns"
+				},
+				{
+					"name": "web-design-guidelines",
+					"path": "skills/web-design-guidelines"
+				}
+			]
+		},
+		{
+			"repo": "anthropics/skills",
+			"license": "Apache-2.0 (LICENSE.txt in the skill folder)",
+			"skills": [
+				{
+					"name": "frontend-design",
+					"path": "skills/frontend-design"
+				}
+			]
+		},
+		{
+			"repo": "addyosmani/web-quality-skills",
+			"license": "MIT",
+			"licenseFile": "LICENSES/web-quality-skills.MIT.txt",
+			"upstreamLicense": "LICENSE",
+			"skills": [
+				{
+					"name": "accessibility",
+					"path": "skills/accessibility"
+				}
+			]
+		},
+		{
+			"repo": "antfu/skills",
+			"license": "MIT",
+			"licenseFile": "LICENSES/antfu-skills.MIT.txt",
+			"upstreamLicense": "LICENSE.md",
+			"skills": [
+				{
+					"name": "vitest",
+					"path": "skills/vitest"
+				}
+			]
+		}
+	]
+}
