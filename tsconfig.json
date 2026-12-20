@@ -23,6 +23,7 @@
 		"playwright.config.ts",
 		"e2e",
 		".claude/hooks",
+		"scripts",
 		".cloudflare/types"
 	]
 }
