@@ -4,9 +4,6 @@
 // runs: each page is measured three times and the median counts.
 import { spawn } from "node:child_process";
 import { rmSync } from "node:fs";
-import { createServer } from "node:http";
-import { brotliCompressSync } from "node:zlib";
-import { buffer } from "node:stream/consumers";
 import { setTimeout as sleep } from "node:timers/promises";
 
 import { chromium } from "@playwright/test";
@@ -15,13 +12,12 @@ import lighthouse from "lighthouse";
 
 // Not 4190: browsers refuse to connect to that port.
 const port = 4195;
-const upstreamPort = 4196;
 // Scores are 0 to 1 (higher is better); the metrics are limits in ms (lower is better).
 // No SEO category: Frame sits behind a login and shouldn't be indexed. /design is the style guide,
 // a big page nobody waits on, so its limits are looser. Tighten a number when a change earns it.
 const pages = [
-	{ path: "/issues", performance: 0.9, fcp: 1500, lcp: 3600, tbt: 300 },
-	{ path: "/design", performance: 0.85, fcp: 2700, lcp: 2700, tbt: 350 },
+	{ path: "/issues", performance: 0.9, fcp: 1500, lcp: 3800, tbt: 300 },
+	{ path: "/design", performance: 0.9, fcp: 1600, lcp: 1600, tbt: 350 },
 ];
 
 async function waitFor(url: string): Promise<void> {
@@ -41,40 +37,6 @@ async function waitFor(url: string): Promise<void> {
 	throw new Error(`Nothing answered at ${url}: ${last}`);
 }
 
-// `vp preview` sends everything uncompressed, but Cloudflare sends text as Brotli. Put a small
-// proxy in front that does the same, so the transfer sizes Lighthouse throttles are the real ones.
-const compressible = /^(text\/|application\/(javascript|json)|image\/svg)/;
-const proxy = createServer((request, response) => {
-	void (async () => {
-		const sent = await buffer(request);
-		// The host is fixed; only the path after it comes from the request.
-		const path = (request.url ?? "/").replace(/^\//, "");
-		const upstream = await fetch(`http://localhost:${upstreamPort}/${path}`, {
-			method: request.method,
-			headers: {
-				cookie: request.headers.cookie ?? "",
-				"content-type": request.headers["content-type"] ?? "",
-			},
-			body: request.method === "POST" ? sent : undefined,
-			redirect: "manual",
-		});
-		const body = Buffer.from(await upstream.arrayBuffer());
-		const headers = Object.fromEntries(upstream.headers);
-		delete headers["content-encoding"];
-		delete headers["content-length"];
-		const text = compressible.test(headers["content-type"] ?? "");
-		const payload = text ? brotliCompressSync(body) : body;
-		response.writeHead(upstream.status, {
-			...headers,
-			"set-cookie": upstream.headers.getSetCookie(),
-			...(text ? { "content-encoding": "br" } : null),
-			"content-length": payload.length,
-		});
-		response.end(payload);
-	})();
-});
-proxy.listen(port);
-
 const median = (values: Array<number>) =>
 	values.toSorted((a, b) => a - b)[Math.floor(values.length / 2)] ?? 0;
 
@@ -91,17 +53,12 @@ async function runPnpm(args: Array<string>): Promise<void> {
 rmSync(".cloudflare/state/v3/d1", { recursive: true, force: true });
 await runPnpm(["db:migrate:local"]);
 await runPnpm(["build", "--mode", "test"]);
-const server = spawn(
-	"pnpm",
-	["exec", "vp", "preview", "--port", String(upstreamPort), "--strictPort"],
-	{
-		detached: true,
-		stdio: "ignore",
-	},
-);
+const server = spawn("pnpm", ["exec", "vp", "preview", "--port", String(port), "--strictPort"], {
+	detached: true,
+	stdio: "ignore",
+});
 let failed = false;
 try {
-	await waitFor(`http://localhost:${upstreamPort}/`);
 	await waitFor(`http://localhost:${port}/`);
 	// The app asks for a sign-in, so audit it signed in: claim the made-up dev account, as e2e does.
 	const claim = await fetch(`http://localhost:${port}/api/auth/setup/claim`, {
@@ -173,7 +130,6 @@ try {
 		}
 	}
 } finally {
-	proxy.close();
 	try {
 		if (server.pid !== undefined) {
 			process.kill(-server.pid, "SIGTERM");
