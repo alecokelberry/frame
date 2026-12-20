@@ -85,7 +85,9 @@ function SearchPanel({ onDone }: { onDone: () => void }) {
 					</Button>
 				))}
 			</div>
-			<CommandEmpty className="px-5 py-6 text-sm text-muted-foreground">No results.</CommandEmpty>
+			<CommandEmpty className="px-5 py-6 text-sm empty:hidden text-muted-foreground">
+				No results.
+			</CommandEmpty>
 			<CommandList className="max-h-[min(24rem,50dvh)] overflow-y-auto overscroll-contain p-2">
 				{shownIssues.length > 0 && (
 					<CommandGroup>
