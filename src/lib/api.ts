@@ -21,8 +21,13 @@ export async function getProjects() {
 	return (await response.json()).projects;
 }
 
+// The signed-in user, or null when nobody is.
 export async function getMe() {
 	const response = await api.api.me.$get();
+	// The route only types its 200; the Worker's sign-in check answers 401 before it.
+	if ((response.status as number) === 401) {
+		return null;
+	}
 	if (!response.ok) {
 		throw new Error(`The API answered ${response.status}`);
 	}

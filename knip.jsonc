@@ -6,6 +6,7 @@
 		"src/**/*.test.{ts,tsx}",
 		"test/**/*.test.ts",
 		"e2e/**/*.spec.ts",
+		"e2e/auth.setup.ts",
 	],
 	"project": ["worker/**/*.ts", "src/**/*.{ts,tsx}", "e2e/**/*.ts", "test/**/*.ts"],
 	// An export used only inside its own file is fine.

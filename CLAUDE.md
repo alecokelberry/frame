@@ -21,7 +21,7 @@ My own small version of an internal company app, built to learn. I'm a junior en
 - API: Hono, Drizzle, Zod
 - Screens: React, TanStack Router + Query, TanStack DB
 - UI: shadcn on the UI SDK base, Tailwind, my own tokens
-- Login: Cloudflare Access first, Better Auth later
+- Login: Better Auth (passkeys) for the app; Cloudflare Access still guards `/mcp`
 - Checks: types, Vitest, Playwright, then fast-check and Stryker
 - Agents: MCP server via Cloudflare's Agents SDK
 
@@ -71,17 +71,22 @@ CI (`.github/workflows/ci.yml`) runs check, skills check, knip, test and e2e on 
 
 ## Login
 
-Cloudflare Access (Zero Trust free plan) stands in front of the whole app. The Worker also checks Access's signed token on every `/api/*` request (`worker/auth.ts`): signature against the team's keys, audience `POLICY_AUD` and issuer `TEAM_DOMAIN`, both plain config in `cloudflare.config.ts`. `/api/me` returns the signed-in email; Sign out goes to `/cdn-cgi/access/logout`.
+Better Auth (`worker/auth.ts`, 1.7.x) signs the app in with passkeys. Users, sessions and passkeys live in D1 (`worker/db/auth-schema.ts`; `user` is the table account features build on). There are no passwords and no public sign-up: the Free plan's 10 ms CPU limit is too small for password hashing, and there is no email service to prove an address.
 
-Dev sign-in bypass: outside production mode (`cf dev`, Vitest, e2e builds with `--mode test`) `DEV_USER_EMAIL` signs everyone on localhost in as the made-up `dev@frame.test`. Production mode never sets it, the Worker refuses it on any host but localhost, and CI fails if the production build contains it or placeholder Access ids.
+- **First account:** the `SETUP_CODE` secret lets someone make an account at `/api/auth/setup/claim` (the "First time here? Set up" form), which signs them in so they can add a passkey. Delete the secret afterwards and nobody can claim an account again. An account that has no passkey yet can be claimed again, so a half-finished setup can be redone.
+- **Secrets:** `BETTER_AUTH_SECRET` and `SETUP_CODE` are Worker secrets (`cf workers secrets update`), never in the repo. `cloudflare.config.ts` gives made-up values only outside production, and CI fails if the production build contains them.
+- **API:** every `/api/*` route except `/api/auth/*` needs a session (`requireUser`). `/api/me` returns `{ id, email, name }`; the app shows the sign-in screen when it answers 401 (`AuthGate`).
+- **Passkeys:** the site is the host of `APP_URL` (production) or of the request (dev, tests). Add more from the account menu.
+- **Dev and tests:** there is no sign-in bypass for `/api` any more. Worker tests use `test/sign-in.ts`; e2e signs in once in `e2e/auth.setup.ts` (made-up `e2e@frame.test`, setup code `dev-setup-code`), and the passkey flow runs against Chrome's virtual authenticator.
+- **`/mcp`:** still behind Cloudflare Access (`worker/access.ts`: signed token checked against the team's keys, audience `POLICY_AUD`, issuer `TEAM_DOMAIN`). The Access application must cover `/mcp` only, so the app's own sign-in isn't doubled. `DEV_USER_EMAIL` is the local-only `/mcp` bypass. Moving `/mcp` to Better Auth's MCP plugin is a later slice.
 
 ## MCP
 
-`/mcp` is an MCP server (Agents SDK `createMcpHandler`, `worker/mcp.ts`) with two read-only tools over the made-up projects: `list_projects` (optional `status`) and `get_project` (`id`). It sits behind the same Access check as `/api`.
+`/mcp` is an MCP server (Agents SDK `createMcpHandler`, `worker/mcp.ts`) with two read-only tools over the made-up projects: `list_projects` (optional `status`) and `get_project` (`id`). It sits behind the Cloudflare Access check (`requireAccessUser`).
 
 How to connect:
 
-- **Claude (or any remote MCP client):** add a custom connector with URL `https://frame.alecokelberry.workers.dev/mcp`. Access signs you in through its Managed OAuth (on for the Frame Access application); the Worker then checks the same Access token as for the app.
+- **Claude (or any remote MCP client):** add a custom connector with URL `https://frame.alecokelberry.workers.dev/mcp`. Access signs you in through its Managed OAuth (on for the Frame Access application); the Worker then checks the Access token.
 - **Locally:** run `pnpm dev`, then point the MCP Inspector (`npx @modelcontextprotocol/inspector`) at `http://localhost:5173/mcp`. The dev bypass signs you in as `dev@frame.test`.
 
 ## Skills

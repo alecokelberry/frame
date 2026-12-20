@@ -13,11 +13,18 @@ export function renderWithQuery(ui: ReactNode) {
 	return render(<QueryClientProvider client={testQueryClient()}>{ui}</QueryClientProvider>);
 }
 
-// The whole app (shell, router and pages) starting at `path`.
-export function renderApp(path = "/") {
+const testUser = { id: "u-test", email: "test@frame.test", name: "Test User" };
+
+// The whole app (shell, router and pages) starting at `path`. Tests start signed in; pass
+// { ask: true } to make the app ask /api/me, as it does in the browser.
+export function renderApp(path = "/", { ask = false } = {}) {
 	const router = createAppRouter(createMemoryHistory({ initialEntries: [path] }));
+	const queryClient = testQueryClient();
+	if (!ask) {
+		queryClient.setQueryData(["me"], testUser);
+	}
 	return render(
-		<QueryClientProvider client={testQueryClient()}>
+		<QueryClientProvider client={queryClient}>
 			<RouterProvider router={router} />
 		</QueryClientProvider>,
 	);

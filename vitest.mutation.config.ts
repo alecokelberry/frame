@@ -8,7 +8,8 @@ export default defineConfig({
 	resolve: { alias: { "@": new URL("./src", import.meta.url).pathname } },
 	test: {
 		include: [
-			"worker/auth.test.ts",
+			"worker/access.test.ts",
+			"worker/auth-rules.test.ts",
 			"src/lib/initials.test.ts",
 			"src/theme/**/*.test.ts*",
 			"src/design/contrast.test.ts",

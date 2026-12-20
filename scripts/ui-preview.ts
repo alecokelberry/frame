@@ -9,10 +9,12 @@ import { chromium } from "@playwright/test";
 import pixelmatch from "pixelmatch";
 import { PNG } from "pngjs";
 
-const screens = [
+// signedOut screens are shot in a browser with no session; the rest are signed in first.
+const screens: Array<{ name: string; path: string; signedOut?: boolean }> = [
 	{ name: "home", path: "/" },
 	{ name: "projects", path: "/projects" },
 	{ name: "design", path: "/design" },
+	{ name: "sign-in", path: "/", signedOut: true },
 ];
 const devices = [
 	{ name: "phone", viewport: { width: 390, height: 844 }, scale: 2, mobile: true },
@@ -28,17 +30,26 @@ async function shots(baseUrl: string, outDir: string): Promise<void> {
 	try {
 		for (const device of devices) {
 			for (const theme of themes) {
-				const context = await browser.newContext({
+				const options = {
 					viewport: device.viewport,
 					deviceScaleFactor: device.scale,
 					isMobile: device.mobile,
 					hasTouch: device.mobile,
 					colorScheme: theme,
 					reducedMotion: "reduce",
+				} as const;
+				const context = await browser.newContext(options);
+				const signedOutContext = await browser.newContext(options);
+				for (const each of [context, signedOutContext]) {
+					await each.addInitScript((value) => localStorage.setItem("frame-theme", value), theme);
+				}
+				// Signs in with the dev setup code. Builds from before Better Auth have no such
+				// endpoint and sign localhost in on their own, so the answer doesn't matter.
+				await context.request.post(new URL("/api/auth/setup/claim", baseUrl).href, {
+					data: { code: "dev-setup-code", email: "dev@frame.test", name: "Preview User" },
 				});
-				await context.addInitScript((value) => localStorage.setItem("frame-theme", value), theme);
 				for (const screen of screens) {
-					const page = await context.newPage();
+					const page = await (screen.signedOut ? signedOutContext : context).newPage();
 					await page.goto(new URL(screen.path, baseUrl).href);
 					await page.getByRole("heading", { level: 1 }).waitFor();
 					await page.waitForLoadState("networkidle");
@@ -54,6 +65,7 @@ async function shots(baseUrl: string, outDir: string): Promise<void> {
 					await page.close();
 				}
 				await context.close();
+				await signedOutContext.close();
 			}
 		}
 	} finally {

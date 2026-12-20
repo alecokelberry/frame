@@ -1,7 +1,8 @@
-// The account footer of the sidebar: the signed-in user (from /api/me, which reads the
-// Cloudflare Access login) and a menu with Sign out, which ends the Access session.
-import { useQuery } from "@tanstack/react-query";
-import { ChevronsUpDownIcon, LogOutIcon } from "lucide-react";
+// The account footer of the sidebar: the signed-in user (from /api/me) and a menu with
+// Add a passkey and Sign out.
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { ChevronsUpDownIcon, FingerprintIcon, LogOutIcon } from "lucide-react";
+import { useState } from "react";
 
 import {
 	DropdownMenu,
@@ -14,13 +15,26 @@ import {
 import { SidebarMenuButton } from "@/components/ui/sidebar";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getMe } from "@/lib/api";
+import { authClient } from "@/lib/auth-client";
 import { initials } from "@/lib/initials";
 
-const signOutUrl = "/cdn-cgi/access/logout";
-
 export function UserMenu() {
+	const queryClient = useQueryClient();
 	const me = useQuery({ queryKey: ["me"], queryFn: getMe, staleTime: Infinity });
 	const email = me.data?.email;
+	const [passkeyNote, setPasskeyNote] = useState<string | null>(null);
+
+	async function addPasskey() {
+		setPasskeyNote(null);
+		const result = await authClient.passkey.addPasskey();
+		setPasskeyNote(result?.error ? "Couldn’t add a passkey" : "Passkey added");
+	}
+
+	async function signOut() {
+		await authClient.signOut();
+		// The gate asks again, finds nobody, and shows the sign-in screen.
+		await queryClient.invalidateQueries({ queryKey: ["me"] });
+	}
 
 	return (
 		<DropdownMenu>
@@ -42,8 +56,6 @@ export function UserMenu() {
 				<span className="grid min-w-0 flex-1 leading-tight">
 					{email ? (
 						<span className="truncate font-medium">{email}</span>
-					) : me.isError ? (
-						<span className="truncate font-medium">Not signed in</span>
 					) : (
 						<Skeleton className="h-4 w-32" />
 					)}
@@ -54,7 +66,11 @@ export function UserMenu() {
 			<DropdownMenuContent side="top" align="start" className="w-(--anchor-width) min-w-56">
 				<DropdownMenuGroup>
 					<DropdownMenuLabel className="truncate">{email ?? "Account"}</DropdownMenuLabel>
-					<DropdownMenuItem render={<a href={signOutUrl} />}>
+					<DropdownMenuItem onClick={() => void addPasskey()}>
+						<FingerprintIcon />
+						{passkeyNote ?? "Add a passkey"}
+					</DropdownMenuItem>
+					<DropdownMenuItem onClick={() => void signOut()}>
 						<LogOutIcon />
 						Sign out
 					</DropdownMenuItem>

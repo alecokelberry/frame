@@ -1,12 +1,21 @@
 import { env, exports } from "cloudflare:workers";
 import { hc } from "hono/client";
-import { expect, it, vi } from "vite-plus/test";
+import { beforeAll, expect, it, vi } from "vite-plus/test";
 
 import type { AppType } from "../worker/index.ts";
+import { signIn } from "./sign-in.ts";
+
+let cookie = "";
+beforeAll(async () => {
+	({ cookie } = await signIn());
+});
 
 const client = hc<AppType>("http://localhost", {
-	fetch: (input: RequestInfo | URL, init?: RequestInit) =>
-		exports.default.fetch(new Request(input, init)),
+	fetch: (input: RequestInfo | URL, init?: RequestInit) => {
+		const request = new Request(input, init);
+		request.headers.set("cookie", cookie);
+		return exports.default.fetch(request);
+	},
 });
 
 it("answers /api/status with a message and the time it was served", async () => {
@@ -20,7 +29,9 @@ it("answers /api/status with a message and the time it was served", async () => 
 });
 
 it("answers unknown /api paths with a JSON 404", async () => {
-	const response = await exports.default.fetch("http://localhost/api/nope");
+	const response = await exports.default.fetch("http://localhost/api/nope", {
+		headers: { cookie },
+	});
 	expect(response.status).toBe(404);
 	expect(await response.json()).toEqual({ error: "Not found" });
 });
