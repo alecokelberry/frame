@@ -5,9 +5,11 @@ export default defineConfig(({ mode }) => ({
 	worker: {
 		name: "frame",
 		compatibilityDate: "2026-12-16",
+		// The Agents SDK's MCP handler uses AsyncLocalStorage.
+		compatibilityFlags: ["nodejs_compat"],
 		entrypoint,
-		// Pages are a single-page app; only /api reaches the Worker.
-		assets: { runWorkerFirst: ["/api/*"], notFoundHandling: "single-page-application" },
+		// Pages are a single-page app; only /api and /mcp reach the Worker.
+		assets: { runWorkerFirst: ["/api/*", "/mcp"], notFoundHandling: "single-page-application" },
 		env: {
 			// Free-plan D1 database. Migrations: `cf d1 migrations apply <id>` (add --local for dev).
 			DB: bindings.d1({ id: "6b6100e6-b11f-4478-be23-5d19fbd2fdad", name: "frame-db" }),
