@@ -21,7 +21,7 @@ import { SidebarMenuButton, useSidebar } from "@/components/ui/sidebar";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { meQuery } from "@/lib/api";
-import { authClient } from "@/lib/auth-client";
+import { getAuthClient, warmAuthClient } from "@/lib/auth-client";
 import { initials } from "@/lib/initials";
 import { useSignOut } from "@/lib/sign-out";
 
@@ -36,7 +36,7 @@ function useAccount() {
 
 	async function addPasskey() {
 		setPasskeyNote(null);
-		const result = await authClient.passkey.addPasskey();
+		const result = await (await getAuthClient()).passkey.addPasskey();
 		setPasskeyNote(result?.error ? "Couldn’t add a passkey" : "Passkey added");
 	}
 
@@ -56,6 +56,8 @@ function AccountButton(props: ComponentProps<typeof SidebarMenuButton>) {
 		<SidebarMenuButton
 			tooltip={email ?? "Account"}
 			aria-label={email ? undefined : "Account"}
+			onFocus={warmAuthClient}
+			onPointerEnter={warmAuthClient}
 			{...props}
 		>
 			<span

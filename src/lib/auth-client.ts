@@ -1,14 +1,15 @@
 // The browser's side of Better Auth: passkey sign-in and sign-out talk to /api/auth.
 // The setup call is Frame's own endpoint (worker/auth.ts), so it is a plain request.
-import { passkeyClient } from "@better-auth/passkey/client";
-import { createAuthClient } from "better-auth/client";
 
-// It looks up fetch on each call, rather than keeping the one that existed at load time, so
-// tests can stand in for the network.
-export const authClient = createAuthClient({
-	plugins: [passkeyClient()],
-	fetchOptions: { customFetchImpl: (input, init) => fetch(input, init) },
-});
+// The Better Auth client is a separate download, so a signed-in page doesn't carry it until a
+// passkey or sign-out action needs it. Start it early (`warmAuthClient`) when a click is likely.
+export async function getAuthClient() {
+	return (await import("@/lib/better-auth")).authClient;
+}
+
+export function warmAuthClient(): void {
+	void import("@/lib/better-auth");
+}
 
 export type SetupInput = { name: string; email: string; code: string };
 

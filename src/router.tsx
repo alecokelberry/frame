@@ -5,6 +5,7 @@ import {
 	createRootRoute,
 	createRoute,
 	createRouter,
+	lazyRouteComponent,
 	Outlet,
 	redirect,
 } from "@tanstack/react-router";
@@ -12,17 +13,17 @@ import type { RouterHistory } from "@tanstack/react-router";
 
 import { App } from "@/App";
 import { AuthGate } from "@/components/auth-gate";
-import { z } from "zod";
+import { z } from "zod/mini";
 
-import { IssuePage } from "@/pages/issue";
 import { IssuesPage } from "@/pages/issues";
-import { ProjectsPage } from "@/pages/projects";
-import {
-	AccountSettings,
-	AppearanceSettings,
-	SettingsIndex,
-	SettingsLayout,
-} from "@/pages/settings";
+
+// Issues is where Frame opens, so it ships with the app. The other pages download when a link to
+// them is hovered, focused or opened ("intent" preloading below), so the first load stays small.
+const IssuePage = lazyRouteComponent(() => import("@/pages/issue"), "IssuePage");
+const ProjectsPage = lazyRouteComponent(() => import("@/pages/projects"), "ProjectsPage");
+const settingsPage = (
+	name: "SettingsLayout" | "SettingsIndex" | "AppearanceSettings" | "AccountSettings",
+) => lazyRouteComponent(() => import("@/pages/settings"), name);
 
 declare module "@tanstack/react-router" {
 	interface StaticDataRouteOption {
@@ -60,9 +61,9 @@ const projectsRoute = createRoute({
 // The list's search, status filter and sort live in the URL, so Back and shared links keep them.
 // A bad value in the URL falls back to "not set" instead of an error page.
 const issuesSearch = z.object({
-	q: z.string().optional().catch(undefined),
-	status: z.enum(["open", "in_progress", "done"]).optional().catch(undefined),
-	sort: z.enum(["updated", "created", "priority"]).optional().catch(undefined),
+	q: z.catch(z.optional(z.string()), undefined),
+	status: z.catch(z.optional(z.enum(["open", "in_progress", "done"])), undefined),
+	sort: z.catch(z.optional(z.enum(["updated", "created", "priority"])), undefined),
 });
 
 const issuesRoute = createRoute({
@@ -88,7 +89,7 @@ const issueRoute = createRoute({
 const settingsRoute = createRoute({
 	getParentRoute: () => rootRoute,
 	path: "/settings",
-	component: SettingsLayout,
+	component: settingsPage("SettingsLayout"),
 	staticData: { title: "Settings" },
 });
 
@@ -96,19 +97,19 @@ const settingsRoute = createRoute({
 const settingsIndexRoute = createRoute({
 	getParentRoute: () => settingsRoute,
 	path: "/",
-	component: SettingsIndex,
+	component: settingsPage("SettingsIndex"),
 });
 
 const settingsAppearanceRoute = createRoute({
 	getParentRoute: () => settingsRoute,
 	path: "appearance",
-	component: AppearanceSettings,
+	component: settingsPage("AppearanceSettings"),
 });
 
 const settingsAccountRoute = createRoute({
 	getParentRoute: () => settingsRoute,
 	path: "account",
-	component: AccountSettings,
+	component: settingsPage("AccountSettings"),
 });
 
 const routeTree = rootRoute.addChildren([
