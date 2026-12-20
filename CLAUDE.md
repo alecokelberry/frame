@@ -72,6 +72,15 @@ Cloudflare Access (Zero Trust free plan) stands in front of the whole app. The W
 
 Dev sign-in bypass: outside production mode (`cf dev`, Vitest, e2e builds with `--mode test`) `DEV_USER_EMAIL` signs everyone on localhost in as the made-up `dev@frame.test`. Production mode never sets it, the Worker refuses it on any host but localhost, and CI fails if the production build contains it or placeholder Access ids.
 
+## MCP
+
+`/mcp` is an MCP server (Agents SDK `createMcpHandler`, `worker/mcp.ts`) with two read-only tools over the made-up projects: `list_projects` (optional `status`) and `get_project` (`id`). It sits behind the same Access check as `/api`.
+
+How to connect:
+
+- **Claude (or any remote MCP client):** add a custom connector with URL `https://frame.alecokelberry.workers.dev/mcp`. Access signs you in through its Managed OAuth (on for the Frame Access application); the Worker then checks the same Access token as for the app.
+- **Locally:** run `pnpm dev`, then point the MCP Inspector (`npx @modelcontextprotocol/inspector`) at `http://localhost:5173/mcp`. The dev bypass signs you in as `dev@frame.test`.
+
 ## Status
 
 - Slice 1 (Hello) is done: the Worker answered "Hello from Frame". Since slice 5 any non-`/api` path serves the app.
@@ -81,4 +90,5 @@ Dev sign-in bypass: outside production mode (`cf dev`, Vitest, e2e builds with `
 - Design system pass is done: layered tokens in `src/index.css` (primitives, semantic per `data-theme`, component), a System/Light/Dark menu saved in localStorage, gold restyle of every component, and a living style guide at `/design`. `src/design/contrast.test.ts` checks every color pair against WCAG AA.
 - Slice 5 (First table) is done: a `projects` table in D1 via Drizzle, `GET /api/projects` checked against one Zod schema shared with the app, and TanStack Router with Home (`/`) and Projects (`/projects`) wired to the sidebar.
 - Slice 6 (Login) is done: Access app "Frame" (team `shrill-sound-955c`, only Alec's email) guards the whole host, and the Worker checks its token on `/api/*`.
-- Next: slice 7 (MCP).
+- Slice 7 (MCP) is done: a read-only MCP server at `/mcp` behind the same login (see MCP above).
+- Next: all seven slices are done. Better Auth replaces Access when Frame needs its own accounts; Alec picks what comes next.
