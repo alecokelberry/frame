@@ -11,6 +11,7 @@ export default defineConfig({
 			"worker/auth.test.ts",
 			"src/lib/initials.test.ts",
 			"src/theme/**/*.test.ts*",
+			"src/design/contrast.test.ts",
 			"src/components/theme-menu.test.tsx",
 		],
 		// The contrast test reads index.css, which also pins the browser chrome colors.

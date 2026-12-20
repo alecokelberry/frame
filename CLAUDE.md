@@ -45,12 +45,14 @@ My own small version of an internal company app, built to learn. I'm a junior en
 
 ## Checks
 
-| Command              | What it runs                                                  |
-| -------------------- | ------------------------------------------------------------- |
-| `pnpm run check`     | Format, lint and types for the Worker, app, tests and configs |
-| `pnpm run typecheck` | Types only                                                    |
-| `pnpm test`          | Vitest: the Worker (workerd), the UI (jsdom), contrast (Node) |
-| `pnpm e2e`           | Playwright on the production build, desktop and phone         |
+| Command              | What it runs                                                                                                         |
+| -------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| `pnpm run check`     | Format, lint and types for the Worker, app, tests and configs                                                        |
+| `pnpm run typecheck` | Types only                                                                                                           |
+| `pnpm test`          | Vitest: the Worker (workerd), the UI (jsdom), contrast (Node)                                                        |
+| `pnpm e2e`           | Playwright on the production build, desktop and phone, with axe scans (WCAG 2.2 AA) in light, dark and high contrast |
+| `pnpm mutate`        | Stryker mutation tests on auth, initials and theme (must score 99%+)                                                 |
+| `pnpm tokens`        | Regenerate `tokens/frame.tokens.json` (DTCG 2025.10) from `src/index.css`                                            |
 
 ## Database
 
@@ -93,7 +95,7 @@ All seven slices are done and live at https://frame.alecokelberry.workers.dev. A
 - Slice 2 (Shell) is done: a React app shell (sidebar, top bar, empty main area) served as static assets at https://frame.alecokelberry.workers.dev.
 - Slice 3 (Checks) is done: the tests, CI and the `main` ruleset above.
 - Slice 4 (Handshake) is done: the Worker is a Hono app with `GET /api/status`; the home screen calls it through the typed Hono client (`hc<AppType>`) and TanStack Query.
-- Design system pass is done: layered tokens in `src/index.css` (primitives, semantic per `data-theme`, component), a System/Light/Dark menu saved in localStorage, gold restyle of every component, and a living style guide at `/design`. `src/design/contrast.test.ts` checks every color pair against WCAG AA.
+- Design system pass is done: layered tokens in `src/index.css` (primitives, semantic per `data-theme`, component), a System/Light/Dark menu saved in localStorage, gold restyle of every component, and a living style guide at `/design`. `src/design/contrast.test.ts` checks every color pair against WCAG AA in light, dark and the higher-contrast preference. `/design` lists every semantic token (`src/design/token-docs.ts`, a test fails if one is undocumented), layers, breakpoints and every installed component; forced-colors mode is handled in CSS. Tests also fail on raw colors in components and on a stale DTCG token file. Components come from `shadcn add` on the `ui-sdk` base; keep unused ones (Alec's rule).
 - Slice 5 (First table) is done: a `projects` table in D1 via Drizzle, `GET /api/projects` checked against one Zod schema shared with the app, and TanStack Router with Home (`/`) and Projects (`/projects`) wired to the sidebar.
 - Slice 6 (Login) is done: Access app "Frame" (team `shrill-sound-955c`, only Alec's email) guards the whole host, and the Worker checks its token on `/api/*`.
 - Slice 7 (MCP) is done: a read-only MCP server at `/mcp` behind the same login (see MCP above).
