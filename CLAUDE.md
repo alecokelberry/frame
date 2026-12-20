@@ -54,7 +54,7 @@ My own small version of an internal company app, built to learn. I'm a junior en
 | `pnpm mutate`        | Stryker mutation tests on auth, initials and theme (must score 99%+)                                                                                                                                          |
 | `pnpm tokens`        | Regenerate `tokens/frame.tokens.json` (DTCG 2025.10) from `src/index.css`                                                                                                                                     |
 | `pnpm knip`          | Unused files, exports and dependencies                                                                                                                                                                        |
-| `pnpm budget`        | Fails if a page's first load (gzipped JS and CSS, after `pnpm build`) passes `budgets.json`                                                                                                                   |
+| `pnpm budget`        | Fails if a page's first load (gzipped JS and CSS), the Worker's gzipped size or its startup time (`cf workers check`) passes `budgets.json` (run after `pnpm build`)                                          |
 | `pnpm lighthouse`    | Builds, serves and audits `/issues` and `/design` on a phone profile; fails below the scores or over the Web Vitals limits in `scripts/lighthouse.ts` (CI runs it; the limits tighten as the app gets faster) |
 
 ## Database
