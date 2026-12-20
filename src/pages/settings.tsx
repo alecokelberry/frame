@@ -9,8 +9,8 @@ import { Radio, RadioGroup } from "@ui-sdk/react/radio";
 
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { getMe } from "@/lib/api";
-import { signOutUrl } from "@/lib/sign-out";
+import { meQuery } from "@/lib/api";
+import { useSignOut } from "@/lib/sign-out";
 import { setPreference, useThemePreference } from "@/theme/theme";
 import type { ThemePreference } from "@/theme/theme";
 
@@ -111,7 +111,8 @@ export function GeneralSettings() {
 }
 
 export function AccountSettings() {
-	const me = useQuery({ queryKey: ["me"], queryFn: getMe, staleTime: Infinity });
+	const me = useQuery(meQuery);
+	const signOut = useSignOut();
 	return (
 		<Section title="Account">
 			<Row label="Email">
@@ -124,7 +125,7 @@ export function AccountSettings() {
 				)}
 			</Row>
 			<Row label="Sign out of Frame">
-				<Button variant="outline" render={<a href={signOutUrl} />}>
+				<Button variant="outline" onClick={() => void signOut()}>
 					Sign out
 				</Button>
 			</Row>

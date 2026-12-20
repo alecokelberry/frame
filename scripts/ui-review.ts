@@ -23,7 +23,7 @@ import { chromium } from "@playwright/test";
 import type { Page } from "@playwright/test";
 import { PNG } from "pngjs";
 
-import { compare, shots } from "./ui-shots.ts";
+import { compare, shots, signIn } from "./ui-shots.ts";
 
 type Flow = { name: string; run: (page: Page, mobile: boolean) => Promise<void> };
 
@@ -171,6 +171,7 @@ async function recordFlows(baseUrl: string, dir: string): Promise<void> {
 					recordVideo: { dir: videos, size: device.viewport },
 				});
 				await context.addInitScript(() => localStorage.setItem("frame-theme", "light"));
+				await signIn(context, baseUrl);
 				const page = await context.newPage();
 				const video = page.video();
 				let failure: unknown;

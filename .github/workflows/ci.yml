@@ -37,10 +37,13 @@ jobs:
       - run: pnpm mutate
       - run: pnpm exec playwright install --with-deps --only-shell chromium
       - run: pnpm e2e
-      # The build that deploys must have the real Access ids and no dev sign-in bypass.
+      # The build that deploys must have the real Access ids and the live address, and none of the dev-only sign-in values.
       - name: Production build is safe to deploy
         run: |
           pnpm build
           config=.cloudflare/output/v1/workers/default/worker.config.json
-          if grep -q DEV_USER_EMAIL "$config"; then echo "Dev sign-in bypass in the production build"; exit 1; fi
+          for dev in DEV_USER_EMAIL SETUP_CODE BETTER_AUTH_SECRET; do
+            if grep -q "$dev" "$config"; then echo "$dev in the production build"; exit 1; fi
+          done
+          if ! grep -q APP_URL "$config"; then echo "APP_URL missing from the production build"; exit 1; fi
           if grep -q TODO "$config"; then echo "Access ids are still placeholders"; exit 1; fi

@@ -7,7 +7,7 @@ test("the account menu opens Settings, which opens on General", async ({ page },
 	if (testInfo.project.name === "phone") {
 		await page.getByRole("button", { name: "Toggle Sidebar" }).click();
 	}
-	await page.getByRole("button", { name: /^dev@frame\.test/ }).click();
+	await page.getByRole("button", { name: /^e2e@frame\.test/ }).click();
 	await page.getByRole("menuitem", { name: "Settings" }).click();
 	await expect(page).toHaveURL(/\/settings\/general$/);
 	await expect(page.getByRole("heading", { level: 1, name: "Settings" })).toBeVisible();
@@ -21,11 +21,8 @@ test("switches sections and shows the account email", async ({ page }) => {
 	await expect(page).toHaveURL(/\/settings\/general$/);
 	await page.getByRole("navigation", { name: "Settings sections" }).getByText("Account").click();
 	const account = page.getByRole("region", { name: "Account" });
-	await expect(account.getByText("dev@frame.test")).toBeVisible();
-	await expect(account.getByRole("link", { name: "Sign out" })).toHaveAttribute(
-		"href",
-		"/cdn-cgi/access/logout",
-	);
+	await expect(account.getByText("e2e@frame.test")).toBeVisible();
+	await expect(account.getByRole("button", { name: "Sign out" })).toBeVisible();
 });
 
 test("the color mode choice applies at once and survives a reload", async ({ page }) => {
