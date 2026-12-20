@@ -6,8 +6,8 @@ import { createLocalJWKSet, exportJWK, generateKeyPair, SignJWT } from "jose";
 import type { JWTPayload } from "jose";
 import { beforeEach, describe, expect, it, vi } from "vite-plus/test";
 
-import { currentUser, requireUser } from "./auth";
-import type { User } from "./auth";
+import { currentUser, requireAccessUser } from "./access";
+import type { AccessUser } from "./access";
 
 const team = "https://team.cloudflareaccess.com";
 const env = { TEAM_DOMAIN: team, POLICY_AUD: "this-app" };
@@ -115,9 +115,9 @@ describe("an Access token", () => {
 	});
 });
 
-describe("requireUser", () => {
-	const app = new Hono<{ Bindings: typeof devEnv; Variables: { user: User } }>()
-		.use(requireUser)
+describe("requireAccessUser", () => {
+	const app = new Hono<{ Bindings: typeof devEnv; Variables: { user: AccessUser } }>()
+		.use(requireAccessUser)
 		.get("/", (c) => c.json(c.var.user));
 
 	it("passes the signed-in user to the route", async () => {

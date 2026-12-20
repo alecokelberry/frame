@@ -1,8 +1,9 @@
-// The account footer of the sidebar: the signed-in user (from /api/me, which reads the
-// Cloudflare Access login) and a menu with Sign out, which ends the Access session.
+// The account footer of the sidebar: the signed-in user (from /api/me) and a menu with
+// Settings, Add a passkey and Sign out.
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { ChevronsUpDownIcon, LogOutIcon, SettingsIcon } from "lucide-react";
+import { ChevronsUpDownIcon, FingerprintIcon, LogOutIcon, SettingsIcon } from "lucide-react";
+import { useState } from "react";
 
 import {
 	DropdownMenu,
@@ -15,14 +16,23 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { SidebarMenuButton, useSidebar } from "@/components/ui/sidebar";
 import { Skeleton } from "@/components/ui/skeleton";
-import { getMe } from "@/lib/api";
+import { meQuery } from "@/lib/api";
+import { authClient } from "@/lib/auth-client";
 import { initials } from "@/lib/initials";
-import { signOutUrl } from "@/lib/sign-out";
+import { useSignOut } from "@/lib/sign-out";
 
 export function UserMenu() {
-	const me = useQuery({ queryKey: ["me"], queryFn: getMe, staleTime: Infinity });
-	const email = me.data?.email;
+	const signOut = useSignOut();
 	const { setOpenMobile } = useSidebar();
+	const me = useQuery(meQuery);
+	const email = me.data?.email;
+	const [passkeyNote, setPasskeyNote] = useState<string | null>(null);
+
+	async function addPasskey() {
+		setPasskeyNote(null);
+		const result = await authClient.passkey.addPasskey();
+		setPasskeyNote(result?.error ? "Couldn’t add a passkey" : "Passkey added");
+	}
 
 	return (
 		<DropdownMenu>
@@ -43,8 +53,6 @@ export function UserMenu() {
 				<span className="grid min-w-0 flex-1 leading-tight">
 					{email ? (
 						<span className="truncate font-medium">{email}</span>
-					) : me.isError ? (
-						<span className="truncate font-medium">Not signed in</span>
 					) : (
 						<Skeleton className="h-4 w-32" />
 					)}
@@ -59,7 +67,11 @@ export function UserMenu() {
 						Settings
 					</DropdownMenuItem>
 					<DropdownMenuSeparator />
-					<DropdownMenuItem render={<a href={signOutUrl} />}>
+					<DropdownMenuItem onClick={() => void addPasskey()}>
+						<FingerprintIcon />
+						{passkeyNote ?? "Add a passkey"}
+					</DropdownMenuItem>
+					<DropdownMenuItem onClick={() => void signOut()}>
 						<LogOutIcon />
 						Sign out
 					</DropdownMenuItem>

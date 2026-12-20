@@ -38,12 +38,11 @@ it("changes the color mode and keeps the choice", async () => {
 	expect(document.documentElement.dataset.theme).toBe("dark");
 });
 
-it("shows the email and a sign-out link on Account", async () => {
-	renderApp("/settings/account");
+it("shows the email and a sign-out button on Account", async () => {
+	renderApp("/settings/account", { ask: true });
 	const account = await screen.findByRole("region", { name: "Account" });
 	expect(await within(account).findByText("ada.lovelace@example.com")).toBeTruthy();
-	const signOut = within(account).getByRole("link", { name: "Sign out" });
-	expect(signOut.getAttribute("href")).toBe("/cdn-cgi/access/logout");
+	expect(within(account).getByRole("button", { name: "Sign out" })).toBeTruthy();
 });
 
 it("moves between sections with the section list", async () => {

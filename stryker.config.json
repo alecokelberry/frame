@@ -3,7 +3,12 @@
 	"testRunner": "vitest",
 	"plugins": ["@stryker-mutator/vitest-runner"],
 	"vitest": { "configFile": "vitest.mutation.config.ts" },
-	"mutate": ["worker/auth.ts", "src/lib/initials.ts", "src/theme/theme.ts"],
+	"mutate": [
+		"worker/access.ts",
+		"worker/auth-rules.ts",
+		"src/lib/initials.ts",
+		"src/theme/theme.ts"
+	],
 	"reporters": ["clear-text", "progress"],
 	"thresholds": { "high": 100, "low": 99, "break": 99 },
 	"tempDirName": ".stryker-tmp",

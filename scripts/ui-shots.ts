@@ -5,15 +5,18 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 
 import { join } from "node:path";
 
 import { chromium } from "@playwright/test";
+import type { BrowserContext } from "@playwright/test";
 import pixelmatch from "pixelmatch";
 import { PNG } from "pngjs";
 
-export const screens = [
+// signedOut screens are shot in a browser with no session; the rest are signed in first.
+export const screens: Array<{ name: string; path: string; signedOut?: boolean }> = [
 	{ name: "issues", path: "/issues" },
 	{ name: "projects", path: "/projects" },
 	{ name: "settings-general", path: "/settings/general" },
 	{ name: "settings-account", path: "/settings/account" },
 	{ name: "design", path: "/design" },
+	{ name: "sign-in", path: "/", signedOut: true },
 ];
 export const devices = [
 	{ name: "phone", viewport: { width: 390, height: 844 }, scale: 2, mobile: true },
@@ -29,17 +32,22 @@ export async function shots(baseUrl: string, outDir: string): Promise<void> {
 	try {
 		for (const device of devices) {
 			for (const theme of themes) {
-				const context = await browser.newContext({
+				const options = {
 					viewport: device.viewport,
 					deviceScaleFactor: device.scale,
 					isMobile: device.mobile,
 					hasTouch: device.mobile,
 					colorScheme: theme,
 					reducedMotion: "reduce",
-				});
-				await context.addInitScript((value) => localStorage.setItem("frame-theme", value), theme);
+				} as const;
+				const context = await browser.newContext(options);
+				const signedOutContext = await browser.newContext(options);
+				for (const each of [context, signedOutContext]) {
+					await each.addInitScript((value) => localStorage.setItem("frame-theme", value), theme);
+				}
+				await signIn(context, baseUrl);
 				for (const screen of screens) {
-					const page = await context.newPage();
+					const page = await (screen.signedOut ? signedOutContext : context).newPage();
 					await page.goto(new URL(screen.path, baseUrl).href);
 					// A screen this build doesn't have yet (a new page in the branch) has no heading: skip it,
 					// and the report lists it as new.
@@ -67,11 +75,20 @@ export async function shots(baseUrl: string, outDir: string): Promise<void> {
 					await page.close();
 				}
 				await context.close();
+				await signedOutContext.close();
 			}
 		}
 	} finally {
 		await browser.close();
 	}
+}
+
+// Signs a browser in with the dev setup code. Builds from before Better Auth have no such
+// endpoint and sign localhost in on their own, so the answer doesn't matter.
+export async function signIn(context: BrowserContext, baseUrl: string): Promise<void> {
+	await context.request.post(new URL("/api/auth/setup/claim", baseUrl).href, {
+		data: { code: "dev-setup-code", email: "dev@frame.test", name: "Preview User" },
+	});
 }
 
 export type Result = { name: string; status: "changed" | "new" | "removed"; changed?: number };
