@@ -70,6 +70,11 @@ export default defineConfig({
 				},
 			},
 			{
+				// Maintenance scripts talk to the terminal.
+				files: ["scripts/**"],
+				rules: { "no-console": "off" },
+			},
+			{
 				// Workers Logs captures console output from the Worker.
 				files: ["worker/**"],
 				rules: {

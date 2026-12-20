@@ -3,6 +3,8 @@ name: CI
 
 on:
   pull_request:
+  # The Update UI stack workflow starts CI by hand, because pull requests opened with the default token don't trigger it.
+  workflow_dispatch:
   push:
     branches: [main]
 
@@ -26,6 +28,7 @@ jobs:
           cache: true
           require-lockfile: true
       - run: pnpm run check
+      - run: pnpm skills:check
       - run: pnpm test
       # Breaks the sign-in, theme and initials code on purpose and fails if no test notices.
       - run: pnpm mutate

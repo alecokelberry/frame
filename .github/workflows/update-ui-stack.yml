@@ -1,0 +1,66 @@
+# UI SDK ships new betas often. Every day this bumps the UI packages, re-copies their skills,
+# runs the checks and opens (or updates) one pull request. It never merges.
+name: Update UI stack
+
+on:
+  schedule:
+    - cron: "17 6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+  actions: write
+
+concurrency:
+  group: update-ui-stack
+  cancel-in-progress: false
+
+env:
+  BRANCH: bot/update-ui-stack
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+      - uses: pnpm/setup@v3
+        with:
+          runtime: node@24
+          cache: true
+          require-lockfile: true
+      - name: Bump the UI packages
+        run: pnpm update --latest "@ui-sdk/*" shadcn "@tanstack/react-router"
+      - name: Re-copy the skills
+        run: pnpm skills:upstream
+      - name: Anything changed?
+        id: diff
+        run: |
+          if git diff --quiet; then echo "changed=false" >> "$GITHUB_OUTPUT"; else echo "changed=true" >> "$GITHUB_OUTPUT"; fi
+      - name: Check the result
+        if: steps.diff.outputs.changed == 'true'
+        run: |
+          pnpm run check
+          pnpm skills:check
+          pnpm test
+      - name: Open or update the pull request
+        if: steps.diff.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -C "$BRANCH"
+          git add -A
+          git commit -m "Update UI stack and re-copy skills"
+          git push --force origin "$BRANCH"
+          if [ -z "$(gh pr list --head "$BRANCH" --state open --json number --jq '.[0].number')" ]; then
+            gh pr create --base main --head "$BRANCH" \
+              --title "Update UI stack and re-copy skills" \
+              --body "Daily bump of \`@ui-sdk/*\`, \`shadcn\` and \`@tanstack/react-router\`, with their skills and the other vendored skills re-copied from source. Opened by the Update UI stack workflow. Check the changelogs, then merge if CI is green."
+          fi
+          # Pull requests opened with the default token don't start CI, so start it here.
+          gh workflow run ci.yml --ref "$BRANCH"
