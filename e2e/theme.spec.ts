@@ -7,8 +7,10 @@ test("a chosen theme is saved and applied before the first paint", async ({ page
 	await page.getByRole("menuitemradio", { name: "Dark" }).click();
 	await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
 
-	// Block the app's script: only the inline boot script can set the theme now.
-	await page.route("**/*.js", (route) => route.abort());
+	// Empty the app's scripts: only the inline boot script can set the theme now.
+	await page.route("**/*.js", (route) =>
+		route.fulfill({ contentType: "text/javascript", body: "" }),
+	);
 	await page.reload();
 	await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
 	await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute("content", "#1c1a19");
