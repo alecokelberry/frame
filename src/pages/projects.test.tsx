@@ -2,7 +2,7 @@ import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, expect, it, vi } from "vite-plus/test";
 
-import { jsonResponse, renderApp } from "@/test/render";
+import { jsonResponse, nth, renderApp } from "@/test/render";
 
 const sample = [
 	{
@@ -50,15 +50,15 @@ it("lists each project with its status, owner and date", async () => {
 	const list = await within(region).findByRole("list");
 	const rows = within(list).getAllByRole("listitem");
 	expect(rows).toHaveLength(2);
-	expect(within(rows[0]).getByText("Office move plan")).toBeTruthy();
-	expect(within(rows[0]).getByText("At risk")).toBeTruthy();
-	expect(within(rows[0]).getByText("Jo Lee")).toBeTruthy();
+	expect(within(nth(rows, 0)).getByText("Office move plan")).toBeTruthy();
+	expect(within(nth(rows, 0)).getByText("At risk")).toBeTruthy();
+	expect(within(nth(rows, 0)).getByText("Jo Lee")).toBeTruthy();
 	expect(
-		within(rows[0])
+		within(nth(rows, 0))
 			.getByText(/Dec 19/)
 			.getAttribute("datetime"),
 	).toBe("2026-12-19T09:40:00Z");
-	expect(within(rows[1]).getByText("Blocked")).toBeTruthy();
+	expect(within(nth(rows, 1)).getByText("Blocked")).toBeTruthy();
 	expect(screen.getByRole("status").textContent).toBe("2 projects");
 });
 

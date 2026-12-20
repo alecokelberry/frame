@@ -28,7 +28,12 @@ export default defineConfig({
 			},
 			{
 				extends: false,
-				test: { name: "unit", include: ["src/**/*.test.ts"], environment: "node", css: true },
+				test: {
+					name: "unit",
+					include: ["src/**/*.test.ts", "worker/**/*.test.ts"],
+					environment: "node",
+					css: true,
+				},
 			},
 			{
 				extends: false,

@@ -1,16 +1,8 @@
 {
+	"extends": "./tsconfig.base.json",
 	"compilerOptions": {
-		"target": "es2024",
 		"lib": ["es2024"],
-		"module": "preserve",
-		"moduleResolution": "bundler",
 		"types": ["@cloudflare/vitest-plugin/types"],
-		"strict": true,
-		"noEmit": true,
-		"allowImportingTsExtensions": true,
-		"isolatedModules": true,
-		"verbatimModuleSyntax": true,
-		"skipLibCheck": true,
 		"paths": { "@/*": ["./src/*"] }
 	},
 	"include": [
@@ -20,8 +12,13 @@
 		"drizzle.config.ts",
 		"vite.config.ts",
 		"vitest.config.ts",
+		"vitest.mutation.config.ts",
 		"playwright.config.ts",
 		"e2e",
+		"scripts",
+		"src/design/dtcg.ts",
+		"src/design/tokens.ts",
+		"src/design/contrast.ts",
 		".claude/hooks",
 		"scripts",
 		".cloudflare/types"

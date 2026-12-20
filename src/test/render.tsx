@@ -29,3 +29,12 @@ export function jsonResponse(body: unknown, status = 200) {
 		headers: { "content-type": "application/json" },
 	});
 }
+
+// The item at `index`, failing the test if there isn't one.
+export function nth<T>(items: ReadonlyArray<T>, index: number): T {
+	const item = items[index];
+	if (item === undefined) {
+		throw new Error(`Nothing at position ${index} of ${items.length}`);
+	}
+	return item;
+}

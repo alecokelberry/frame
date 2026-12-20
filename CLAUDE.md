@@ -45,13 +45,15 @@ My own small version of an internal company app, built to learn. I'm a junior en
 
 ## Checks
 
-| Command              | What it runs                                                                         |
-| -------------------- | ------------------------------------------------------------------------------------ |
-| `pnpm run check`     | Format, lint and types for the Worker, app, tests and configs                        |
-| `pnpm run typecheck` | Types only                                                                           |
-| `pnpm test`          | Vitest: the Worker (workerd), the UI (jsdom), contrast (Node)                        |
-| `pnpm e2e`           | Playwright on the production build, desktop and phone, with axe accessibility checks |
-| `pnpm knip`          | Unused files, exports and dependencies                                               |
+| Command              | What it runs                                                                                                         |
+| -------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| `pnpm run check`     | Format, lint and types for the Worker, app, tests and configs                                                        |
+| `pnpm run typecheck` | Types only                                                                                                           |
+| `pnpm test`          | Vitest: the Worker (workerd), the UI (jsdom), contrast (Node)                                                        |
+| `pnpm e2e`           | Playwright on the production build, desktop and phone, with axe scans (WCAG 2.2 AA) in light, dark and high contrast |
+| `pnpm mutate`        | Stryker mutation tests on auth, initials and theme (must score 99%+)                                                 |
+| `pnpm tokens`        | Regenerate `tokens/frame.tokens.json` (DTCG 2025.10) from `src/index.css`                                            |
+| `pnpm knip`          | Unused files, exports and dependencies                                                                               |
 
 ## Database
 
@@ -92,6 +94,10 @@ How to connect:
 - `.claude/settings.json` runs hooks: it formats a file after Claude edits it, blocks edits to existing migrations, the lockfile and copied skills, and runs `pnpm run check` and `pnpm test` before Claude can stop. `.claude/rules/` holds rules that load only for the files they name.
 - Alec asked on 2026-12-20 that Claude merge its own pull requests (squash) once the required `checks` job passes, so he isn't the bottleneck. Exceptions: a pull request that changes how the UI looks needs a before and after (screenshots, phone and desktop, light and dark) shown to Alec and approved in the thread first; the `UI preview` workflow posts those as a comment on the pull request, and `scripts/ui-preview.ts` lists the screens it covers (add new ones there), and a deploy or a live database change still needs him.
 - Before opening a pull request, run `/code-review` (it reads `REVIEW.md`). `/ship` opens the pull request and works on review feedback and failing checks.
+
+## Design system
+
+Layered tokens in `src/index.css` (primitives, semantic per `data-theme`, component); `/design` documents every token (`src/design/token-docs.ts`, a test fails if one is missing), layers, breakpoints and every component. `src/design/contrast.test.ts` checks every color pair against WCAG AA in light, dark and the higher-contrast preference; forced-colors mode is handled in CSS. Tests also fail on raw colors in components and on a stale `tokens/frame.tokens.json` (DTCG 2025.10, regenerate with `pnpm tokens`). Components come from `shadcn add` on the `ui-sdk` base; keep unused ones (Alec's rule).
 
 ## Status
 

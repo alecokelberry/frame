@@ -19,7 +19,7 @@ it("shows the signed-in user and a sign-out link that ends the Access session", 
 	const user = userEvent.setup();
 	stubMe(() => Promise.resolve(jsonResponse({ email: "ada.lovelace@example.com" })));
 	renderApp("/");
-	const account = await screen.findByRole("button", { name: "Account: ada.lovelace@example.com" });
+	const account = await screen.findByRole("button", { name: /^ada\.lovelace@example\.com/ });
 	expect(account.textContent).toContain("AL");
 	await user.click(account);
 	const signOut = await screen.findByRole("menuitem", { name: "Sign out" });

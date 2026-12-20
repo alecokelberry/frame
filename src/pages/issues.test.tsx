@@ -2,7 +2,7 @@ import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, expect, it, vi } from "vite-plus/test";
 
-import { renderApp } from "@/test/render";
+import { nth, renderApp } from "@/test/render";
 
 beforeEach(() => {
 	vi.stubGlobal(
@@ -92,7 +92,9 @@ it("keeps the list's filters in the URL, so coming back from an issue shows the 
 	const user = userEvent.setup();
 	renderApp("/issues");
 	await user.click(await screen.findByRole("button", { name: "Done" }));
-	await user.click(within(screen.getByRole("list", { name: "Issues" })).getAllByRole("link")[0]);
+	await user.click(
+		nth(within(screen.getByRole("list", { name: "Issues" })).getAllByRole("link"), 0),
+	);
 	await screen.findByRole("heading", { level: 1 });
 	await user.click(screen.getByRole("link", { name: "All issues" }));
 	await screen.findByRole("list", { name: "Issues" });

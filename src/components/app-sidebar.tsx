@@ -112,7 +112,7 @@ export function AppSidebar() {
 								<span>Search</span>
 								<kbd
 									aria-hidden="true"
-									className="ml-auto font-sans text-xs text-subtle-foreground max-md:hidden group-data-[collapsible=icon]:hidden"
+									className="ml-auto font-sans text-xs text-muted-foreground max-md:hidden group-data-[collapsible=icon]:hidden"
 								>
 									{searchHint}
 								</kbd>

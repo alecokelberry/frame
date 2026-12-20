@@ -33,6 +33,8 @@ jobs:
       - run: pnpm skills:check
       - run: pnpm knip
       - run: pnpm test
+      # Breaks the sign-in, theme and initials code on purpose and fails if no test notices.
+      - run: pnpm mutate
       - run: pnpm exec playwright install --with-deps --only-shell chromium
       - run: pnpm e2e
       # The build that deploys must have the real Access ids and no dev sign-in bypass.
