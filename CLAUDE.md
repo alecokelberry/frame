@@ -86,7 +86,7 @@ How to connect:
 
 ## Agent bridge
 
-`src/agent.ts` starts ui-sdk's agent bridge at startup (`createAgent`, then `registerTools` for browsers with WebMCP), so a browser agent can read the page's ui-sdk components and call their actions. Mark anything an agent must not do alone with `data-agent-confirm="what it does"` (Sign out has one); those steps are refused. Use ui-sdk components for new controls, since a plain `<a>` or `<div role=...>` is invisible to the bridge.
+`src/agent.ts` starts ui-sdk's agent bridge at startup (`createAgent`, then `registerTools` for browsers with WebMCP), so a browser agent can read the page's ui-sdk components and call their actions. Mark anything an agent must not do alone with `data-agent-confirm="what it does"` (Sign out has one); those steps are refused. Any future control that deletes or changes data, spends anything or signs out must carry `data-agent-confirm` when it is added. Use ui-sdk components for new controls, since a plain `<a>` or `<div role=...>` is invisible to the bridge.
 
 ## Skills
 
