@@ -22,7 +22,12 @@ import { IssuesPage } from "@/pages/issues";
 const IssuePage = lazyRouteComponent(() => import("@/pages/issue"), "IssuePage");
 const ProjectsPage = lazyRouteComponent(() => import("@/pages/projects"), "ProjectsPage");
 const settingsPage = (
-	name: "SettingsLayout" | "SettingsIndex" | "AppearanceSettings" | "AccountSettings",
+	name:
+		| "SettingsLayout"
+		| "SettingsIndex"
+		| "AppearanceSettings"
+		| "AccountSettings"
+		| "ConnectSettings",
 ) => lazyRouteComponent(() => import("@/pages/settings"), name);
 
 declare module "@tanstack/react-router" {
@@ -113,11 +118,22 @@ const settingsAccountRoute = createRoute({
 	component: settingsPage("AccountSettings"),
 });
 
+const settingsConnectRoute = createRoute({
+	getParentRoute: () => settingsRoute,
+	path: "connect",
+	component: settingsPage("ConnectSettings"),
+});
+
 const routeTree = rootRoute.addChildren([
 	homeRoute,
 	issuesRoute.addChildren([issuesIndexRoute, issueRoute]),
 	projectsRoute,
-	settingsRoute.addChildren([settingsIndexRoute, settingsAppearanceRoute, settingsAccountRoute]),
+	settingsRoute.addChildren([
+		settingsIndexRoute,
+		settingsAppearanceRoute,
+		settingsAccountRoute,
+		settingsConnectRoute,
+	]),
 ]);
 
 export function createAppRouter(history?: RouterHistory) {

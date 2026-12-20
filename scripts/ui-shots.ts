@@ -16,6 +16,7 @@ export const screens: Array<{ name: string; path: string; signedOut?: boolean }>
 	{ name: "settings-list", path: "/settings" },
 	{ name: "settings-appearance", path: "/settings/appearance" },
 	{ name: "settings-account", path: "/settings/account" },
+	{ name: "settings-connect", path: "/settings/connect" },
 	{ name: "design", path: "/design" },
 	{ name: "sign-in", path: "/", signedOut: true },
 ];

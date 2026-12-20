@@ -138,6 +138,23 @@ const flows: Array<Flow> = [
 		},
 	},
 	{
+		// Settings, Connect: the MCP address, then Copy.
+		name: "connect-copy",
+		run: async (page, mobile) => {
+			await page.goto(mobile ? "/settings" : "/settings/connect");
+			await page.getByRole("heading", { level: 1 }).waitFor();
+			await page.waitForTimeout(800);
+			if (mobile) {
+				await page.getByRole("link", { name: "Connect" }).click();
+				await page.getByRole("heading", { level: 1, name: "Connect" }).waitFor();
+				await page.waitForTimeout(800);
+			}
+			await page.getByRole("button", { name: "Copy" }).click();
+			await page.getByRole("button", { name: "Copied" }).waitFor();
+			await page.waitForTimeout(1200);
+		},
+	},
+	{
 		name: "edit-name",
 		// A different name on each device, so the second recording still has a change to save.
 		run: async (page, mobile) => {
@@ -243,6 +260,7 @@ async function recordFlows(baseUrl: string, dir: string): Promise<void> {
 					isMobile: device.mobile,
 					hasTouch: device.mobile,
 					colorScheme: "light",
+					permissions: ["clipboard-read", "clipboard-write"],
 					recordVideo: { dir: videos, size: device.viewport },
 				});
 				await context.addInitScript(() => localStorage.setItem("frame-theme", "light"));

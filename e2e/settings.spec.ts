@@ -44,6 +44,12 @@ test("the color mode choice applies at once and survives a reload", async ({ pag
 	await expect(page.getByRole("radio", { name: "Dark" })).toBeChecked();
 });
 
+test("Connect shows this site's MCP address", async ({ page, baseURL }) => {
+	await page.goto("/settings/connect");
+	await expect(page.getByText(`${baseURL}/mcp`, { exact: true })).toBeVisible();
+	await expect(page.getByRole("button", { name: "Copy" })).toBeVisible();
+});
+
 test("a new full name is saved and the sidebar initials follow", async ({ page }, testInfo) => {
 	// One shared test user: only one project may edit its name.
 	test.skip(testInfo.project.name !== "desktop", "edits the shared user, so desktop only");
