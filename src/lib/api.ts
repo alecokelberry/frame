@@ -1,6 +1,7 @@
 // Typed client for Frame's API: hc reads the routes and response types from the Worker's AppType.
 import { hc } from "hono/client";
 
+import type { Issue, IssueChange, NewIssue } from "../../worker/db/schema.ts";
 import type { AppType } from "../../worker/index.ts";
 
 export const api = hc<AppType>("/");
@@ -11,6 +12,31 @@ export async function getProjects() {
 		throw new Error(`The API answered ${response.status}`);
 	}
 	return (await response.json()).projects;
+}
+
+// Every issue of the signed-in person, most recently updated first.
+export async function getIssues(): Promise<Array<Issue>> {
+	const response = await api.api.issues.$get({ query: { sort: "updated" } });
+	if (!response.ok) {
+		throw new Error(`The API answered ${response.status}`);
+	}
+	return (await response.json()).issues;
+}
+
+export async function createIssue(input: NewIssue): Promise<Issue> {
+	const response = await api.api.issues.$post({ json: input });
+	if (!response.ok) {
+		throw new Error(`The API answered ${response.status}`);
+	}
+	return (await response.json()).issue;
+}
+
+export async function patchIssue(id: string, change: IssueChange): Promise<Issue> {
+	const response = await api.api.issues[":id"].$patch({ param: { id }, json: change });
+	if (!response.ok) {
+		throw new Error(`The API answered ${response.status}`);
+	}
+	return (await response.json()).issue;
 }
 
 // The signed-in user, or null when nobody is.

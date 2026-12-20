@@ -57,5 +57,7 @@ test("the sidebar footer shows the signed-in user", async ({ page, isMobile }) =
 	if (isMobile) {
 		await page.getByRole("button", { name: "Toggle Sidebar" }).first().click();
 	}
-	await expect(page.getByRole("button", { name: /^e2e@frame\.test/ })).toBeVisible();
+	await expect(
+		page.getByRole("button", { name: /^e2e-(desktop|phone)@frame\.test/ }),
+	).toBeVisible();
 });

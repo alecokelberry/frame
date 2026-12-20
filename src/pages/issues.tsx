@@ -8,6 +8,7 @@ import { useNewIssue } from "@/components/new-issue";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Skeleton } from "@/components/ui/skeleton";
 import {
 	Select,
 	SelectContent,
@@ -15,7 +16,7 @@ import {
 	SelectTrigger,
 	SelectValue,
 } from "@/components/ui/select";
-import { issuePriorities, issueSorts, issueStatuses, useIssues } from "@/lib/issues";
+import { issuePriorities, issueSorts, issueStatuses, useIssuesQuery } from "@/lib/issues";
 import type { Issue, IssueSort, IssueStatus } from "@/lib/issues";
 import { fullDay, relativeTime } from "@/lib/time";
 
@@ -69,7 +70,7 @@ function IssueCard({ issue }: { issue: Issue }) {
 }
 
 export function IssuesPage() {
-	const issues = useIssues();
+	const query = useIssuesQuery();
 	const newIssue = useNewIssue();
 	const { q = "", status, sort = "updated" } = route.useSearch();
 	const navigate = route.useNavigate();
@@ -84,7 +85,7 @@ export function IssuesPage() {
 		});
 
 	const needle = q.trim().toLowerCase();
-	const shown = issues
+	const shown = (query.data ?? [])
 		.filter(
 			(issue) =>
 				(!status || issue.status === status) &&
@@ -161,10 +162,32 @@ export function IssuesPage() {
 			</div>
 
 			<p className="sr-only" role="status">
-				{shown.length} {shown.length === 1 ? "issue" : "issues"}
+				{query.isSuccess && `${shown.length} ${shown.length === 1 ? "issue" : "issues"}`}
 			</p>
 
-			{shown.length > 0 ? (
+			{query.isPending ? (
+				<ul aria-hidden="true" className="mt-4 grid gap-3 sm:grid-cols-2">
+					{["s1", "s2", "s3", "s4"].map((key) => (
+						<li key={key}>
+							<Skeleton className="h-32 w-full rounded-2xl" />
+						</li>
+					))}
+				</ul>
+			) : query.isError ? (
+				<div className="mt-4 rounded-2xl px-5 py-12 text-center ring-1 ring-border">
+					<p className="font-heading text-lg">Couldn’t load issues</p>
+					<p className="mt-1 text-sm text-muted-foreground">Try again in a moment.</p>
+					<Button
+						variant="outline"
+						size="sm"
+						className="mt-4"
+						onClick={() => void query.refetch()}
+						loading={query.isFetching}
+					>
+						Retry
+					</Button>
+				</div>
+			) : shown.length > 0 ? (
 				<ul aria-label="Issues" className="mt-4 grid gap-3 sm:grid-cols-2">
 					{shown.map((issue) => (
 						<IssueCard key={issue.id} issue={issue} />

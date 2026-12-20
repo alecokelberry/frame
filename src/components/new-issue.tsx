@@ -37,7 +37,7 @@ const NewIssueContext = createContext<() => void>(() => {});
 export const useNewIssue = () => use(NewIssueContext);
 
 function NewIssueForm({ onDone, onCancel }: { onDone: () => void; onCancel: () => void }) {
-	const { create } = useIssueActions();
+	const { create, creating } = useIssueActions();
 	const navigate = useNavigate();
 	const [title, setTitle] = useState("");
 	const [description, setDescription] = useState("");
@@ -45,24 +45,34 @@ function NewIssueForm({ onDone, onCancel }: { onDone: () => void; onCancel: () =
 	const titleId = useId();
 	const descriptionId = useId();
 	const priorityId = useId();
+	const [failed, setFailed] = useState(false);
 
-	function submit(event: { preventDefault: () => void }) {
+	async function submit(event: { preventDefault: () => void }) {
 		event.preventDefault();
-		if (!title.trim()) {
+		if (!title.trim() || creating) {
 			return;
 		}
-		const id = create({ title: title.trim(), description: description.trim(), priority });
-		onDone();
-		void navigate({ to: "/issues/$issueId", params: { issueId: id } });
+		setFailed(false);
+		try {
+			const issue = await create({
+				title: title.trim(),
+				description: description.trim(),
+				priority,
+			});
+			onDone();
+			void navigate({ to: "/issues/$issueId", params: { issueId: issue.id } });
+		} catch {
+			setFailed(true);
+		}
 	}
 
 	return (
 		<form
-			onSubmit={submit}
+			onSubmit={(event) => void submit(event)}
 			// Cmd/Ctrl+Enter files the issue from the description box.
 			onKeyDown={(event) => {
 				if ((event.metaKey || event.ctrlKey) && event.key === "Enter") {
-					submit(event);
+					void submit(event);
 				}
 			}}
 			className="grid gap-4"
@@ -107,11 +117,16 @@ function NewIssueForm({ onDone, onCancel }: { onDone: () => void; onCancel: () =
 					</SelectContent>
 				</Select>
 			</div>
+			{failed && (
+				<p role="alert" className="text-sm text-destructive">
+					Couldn’t create the issue. Try again in a moment.
+				</p>
+			)}
 			<DialogFooter>
 				<DialogClose render={<Button type="button" variant="outline" onClick={onCancel} />}>
 					Cancel
 				</DialogClose>
-				<Button type="submit" disabled={!title.trim()}>
+				<Button type="submit" disabled={!title.trim()} loading={creating}>
 					Create issue
 				</Button>
 			</DialogFooter>
@@ -131,7 +146,9 @@ export function NewIssueProvider({ children }: { children: ReactNode }) {
 				<DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto max-sm:top-4 max-sm:translate-y-0">
 					<DialogHeader>
 						<DialogTitle>New issue</DialogTitle>
-						<DialogDescription>Sample data only. A reload clears new issues.</DialogDescription>
+						<DialogDescription>
+							It starts open. You can change its status afterwards.
+						</DialogDescription>
 					</DialogHeader>
 					{/* A dismissed dialog keeps its draft; only filing or Cancel starts a fresh one. */}
 					<NewIssueForm

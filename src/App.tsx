@@ -7,7 +7,7 @@ import { NewIssueProvider } from "@/components/new-issue";
 import { SearchProvider } from "@/components/search";
 import { ThemeMenu } from "@/components/theme-menu";
 import { SidebarInset, SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
-import { useIssues } from "@/lib/issues";
+import { useIssuesQuery } from "@/lib/issues";
 
 export function App() {
 	const title = useMatches({
@@ -15,8 +15,10 @@ export function App() {
 	});
 
 	const issueId = useParams({ strict: false }).issueId;
-	const issueTitle = useIssues().find((issue) => issue.id === issueId)?.title;
-	const pageTitle = issueId ? (issueTitle ?? "Issue not found") : title;
+	const { data: issues, isPending } = useIssuesQuery();
+	const issueTitle = issues?.find((issue) => issue.id === issueId)?.title;
+	// An issue's title can't be known until the list loads, and isn't "not found" before then.
+	const pageTitle = issueId ? (issueTitle ?? (isPending ? undefined : "Issue not found")) : title;
 	useEffect(() => {
 		document.title = pageTitle ? `${pageTitle} · Frame` : "Frame";
 	}, [pageTitle]);
