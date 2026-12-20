@@ -25,6 +25,24 @@ test("loads the shell", async ({ page }) => {
 	await expect(page.getByRole("heading", { level: 1, name: "Welcome back, Sam" })).toBeVisible();
 });
 
+test("the page shows the API's answer", async ({ page }) => {
+	await page.goto("/");
+	const card = page.getByRole("region", { name: "API" });
+	await expect(card.getByText("Hello from Frame")).toBeVisible();
+	await expect(card.getByText(/Answered at/)).toBeVisible();
+	await expect(card).toHaveAttribute("aria-busy", "false");
+});
+
+test("the API answers JSON, with a JSON 404 for unknown paths", async ({ request }) => {
+	const status = await request.get("/api/status");
+	expect(status.status()).toBe(200);
+	expect(await status.json()).toMatchObject({ message: "Hello from Frame" });
+
+	const missing = await request.get("/api/nope");
+	expect(missing.status()).toBe(404);
+	expect(await missing.json()).toEqual({ error: "Not found" });
+});
+
 test("the Worker still answers other paths", async ({ request }) => {
 	const response = await request.get("/hello");
 	expect(response.status()).toBe(200);
