@@ -13,7 +13,7 @@ export function renderWithQuery(ui: ReactNode) {
 	return render(<QueryClientProvider client={testQueryClient()}>{ui}</QueryClientProvider>);
 }
 
-const testUser = { id: "u-test", email: "test@frame.test", name: "Test User" };
+const testUser = { id: "u-test", email: "dev@frame.test", name: "Test User" };
 
 // The whole app (shell, router and pages) starting at `path`. Tests start signed in; pass
 // { ask: true } to make the app ask /api/me, as it does in the browser.

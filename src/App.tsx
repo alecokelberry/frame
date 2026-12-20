@@ -18,7 +18,7 @@ export function App() {
 	const issueTitle = useIssues().find((issue) => issue.id === issueId)?.title;
 	const pageTitle = issueId ? (issueTitle ?? "Issue not found") : title;
 	useEffect(() => {
-		document.title = pageTitle && pageTitle !== "Home" ? `${pageTitle} · Frame` : "Frame";
+		document.title = pageTitle ? `${pageTitle} · Frame` : "Frame";
 	}, [pageTitle]);
 
 	return (

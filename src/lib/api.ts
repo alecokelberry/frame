@@ -5,14 +5,6 @@ import type { AppType } from "../../worker/index.ts";
 
 export const api = hc<AppType>("/");
 
-export async function getStatus() {
-	const response = await api.api.status.$get();
-	if (!response.ok) {
-		throw new Error(`The API answered ${response.status}`);
-	}
-	return response.json();
-}
-
 export async function getProjects() {
 	const response = await api.api.projects.$get();
 	if (!response.ok) {

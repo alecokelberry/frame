@@ -2,25 +2,14 @@
 // Every test fails if the page logs a console error.
 import { expect, test } from "./fixtures";
 
-test("loads the shell", async ({ page }) => {
+test("opens on Issues", async ({ page }) => {
 	await page.goto("/");
-	await expect(page).toHaveTitle("Frame");
-	await expect(page.getByRole("heading", { level: 1, name: "Welcome back, Sam" })).toBeVisible();
-});
-
-test("the page shows the API's answer", async ({ page }) => {
-	await page.goto("/");
-	const card = page.getByRole("region", { name: "API" });
-	await expect(card.getByText("Hello from Frame")).toBeVisible();
-	await expect(card.getByText(/Answered at/)).toBeVisible();
-	await expect(card).toHaveAttribute("aria-busy", "false");
+	await expect(page).toHaveURL(/\/issues$/);
+	await expect(page).toHaveTitle("Issues · Frame");
+	await expect(page.getByRole("heading", { level: 1, name: "Issues" })).toBeVisible();
 });
 
 test("the API answers JSON, with a JSON 404 for unknown paths", async ({ request }) => {
-	const status = await request.get("/api/status");
-	expect(status.status()).toBe(200);
-	expect(await status.json()).toMatchObject({ message: "Hello from Frame" });
-
 	const missing = await request.get("/api/nope");
 	expect(missing.status()).toBe(404);
 	expect(await missing.json()).toEqual({ error: "Not found" });
@@ -36,9 +25,9 @@ test("collapses and expands the sidebar", async ({ page }, testInfo) => {
 	test.skip(testInfo.project.name !== "desktop", "phones use the drawer");
 	await page.goto("/");
 	const sidebar = page.locator("[data-slot=sidebar][data-state]");
-	const home = page.getByRole("link", { name: "Home" });
+	const issues = page.getByRole("link", { name: "Issues", exact: true });
 	await expect(sidebar).toHaveAttribute("data-state", "expanded");
-	await expect(home).toHaveText("Home");
+	await expect(issues).toHaveText("Issues");
 
 	await page.getByRole("button", { name: "Toggle Sidebar" }).click();
 	await expect(sidebar).toHaveAttribute("data-state", "collapsed");
@@ -52,12 +41,12 @@ test("collapses and expands the sidebar", async ({ page }, testInfo) => {
 test("opens the phone drawer and closes it with Escape", async ({ page }, testInfo) => {
 	test.skip(testInfo.project.name !== "phone", "desktop has no drawer");
 	await page.goto("/");
-	await expect(page.getByRole("link", { name: "Home" })).toBeHidden();
+	await expect(page.getByRole("link", { name: "Issues", exact: true })).toBeHidden();
 
 	await page.getByRole("button", { name: "Toggle Sidebar" }).tap();
 	const drawer = page.getByRole("dialog", { name: "Sidebar" });
 	await expect(drawer).toBeVisible();
-	await expect(drawer.getByRole("link", { name: "Home" })).toBeVisible();
+	await expect(drawer.getByRole("link", { name: "Issues", exact: true })).toBeVisible();
 
 	await page.keyboard.press("Escape");
 	await expect(drawer).toBeHidden();

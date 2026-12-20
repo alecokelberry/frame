@@ -116,7 +116,7 @@ describe("the setup code", () => {
 describe("a signed-in request", () => {
 	it("reaches every /api route, and ends with sign out", async () => {
 		const cookie = sessionCookie(await claim());
-		for (const path of ["/api/status", "/api/projects", "/api/me"]) {
+		for (const path of ["/api/projects", "/api/me"]) {
 			expect((await get(path, cookie)).status).toBe(200);
 		}
 		expect((await post("/api/auth/sign-out", {}, cookie)).status).toBe(200);
@@ -132,7 +132,7 @@ describe("a signed-in request", () => {
 
 describe("a request with no session", () => {
 	it("is refused on every /api route but Better Auth's own", async () => {
-		for (const path of ["/api/status", "/api/projects", "/api/me", "/api/nope"]) {
+		for (const path of ["/api/projects", "/api/me", "/api/nope"]) {
 			const response = await get(path);
 			expect(response.status).toBe(401);
 			expect(await response.json()).toEqual({ error: "Sign in required" });

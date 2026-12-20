@@ -1,6 +1,5 @@
-// The search dialog the sidebar (or Cmd/Ctrl+K) opens: issues and projects in one list.
+// The search dialog the sidebar (or Cmd/Ctrl+K) opens: issues in one list.
 // Built on the Command part: typing filters, arrows move the highlight, Enter opens it.
-import { useQuery } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import {
 	Command,
@@ -13,25 +12,18 @@ import {
 	CommandItemText,
 	CommandList,
 } from "@ui-sdk/react/command";
-import { FolderIcon, SearchIcon } from "lucide-react";
-import { createContext, use, useEffect, useState } from "react";
+import { useShortcut } from "@ui-sdk/react/shortcuts";
+import { SearchIcon } from "lucide-react";
+import { createContext, use, useState } from "react";
 import type { ReactNode } from "react";
 
 import { StatusIcon } from "@/components/status-icon";
-import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
-import { getProjects } from "@/lib/api";
 import { byUpdated, useIssues } from "@/lib/issues";
 
 const SearchContext = createContext<() => void>(() => {});
 
 export const useSearch = () => use(SearchContext);
-
-const scopes = [
-	{ value: "all", label: "All" },
-	{ value: "issues", label: "Issues" },
-	{ value: "projects", label: "Projects" },
-] as const;
 
 const itemClass =
 	"flex min-h-11 cursor-default items-center gap-2.5 rounded-lg px-2.5 text-[0.9375rem] outline-none select-none data-highlighted:bg-accent md:min-h-10 md:text-sm [&_mark]:rounded-xs [&_mark]:bg-primary/30 [&_mark]:text-inherit";
@@ -39,25 +31,16 @@ const labelClass = "px-2.5 pt-1 pb-1 text-xs text-muted-foreground";
 
 function SearchPanel({ onDone }: { onDone: () => void }) {
 	const [query, setQuery] = useState("");
-	const [scope, setScope] = useState<(typeof scopes)[number]["value"]>("all");
 	const navigate = useNavigate();
 	const issues = [...useIssues()].sort(byUpdated);
-	const projects = useQuery({ queryKey: ["projects"], queryFn: getProjects });
 
-	// With nothing typed, "All" offers only the five latest issues; typing searches everything.
+	// With nothing typed, only the five latest issues show; typing searches them all.
 	const typing = query.trim() !== "";
-	const shownIssues =
-		scope === "projects" ? [] : typing || scope === "issues" ? issues : issues.slice(0, 5);
-	const shownProjects =
-		scope === "issues" || (scope === "all" && !typing) ? [] : (projects.data ?? []);
+	const shownIssues = typing ? issues : issues.slice(0, 5);
 
 	function open(value: string) {
-		const [kind, id] = value.split(":");
-		if (kind === "issue" && id) {
-			void navigate({ to: "/issues/$issueId", params: { issueId: id } });
-		} else {
-			void navigate({ to: "/projects" });
-		}
+		const id = value.replace(/^issue:/, "");
+		void navigate({ to: "/issues/$issueId", params: { issueId: id } });
 		onDone();
 	}
 
@@ -66,24 +49,11 @@ function SearchPanel({ onDone }: { onDone: () => void }) {
 			<div className="flex items-center gap-2.5 border-b border-border px-4">
 				<SearchIcon aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
 				<CommandInput
-					aria-label="Search issues and projects"
+					aria-label="Search issues"
 					placeholder="Search"
 					autoComplete="off"
 					className="h-12 min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-subtle-foreground md:text-sm"
 				/>
-			</div>
-			<div role="group" aria-label="Search in" className="flex gap-1 px-3 pt-2">
-				{scopes.map((item) => (
-					<Button
-						key={item.value}
-						size="sm"
-						variant={scope === item.value ? "secondary" : "ghost"}
-						aria-pressed={scope === item.value}
-						onClick={() => setScope(item.value)}
-					>
-						{item.label}
-					</Button>
-				))}
 			</div>
 			<CommandEmpty className="px-5 py-6 text-sm empty:hidden text-muted-foreground">
 				No results.
@@ -110,27 +80,6 @@ function SearchPanel({ onDone }: { onDone: () => void }) {
 						))}
 					</CommandGroup>
 				)}
-				{shownProjects.length > 0 && (
-					<CommandGroup>
-						<CommandGroupLabel className={labelClass}>Projects</CommandGroupLabel>
-						{shownProjects.map((project) => (
-							<CommandItem
-								key={project.id}
-								value={`project:${project.id}`}
-								label={project.name}
-								className={itemClass}
-							>
-								<CommandItemIcon>
-									<FolderIcon
-										aria-hidden="true"
-										className="size-4 shrink-0 text-muted-foreground"
-									/>
-								</CommandItemIcon>
-								<CommandItemText className="truncate" />
-							</CommandItem>
-						))}
-					</CommandGroup>
-				)}
 			</CommandList>
 		</Command>
 	);
@@ -139,17 +88,12 @@ function SearchPanel({ onDone }: { onDone: () => void }) {
 export function SearchProvider({ children }: { children: ReactNode }) {
 	const [open, setOpen] = useState(false);
 
-	useEffect(() => {
-		const onKeyDown = (event: KeyboardEvent) => {
-			if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
-				event.preventDefault();
-				// Don't stack search on top of another dialog (New issue, a menu sheet).
-				setOpen((was) => was || !document.querySelector('[role="dialog"]'));
-			}
-		};
-		window.addEventListener("keydown", onKeyDown);
-		return () => window.removeEventListener("keydown", onKeyDown);
-	}, []);
+	// "mod" is Command on a Mac and Control elsewhere. Search doesn't stack on another dialog
+	// (New issue, a menu sheet).
+	useShortcut("mod+k", () => setOpen(true), {
+		description: "Search",
+		when: () => !document.querySelector('[role="dialog"]'),
+	});
 
 	return (
 		<SearchContext value={() => setOpen(true)}>

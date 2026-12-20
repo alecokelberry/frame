@@ -1,6 +1,7 @@
 import { defineConfig, devices } from "@playwright/test";
 
-const port = 4173;
+// Another checkout may already be serving 4173; E2E_PORT picks a different one.
+const port = Number(process.env.E2E_PORT ?? 4173);
 // Saved by e2e/auth.setup.ts: a signed-in browser, so each test doesn't sign in again.
 const signedIn = "test-results/signed-in.json";
 

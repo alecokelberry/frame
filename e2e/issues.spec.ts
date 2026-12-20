@@ -6,7 +6,10 @@ test("creates an issue from the sidebar and finds it in the list", async ({ page
 	if (isMobile) {
 		await page.getByRole("button", { name: "Toggle Sidebar" }).first().click();
 	}
-	await page.getByRole("button", { name: "New issue" }).click();
+	const sidebar = isMobile
+		? page.getByRole("dialog", { name: "Sidebar" })
+		: page.locator("[data-slot=sidebar]");
+	await sidebar.getByRole("button", { name: "New issue" }).click();
 	const dialog = page.getByRole("dialog", { name: "New issue" });
 	await expect(dialog).toBeVisible();
 	await dialog.getByRole("textbox", { name: "Title" }).fill("Printer is jammed");

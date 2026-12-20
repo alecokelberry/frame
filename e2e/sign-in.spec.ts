@@ -47,7 +47,7 @@ test("sets up an account with the setup code, then signs in again with its passk
 	await page.getByLabel("Email").fill(`pat-${Date.now()}@frame.test`);
 	await page.getByLabel("Setup code").fill("dev-setup-code");
 	await page.getByRole("button", { name: "Make account and add a passkey" }).click();
-	await expect(page.getByRole("heading", { level: 1, name: "Welcome back, Sam" })).toBeVisible();
+	await expect(page.getByRole("heading", { level: 1, name: "Issues" })).toBeVisible();
 
 	// Sign out from the account menu.
 	await page.getByRole("button", { name: /^pat-.*@frame\.test/ }).click();
@@ -55,7 +55,7 @@ test("sets up an account with the setup code, then signs in again with its passk
 	await expect(page.getByRole("heading", { level: 1, name: "Sign in to Frame" })).toBeVisible();
 
 	await page.getByRole("button", { name: "Sign in with a passkey" }).click();
-	await expect(page.getByRole("heading", { level: 1, name: "Welcome back, Sam" })).toBeVisible();
+	await expect(page.getByRole("heading", { level: 1, name: "Issues" })).toBeVisible();
 });
 
 test("a wrong setup code is refused and says so", async ({ page }) => {

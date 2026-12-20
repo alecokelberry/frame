@@ -41,7 +41,6 @@ export function UserMenu() {
 			<DropdownMenuTrigger
 				render={
 					<SidebarMenuButton
-						size="lg"
 						tooltip={email ?? "Account"}
 						aria-label={email ? undefined : "Account"}
 					/>
@@ -59,7 +58,6 @@ export function UserMenu() {
 					) : (
 						<Skeleton className="h-4 w-32" />
 					)}
-					<span className="truncate text-xs text-muted-foreground">Acme Workspace</span>
 				</span>
 				<ChevronsUpDownIcon className="ml-auto text-muted-foreground" />
 			</DropdownMenuTrigger>
@@ -70,7 +68,10 @@ export function UserMenu() {
 						<FingerprintIcon />
 						{passkeyNote ?? "Add a passkey"}
 					</DropdownMenuItem>
-					<DropdownMenuItem onClick={() => void signOut()}>
+					<DropdownMenuItem
+						onClick={() => void signOut()}
+						data-agent-confirm="Signs you out of Frame"
+					>
 						<LogOutIcon />
 						Sign out
 					</DropdownMenuItem>
