@@ -9,6 +9,7 @@ on:
       - "index.html"
       - "design.html"
       - "scripts/ui-preview.ts"
+      - "scripts/ui-shots.ts"
       - ".github/workflows/ui-preview.yml"
     types: [opened, synchronize, reopened, closed]
 
