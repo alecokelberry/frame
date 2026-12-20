@@ -15,10 +15,13 @@ import { useId } from "react";
 import type { ReactNode } from "react";
 import { Radio, RadioGroup } from "@ui-sdk/react/radio";
 
+import { ProfileName } from "@/components/profile-name";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { meQuery } from "@/lib/api";
+import { initials } from "@/lib/initials";
 import { useSignOut } from "@/lib/sign-out";
 import { setPreference, useThemePreference } from "@/theme/theme";
 import type { ThemePreference } from "@/theme/theme";
@@ -179,6 +182,14 @@ export function AccountSettings() {
 	return (
 		<>
 			<Section title="Profile">
+				<Row label="Avatar">
+					<Avatar size="lg">
+						<AvatarFallback>
+							{me.data ? initials(me.data.name || me.data.email) : null}
+						</AvatarFallback>
+					</Avatar>
+				</Row>
+				{me.data && <ProfileName name={me.data.name} />}
 				<Row label="Email">
 					{me.data ? (
 						<p className="text-base text-muted-foreground md:text-sm">{me.data.email}</p>
