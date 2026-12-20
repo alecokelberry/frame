@@ -25,7 +25,7 @@ it("shows the signed-in user", async () => {
 	expect(account.textContent).toContain("AL");
 });
 
-it("signs out through Better Auth, then shows the sign-in screen", async () => {
+it("logs out through Better Auth, then shows the sign-in screen", async () => {
 	const user = userEvent.setup();
 	let signedIn = true;
 	const fetchMock = vi.fn((input: RequestInfo | URL) => {
@@ -44,7 +44,7 @@ it("signs out through Better Auth, then shows the sign-in screen", async () => {
 	vi.stubGlobal("fetch", fetchMock);
 	renderApp("/", { ask: true });
 	await user.click(await screen.findByRole("button", { name: /^ada\.lovelace@example\.com/ }));
-	await user.click(await screen.findByRole("menuitem", { name: "Sign out" }));
+	await user.click(await screen.findByRole("menuitem", { name: "Log out" }));
 	expect(await screen.findByRole("heading", { name: "Sign in to Frame" })).toBeTruthy();
 	expect(fetchMock.mock.calls.some(([input]) => String(input).includes("/api/auth/sign-out"))).toBe(
 		true,
@@ -58,4 +58,29 @@ it("offers Settings in the account menu", async () => {
 	await user.click(await screen.findByRole("button", { name: /^ada\.lovelace@example\.com/ }));
 	const settings = await screen.findByRole("menuitem", { name: "Settings" });
 	expect(settings.getAttribute("href")).toBe("/settings");
+});
+
+it("is a bottom sheet on a phone, with Settings and Log out", async () => {
+	const desktop = window.matchMedia;
+	window.matchMedia = (query: string) =>
+		Object.assign(new EventTarget(), {
+			matches: query.includes("max-width"),
+			media: query,
+			onchange: null,
+			addListener() {},
+			removeListener() {},
+		});
+	try {
+		const user = userEvent.setup();
+		stubApi(() => Promise.resolve(jsonResponse(ada)));
+		renderApp("/", { ask: true });
+		await user.click(await screen.findByRole("button", { name: "Toggle Sidebar" }));
+		await user.click(await screen.findByRole("button", { name: /^ada\.lovelace@example\.com/ }));
+		expect((await screen.findByRole("link", { name: "Settings" })).getAttribute("href")).toBe(
+			"/settings",
+		);
+		expect(screen.getByRole("button", { name: "Log out" })).toBeTruthy();
+	} finally {
+		window.matchMedia = desktop;
+	}
 });

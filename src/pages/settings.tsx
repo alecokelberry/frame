@@ -1,44 +1,101 @@
-// Settings, laid out like claude.ai's: a list of sections on the left (a row of links on a phone)
-// and the chosen section's rows on the right. Each row is a label with its control or value.
+// Settings, laid out like claude.ai's. Desktop: a section list on the left and the chosen section
+// on the right. Phone: /settings is the list on its own, and each section opens as a page with a
+// back arrow. Sections come in groups, divided by a hairline.
 import { useQuery } from "@tanstack/react-query";
-import { Link, Outlet } from "@tanstack/react-router";
-import { MonitorIcon, MoonIcon, SunIcon } from "lucide-react";
+import { Link, Navigate, Outlet, useRouterState } from "@tanstack/react-router";
+import {
+	ChevronLeftIcon,
+	MonitorIcon,
+	MoonIcon,
+	PaletteIcon,
+	SunIcon,
+	UserIcon,
+} from "lucide-react";
 import { useId } from "react";
 import type { ReactNode } from "react";
 import { Radio, RadioGroup } from "@ui-sdk/react/radio";
 
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
+import { useIsMobile } from "@/hooks/use-mobile";
 import { meQuery } from "@/lib/api";
 import { useSignOut } from "@/lib/sign-out";
 import { setPreference, useThemePreference } from "@/theme/theme";
 import type { ThemePreference } from "@/theme/theme";
 
-const sections = [
-	{ label: "General", to: "/settings/general" },
-	{ label: "Account", to: "/settings/account" },
+const groups = [
+	[{ label: "Account", to: "/settings/account", icon: UserIcon }],
+	[{ label: "Appearance", to: "/settings/appearance", icon: PaletteIcon }],
 ] as const;
 
-export function SettingsLayout() {
+// The section list: icon rows on a phone, a quieter list beside the page on desktop.
+function SectionList({ phone }: { phone: boolean }) {
 	return (
-		<div className="mx-auto w-full max-w-4xl px-4 pt-6 pb-16 md:px-8 md:pt-10">
-			<h1 className="font-heading text-3xl font-normal tracking-tight md:text-title">Settings</h1>
-			<div className="mt-6 flex flex-col gap-6 md:mt-8 md:flex-row md:gap-10">
-				<nav aria-label="Settings sections" className="md:w-48 md:shrink-0">
-					<ul className="-mx-1 -my-1 flex gap-1 overflow-x-auto p-1 md:flex-col">
-						{sections.map((section) => (
-							<li key={section.to}>
-								<Link
-									to={section.to}
-									activeProps={{ "aria-current": "page", "data-active": "" }}
-									className="flex h-9 items-center rounded-md px-3 text-sm font-medium whitespace-nowrap text-muted-foreground outline-none hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring data-active:bg-accent data-active:text-foreground"
-								>
-									{section.label}
-								</Link>
-							</li>
-						))}
-					</ul>
-				</nav>
+		<nav aria-label="Settings sections">
+			{groups.map((group, index) => (
+				<ul
+					key={group[0].to}
+					className={`flex flex-col gap-0.5 py-2 ${index > 0 ? "border-t border-border" : ""}`}
+				>
+					{group.map((section) => (
+						<li key={section.to}>
+							<Link
+								to={section.to}
+								activeProps={phone ? undefined : { "aria-current": "page", "data-active": "" }}
+								className={`flex items-center gap-3 rounded-lg px-3 outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring data-active:bg-accent ${
+									phone ? "h-12 text-base" : "h-9 text-sm font-medium text-muted-foreground"
+								} data-active:text-foreground`}
+							>
+								<section.icon aria-hidden="true" className="size-4.5 text-muted-foreground" />
+								{section.label}
+							</Link>
+						</li>
+					))}
+				</ul>
+			))}
+		</nav>
+	);
+}
+
+const titles: Record<string, string | undefined> = {
+	"/settings/account": "Account",
+	"/settings/appearance": "Appearance",
+};
+
+export function SettingsLayout() {
+	const isMobile = useIsMobile();
+	const pathname = useRouterState({ select: (state) => state.location.pathname });
+	const title = titles[pathname];
+
+	if (isMobile) {
+		return (
+			<div className="mx-auto w-full max-w-xl px-4 pb-16">
+				{title ? (
+					<div className="relative flex h-14 items-center justify-center">
+						<Link
+							to="/settings"
+							aria-label="Back to Settings"
+							className="absolute left-0 flex size-10 items-center justify-center rounded-full text-muted-foreground outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring"
+						>
+							<ChevronLeftIcon aria-hidden="true" />
+						</Link>
+						<h1 className="font-heading text-xl font-normal">{title}</h1>
+					</div>
+				) : (
+					<h1 className="pt-4 pb-2 text-center font-heading text-xl font-normal">Settings</h1>
+				)}
+				<Outlet />
+			</div>
+		);
+	}
+
+	return (
+		<div className="mx-auto w-full max-w-4xl px-8 pt-10 pb-16">
+			<h1 className="font-heading text-title font-normal tracking-tight">Settings</h1>
+			<div className="mt-8 flex gap-10">
+				<div className="w-48 shrink-0">
+					<SectionList phone={false} />
+				</div>
 				<div className="min-w-0 flex-1">
 					<Outlet />
 				</div>
@@ -47,12 +104,17 @@ export function SettingsLayout() {
 	);
 }
 
+// /settings itself: the list on a phone, and on desktop the first section.
+export function SettingsIndex() {
+	return useIsMobile() ? <SectionList phone /> : <Navigate to="/settings/account" replace />;
+}
+
 // A titled group of rows, divided by hairlines.
 function Section({ title, children }: { title: string; children: ReactNode }) {
 	const headingId = useId();
 	return (
-		<section aria-labelledby={headingId} className="mb-10 last:mb-0">
-			<h2 id={headingId} className="border-b border-border pb-3 text-base font-medium">
+		<section aria-labelledby={headingId} className="mb-8 last:mb-0">
+			<h2 id={headingId} className="pb-2 text-base font-medium">
 				{title}
 			</h2>
 			<div className="divide-y divide-border">{children}</div>
@@ -60,10 +122,11 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 	);
 }
 
+// The label sits above its control on a phone and beside it on desktop.
 function Row({ label, children }: { label: string; children: ReactNode }) {
 	return (
-		<div className="flex min-h-14 flex-wrap items-center justify-between gap-x-6 gap-y-2 py-3">
-			<p className="text-sm font-medium">{label}</p>
+		<div className="flex min-h-14 flex-col justify-center gap-2 py-3 md:flex-row md:items-center md:justify-between md:gap-6">
+			<p className="text-base md:text-sm md:font-medium">{label}</p>
 			{children}
 		</div>
 	);
@@ -79,10 +142,10 @@ function isPreference(value: unknown): value is ThemePreference {
 	return modes.some((mode) => mode.value === value);
 }
 
-export function GeneralSettings() {
+export function AppearanceSettings() {
 	const preference = useThemePreference();
 	return (
-		<Section title="Appearance">
+		<Section title="Theme">
 			<Row label="Color mode">
 				<RadioGroup
 					aria-label="Color mode"
@@ -98,7 +161,7 @@ export function GeneralSettings() {
 						<Radio
 							key={mode.value}
 							value={mode.value}
-							className="flex h-9 items-center gap-2 rounded-md border border-border px-3 text-sm outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring data-checked:border-primary data-checked:bg-accent"
+							className="flex h-10 items-center gap-2 rounded-lg border border-border px-3 text-sm outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring data-checked:border-primary data-checked:bg-accent md:h-9"
 						>
 							<mode.icon className="size-4 text-muted-foreground" aria-hidden="true" />
 							{mode.label}
@@ -114,21 +177,25 @@ export function AccountSettings() {
 	const me = useQuery(meQuery);
 	const signOut = useSignOut();
 	return (
-		<Section title="Account">
-			<Row label="Email">
-				{me.data ? (
-					<p className="text-sm text-muted-foreground">{me.data.email}</p>
-				) : me.isError ? (
-					<p className="text-sm text-muted-foreground">Not signed in</p>
-				) : (
-					<Skeleton className="h-4 w-40" />
-				)}
-			</Row>
-			<Row label="Sign out of Frame">
-				<Button variant="outline" onClick={() => void signOut()}>
-					Sign out
-				</Button>
-			</Row>
-		</Section>
+		<>
+			<Section title="Profile">
+				<Row label="Email">
+					{me.data ? (
+						<p className="text-base text-muted-foreground md:text-sm">{me.data.email}</p>
+					) : me.isError ? (
+						<p className="text-base text-muted-foreground md:text-sm">Not signed in</p>
+					) : (
+						<Skeleton className="h-4 w-40" />
+					)}
+				</Row>
+			</Section>
+			<Section title="Where you’re logged in">
+				<div className="py-3">
+					<Button variant="secondary" onClick={() => void signOut()}>
+						Log out
+					</Button>
+				</div>
+			</Section>
+		</>
 	);
 }
