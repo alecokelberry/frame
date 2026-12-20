@@ -27,11 +27,12 @@ export default defineConfig({
 		},
 	},
 	resolve: { alias: { "@": new URL("./src", import.meta.url).pathname } },
-	fmt: { useTabs: true },
+	// Skills are copied from other projects; leave them exactly as published.
+	fmt: { useTabs: true, ignorePatterns: [".claude/skills/**"] },
 	lint: {
 		extends: [workersLint],
 		env: workersLint.env,
-		ignorePatterns: workersLint.ignorePatterns,
+		ignorePatterns: [...workersLint.ignorePatterns, ".claude/skills/**"],
 		options: { typeAware: true, typeCheck: true },
 		overrides: [
 			{

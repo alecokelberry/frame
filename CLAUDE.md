@@ -81,6 +81,10 @@ How to connect:
 - **Claude (or any remote MCP client):** add a custom connector with URL `https://frame.alecokelberry.workers.dev/mcp`. Access signs you in through its Managed OAuth (on for the Frame Access application); the Worker then checks the same Access token as for the app.
 - **Locally:** run `pnpm dev`, then point the MCP Inspector (`npx @modelcontextprotocol/inspector`) at `http://localhost:5173/mcp`. The dev bypass signs you in as `dev@frame.test`.
 
+## Skills
+
+`.claude/skills/` holds agent skills for Cloudflare, UI SDK, shadcn, TanStack Router, React, design, accessibility and Vitest, each copied from a public source with its license. See `.claude/skills/README.md` for what each is, where it came from and how to update it. Frame's own tokens and rules in this file win over any skill's style advice.
+
 ## Status
 
 All seven slices are done and live at https://frame.alecokelberry.workers.dev. Alec confirmed on 2026-12-20 that sign-in through Cloudflare Access works and that Claude connects to `/mcp` as a custom connector.
