@@ -100,6 +100,7 @@
 	--duration-fast: 120ms;
 	--duration-base: 180ms;
 	--duration-slow: 280ms;
+	--duration-spin: 300ms;
 }
 
 /* 2. Semantic tokens: light (warm white) */
@@ -319,6 +320,17 @@
 
 	--ease-out: cubic-bezier(0.22, 1, 0.36, 1);
 	--ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+	--ease-standard: cubic-bezier(0.2, 0, 0, 1);
+}
+
+/* Icons that swap by turning: the theme icon's sun and moon. Reduced motion keeps only the fade. */
+@utility transition-spin {
+	transition-property: opacity, scale, rotate;
+	transition-timing-function: var(--ease-standard);
+	transition-duration: var(--duration-spin);
+	@media (prefers-reduced-motion: reduce) {
+		transition-property: opacity;
+	}
 }
 
 /* Control heights grow on touch screens so every target is at least 40px. */
