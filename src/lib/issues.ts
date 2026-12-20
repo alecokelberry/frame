@@ -1,6 +1,7 @@
 // Issues are a front-end prototype: made-up data held in the TanStack Query cache, so a
 // reload resets it. A real API would only replace these hooks.
 import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { z } from "zod";
 
 export const issueStatuses = {
 	open: { label: "Open", variant: "info" },
@@ -181,8 +182,6 @@ export function useIssueActions() {
 
 export const byUpdated = (a: Issue, b: Issue) => b.updatedAt.localeCompare(a.updatedAt);
 
-export const shortDay = new Intl.DateTimeFormat(undefined, { month: "short", day: "numeric" });
-
 export const byCreated = (a: Issue, b: Issue) => b.createdAt.localeCompare(a.createdAt);
 export const byPriority = (a: Issue, b: Issue) =>
 	issuePriorities[b.priority].rank - issuePriorities[a.priority].rank || byUpdated(a, b);
@@ -197,13 +196,14 @@ export type IssueSort = keyof typeof issueSorts;
 export const activityWindows = { all: null, "1d": 1, "3d": 3, "7d": 7, "30d": 30 } as const;
 export type ActivityWindow = keyof typeof activityWindows;
 
-export type RecentsView = {
-	status: IssueStatus | "all";
-	priority: IssuePriority | "all";
-	activity: ActivityWindow;
-	groupBy: "none" | "status" | "priority";
-	sort: IssueSort;
-};
+export const recentsViewSchema = z.object({
+	status: z.enum(["all", "open", "in_progress", "done"]),
+	priority: z.enum(["all", "high", "medium", "low"]),
+	activity: z.enum(["all", "1d", "3d", "7d", "30d"]),
+	groupBy: z.enum(["none", "status", "priority"]),
+	sort: z.enum(["updated", "created", "priority"]),
+});
+export type RecentsView = z.infer<typeof recentsViewSchema>;
 
 export const defaultRecentsView: RecentsView = {
 	status: "all",
@@ -214,7 +214,16 @@ export const defaultRecentsView: RecentsView = {
 };
 
 // The sidebar's Recents: unpinned issues, filtered, sorted and optionally grouped.
-export function recentGroups(issues: Array<Issue>, view: RecentsView) {
+export const recentsLimit = 20;
+
+export const isDefaultView = (view: RecentsView) =>
+	view.status === defaultRecentsView.status &&
+	view.priority === defaultRecentsView.priority &&
+	view.activity === defaultRecentsView.activity &&
+	view.groupBy === defaultRecentsView.groupBy &&
+	view.sort === defaultRecentsView.sort;
+
+export function recentGroups(issues: Array<Issue>, view: RecentsView, limit = recentsLimit) {
 	const days = activityWindows[view.activity];
 	const since = days === null ? "" : daysAgo(days);
 	const shown = issues
@@ -225,7 +234,8 @@ export function recentGroups(issues: Array<Issue>, view: RecentsView) {
 				(view.priority === "all" || issue.priority === view.priority) &&
 				issue.updatedAt >= since,
 		)
-		.sort(issueSorts[view.sort].compare);
+		.sort(issueSorts[view.sort].compare)
+		.slice(0, limit);
 
 	if (view.groupBy === "none") {
 		return shown.length > 0 ? [{ label: "", issues: shown }] : [];

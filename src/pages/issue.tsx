@@ -13,7 +13,8 @@ import {
 	SelectTrigger,
 	SelectValue,
 } from "@/components/ui/select";
-import { issuePriorities, issueStatuses, shortDay, useIssueActions, useIssues } from "@/lib/issues";
+import { issuePriorities, issueStatuses, useIssueActions, useIssues } from "@/lib/issues";
+import { fullDay, relativeTime } from "@/lib/time";
 
 const statuses = (["open", "in_progress", "done"] as const).map((value) => ({
 	value,
@@ -30,6 +31,7 @@ export function IssuePage() {
 		<div className="mx-auto w-full max-w-3xl px-4 pt-6 pb-16 md:px-8 md:pt-10">
 			<Link
 				to="/issues"
+				search={(previous) => previous}
 				className="inline-flex min-h-8 items-center gap-1.5 rounded-md text-sm text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
 			>
 				<ArrowLeftIcon className="size-4" />
@@ -39,7 +41,10 @@ export function IssuePage() {
 			{issue ? (
 				<article className="mt-4">
 					<p className="text-xs text-muted-foreground tabular-nums">{issue.id}</p>
-					<h1 className="mt-1 font-heading text-3xl font-normal tracking-tight wrap-break-word">
+					<h1
+						dir="auto"
+						className="mt-1 font-heading text-3xl font-normal tracking-tight wrap-anywhere"
+					>
 						{issue.title}
 					</h1>
 					<div className="mt-4 flex flex-wrap items-center gap-3">
@@ -78,13 +83,19 @@ export function IssuePage() {
 						</Button>
 					</div>
 					<div className="mt-6 rounded-2xl bg-card p-5 shadow-xs ring-1 ring-border">
-						<p className="wrap-break-word whitespace-pre-wrap">
+						<p dir="auto" className="wrap-anywhere whitespace-pre-wrap">
 							{issue.description || <span className="text-muted-foreground">No description.</span>}
 						</p>
 					</div>
 					<p className="mt-3 text-xs text-muted-foreground">
-						Created {shortDay.format(new Date(issue.createdAt))} · Updated{" "}
-						{shortDay.format(new Date(issue.updatedAt))}
+						Created{" "}
+						<time dateTime={issue.createdAt} title={fullDay.format(new Date(issue.createdAt))}>
+							{relativeTime(issue.createdAt)}
+						</time>{" "}
+						· Updated{" "}
+						<time dateTime={issue.updatedAt} title={fullDay.format(new Date(issue.updatedAt))}>
+							{relativeTime(issue.updatedAt)}
+						</time>
 					</p>
 				</article>
 			) : (

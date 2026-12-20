@@ -48,16 +48,17 @@ test("filters Recents and searches from the sidebar", async ({ page, isMobile })
 	await page.getByRole("menuitem", { name: /^Status/ }).click();
 	await page.getByRole("menuitemradio", { name: "Done" }).click();
 	await expect(recents.getByRole("link")).toHaveCount(3);
+	// Desktop: close the submenu, then the menu. Phone: close the filter sheet only.
 	await page.keyboard.press("Escape");
-	await page.keyboard.press("Escape");
-
-	if (isMobile && !(await page.getByRole("button", { name: "Search", exact: true }).isVisible())) {
-		await openSidebar();
+	if (!isMobile) {
+		await page.keyboard.press("Escape");
 	}
+	await expect(page.getByRole("menuitemradio", { name: "Done" })).toBeHidden();
+
 	await page.getByRole("button", { name: "Search", exact: true }).click();
 	const dialog = page.getByRole("dialog", { name: "Search" });
-	await dialog.getByRole("searchbox").fill("coffee");
-	await dialog.getByRole("link", { name: "Add a dark roast to the coffee order" }).click();
+	await dialog.getByRole("combobox").fill("coffee");
+	await dialog.getByRole("option", { name: "Add a dark roast to the coffee order" }).click();
 	await expect(page).toHaveURL(/\/issues\/FRM-6$/);
 	await expect(dialog).toBeHidden();
 });

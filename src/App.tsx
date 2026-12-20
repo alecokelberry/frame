@@ -1,16 +1,25 @@
 // Frame's app shell: sidebar, a quiet top bar named after the page, and the page itself.
-import { Outlet, useMatches } from "@tanstack/react-router";
+import { Outlet, useMatches, useParams } from "@tanstack/react-router";
+import { useEffect } from "react";
 
 import { AppSidebar } from "@/components/app-sidebar";
 import { NewIssueProvider } from "@/components/new-issue";
 import { SearchProvider } from "@/components/search";
 import { ThemeMenu } from "@/components/theme-menu";
 import { SidebarInset, SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
+import { useIssues } from "@/lib/issues";
 
 export function App() {
 	const title = useMatches({
 		select: (matches) => matches.findLast((match) => match.staticData.title)?.staticData.title,
 	});
+
+	const issueId = useParams({ strict: false }).issueId;
+	const issueTitle = useIssues().find((issue) => issue.id === issueId)?.title;
+	const pageTitle = issueId ? (issueTitle ?? "Issue not found") : title;
+	useEffect(() => {
+		document.title = pageTitle && pageTitle !== "Home" ? `${pageTitle} · Frame` : "Frame";
+	}, [pageTitle]);
 
 	return (
 		<SidebarProvider>
@@ -18,11 +27,13 @@ export function App() {
 				<SearchProvider>
 					<AppSidebar />
 					<SidebarInset>
-						<header className="sticky top-0 z-10 flex h-14 shrink-0 items-center gap-2 bg-background/90 px-3 backdrop-blur-sm md:px-5">
-							<SidebarTrigger className="-ml-1.5 text-muted-foreground md:hidden" />
-							<span className="text-sm font-medium text-muted-foreground">{title}</span>
-							<div className="ml-auto">
-								<ThemeMenu />
+						<header className="sticky top-0 z-10 bg-background/90 pt-[env(safe-area-inset-top)] backdrop-blur-sm">
+							<div className="flex h-14 items-center gap-2 px-3 md:px-5">
+								<SidebarTrigger className="-ml-1.5 text-muted-foreground md:hidden" />
+								<span className="text-sm font-medium text-muted-foreground">{title}</span>
+								<div className="ml-auto">
+									<ThemeMenu />
+								</div>
 							</div>
 						</header>
 						<Outlet />

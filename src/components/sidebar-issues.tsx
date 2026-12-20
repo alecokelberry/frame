@@ -1,23 +1,11 @@
 // The sidebar's Pinned and Recents sections. Both collapse; Recents has a filter menu.
 import { Link, useRouterState } from "@tanstack/react-router";
-import { ChevronDownIcon, ListFilterIcon, PinIcon, PinOffIcon } from "lucide-react";
+import { ChevronDownIcon, PinIcon, PinOffIcon } from "lucide-react";
 
 import { StatusIcon } from "@/components/status-icon";
-import {
-	DropdownMenu,
-	DropdownMenuContent,
-	DropdownMenuItem,
-	DropdownMenuRadioGroup,
-	DropdownMenuRadioItem,
-	DropdownMenuSeparator,
-	DropdownMenuSub,
-	DropdownMenuSubContent,
-	DropdownMenuSubTrigger,
-	DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
+import { RecentsFilter } from "@/components/recents-filter";
 import {
 	SidebarGroup,
-	SidebarGroupAction,
 	SidebarGroupContent,
 	SidebarGroupLabel,
 	SidebarMenu,
@@ -26,95 +14,8 @@ import {
 	SidebarMenuItem,
 	useSidebar,
 } from "@/components/ui/sidebar";
-import {
-	byUpdated,
-	defaultRecentsView,
-	issuePriorities,
-	issueSorts,
-	issueStatuses,
-	recentGroups,
-	useIssueActions,
-	useIssues,
-} from "@/lib/issues";
+import { byUpdated, issueStatuses, recentGroups, useIssueActions, useIssues } from "@/lib/issues";
 import type { Issue, RecentsView } from "@/lib/issues";
-
-type Options = { [K in keyof RecentsView]: Array<{ value: RecentsView[K]; label: string }> };
-
-const all = { value: "all", label: "All" } as const;
-
-const options: Options = {
-	status: [
-		all,
-		...(["open", "in_progress", "done"] as const).map((value) => ({
-			value,
-			label: issueStatuses[value].label,
-		})),
-	],
-	priority: [
-		all,
-		...(["high", "medium", "low"] as const).map((value) => ({
-			value,
-			label: issuePriorities[value].label,
-		})),
-	],
-	activity: [
-		{ value: "1d", label: "1d" },
-		{ value: "3d", label: "3d" },
-		{ value: "7d", label: "7d" },
-		{ value: "30d", label: "30d" },
-		all,
-	],
-	groupBy: [
-		{ value: "none", label: "None" },
-		{ value: "status", label: "Status" },
-		{ value: "priority", label: "Priority" },
-	],
-	sort: (["updated", "created", "priority"] as const).map((value) => ({
-		value,
-		label: issueSorts[value].label,
-	})),
-};
-
-function FilterRow<K extends keyof RecentsView>({
-	label,
-	field,
-	view,
-	onViewChange,
-}: {
-	label: string;
-	field: K;
-	view: RecentsView;
-	onViewChange: (view: RecentsView) => void;
-}) {
-	const items = options[field];
-	return (
-		<DropdownMenuSub>
-			<DropdownMenuSubTrigger className="[&>svg]:ml-0">
-				{label}
-				<span className="ml-auto pl-4 text-muted-foreground">
-					{items.find((item) => item.value === view[field])?.label}
-				</span>
-			</DropdownMenuSubTrigger>
-			<DropdownMenuSubContent className="min-w-36">
-				<DropdownMenuRadioGroup
-					value={view[field]}
-					onValueChange={(value) => {
-						const next = items.find((item) => item.value === value);
-						if (next) {
-							onViewChange({ ...view, [field]: next.value });
-						}
-					}}
-				>
-					{items.map((item) => (
-						<DropdownMenuRadioItem key={item.value} value={item.value}>
-							{item.label}
-						</DropdownMenuRadioItem>
-					))}
-				</DropdownMenuRadioGroup>
-			</DropdownMenuSubContent>
-		</DropdownMenuSub>
-	);
-}
 
 function IssueRow({ issue }: { issue: Issue }) {
 	const pathname = useRouterState({ select: (state) => state.location.pathname });
@@ -126,7 +27,9 @@ function IssueRow({ issue }: { issue: Issue }) {
 			<SidebarMenuButton
 				isActive={active}
 				aria-current={active ? "page" : undefined}
-				className="h-10 text-[0.8125rem] md:h-8"
+				aria-description={issueStatuses[issue.status].label}
+				title={issue.title}
+				className="h-11 text-[0.9375rem] md:h-8 md:text-[0.8125rem]"
 				render={
 					<Link
 						to="/issues/$issueId"
@@ -136,7 +39,7 @@ function IssueRow({ issue }: { issue: Issue }) {
 				}
 			>
 				<StatusIcon status={issue.status} />
-				<span>{issue.title}</span>
+				<span dir="auto">{issue.title}</span>
 			</SidebarMenuButton>
 			{/* Phones pin from the issue's page, so rows stay clean. */}
 			<SidebarMenuAction
@@ -162,16 +65,18 @@ function SectionLabel({
 }) {
 	return (
 		<SidebarGroupLabel
-			className="w-fit gap-1 text-muted-foreground hover:text-foreground"
+			className="w-fit gap-1 text-muted-foreground hover:text-foreground max-md:h-10 max-md:text-[0.8125rem]"
 			render={<button type="button" aria-expanded={!collapsed} onClick={onToggle} />}
 		>
 			{label}
-			<ChevronDownIcon className={collapsed ? "size-3.5! -rotate-90" : "size-3.5!"} />
+			<ChevronDownIcon
+				className={`size-3.5! transition-transform duration-(--duration-fast) ${collapsed ? "-rotate-90" : ""}`}
+			/>
 		</SidebarGroupLabel>
 	);
 }
 
-type Collapsed = { pinned: boolean; recents: boolean };
+export type Collapsed = { pinned: boolean; recents: boolean };
 
 export function SidebarIssues({
 	view,
@@ -187,7 +92,10 @@ export function SidebarIssues({
 	const issues = useIssues();
 	const pinned = issues.filter((issue) => issue.pinned).sort(byUpdated);
 	const groups = recentGroups(issues, view);
-	const row = { view, onViewChange };
+	const { setOpenMobile } = useSidebar();
+	// Recents stops at a limit; the rest are one click away on the Issues page.
+	const count = (list: typeof groups) => list.reduce((n, group) => n + group.issues.length, 0);
+	const hidden = count(recentGroups(issues, view, Infinity)) - count(groups);
 
 	return (
 		<>
@@ -216,23 +124,7 @@ export function SidebarIssues({
 					collapsed={collapsed.recents}
 					onToggle={() => onCollapsedChange({ ...collapsed, recents: !collapsed.recents })}
 				/>
-				<DropdownMenu>
-					<DropdownMenuTrigger render={<SidebarGroupAction aria-label="Filter recents" />}>
-						<ListFilterIcon />
-					</DropdownMenuTrigger>
-					<DropdownMenuContent align="start" className="w-56">
-						<FilterRow label="Status" field="status" {...row} />
-						<FilterRow label="Priority" field="priority" {...row} />
-						<FilterRow label="Last activity" field="activity" {...row} />
-						<DropdownMenuSeparator />
-						<FilterRow label="Group by" field="groupBy" {...row} />
-						<FilterRow label="Sort by" field="sort" {...row} />
-						<DropdownMenuSeparator />
-						<DropdownMenuItem onClick={() => onViewChange(defaultRecentsView)}>
-							Reset filters
-						</DropdownMenuItem>
-					</DropdownMenuContent>
-				</DropdownMenu>
+				<RecentsFilter view={view} onViewChange={onViewChange} />
 				{!collapsed.recents && (
 					<SidebarGroupContent>
 						{groups.map((group) => (
@@ -247,6 +139,18 @@ export function SidebarIssues({
 								</SidebarMenu>
 							</div>
 						))}
+						{hidden > 0 && (
+							<SidebarMenu>
+								<SidebarMenuItem>
+									<SidebarMenuButton
+										className="h-11 text-[0.9375rem] text-muted-foreground md:h-8 md:text-[0.8125rem]"
+										render={<Link to="/issues" onClick={() => setOpenMobile(false)} />}
+									>
+										<span>All issues</span>
+									</SidebarMenuButton>
+								</SidebarMenuItem>
+							</SidebarMenu>
+						)}
 						{groups.length === 0 && (
 							<p className="px-2 py-1.5 text-xs text-muted-foreground">Nothing matches.</p>
 						)}

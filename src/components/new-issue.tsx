@@ -2,7 +2,7 @@
 // and any page can open it through useNewIssue.
 import { useNavigate } from "@tanstack/react-router";
 import { createContext, use, useId, useState } from "react";
-import type { ReactNode, SubmitEvent } from "react";
+import type { ReactNode } from "react";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -36,7 +36,7 @@ const NewIssueContext = createContext<() => void>(() => {});
 
 export const useNewIssue = () => use(NewIssueContext);
 
-function NewIssueForm({ onDone }: { onDone: () => void }) {
+function NewIssueForm({ onDone, onCancel }: { onDone: () => void; onCancel: () => void }) {
 	const { create } = useIssueActions();
 	const navigate = useNavigate();
 	const [title, setTitle] = useState("");
@@ -46,7 +46,7 @@ function NewIssueForm({ onDone }: { onDone: () => void }) {
 	const descriptionId = useId();
 	const priorityId = useId();
 
-	function submit(event: SubmitEvent) {
+	function submit(event: { preventDefault: () => void }) {
 		event.preventDefault();
 		if (!title.trim()) {
 			return;
@@ -57,7 +57,16 @@ function NewIssueForm({ onDone }: { onDone: () => void }) {
 	}
 
 	return (
-		<form onSubmit={submit} className="grid gap-4">
+		<form
+			onSubmit={submit}
+			// Cmd/Ctrl+Enter files the issue from the description box.
+			onKeyDown={(event) => {
+				if ((event.metaKey || event.ctrlKey) && event.key === "Enter") {
+					submit(event);
+				}
+			}}
+			className="grid gap-4"
+		>
 			<div className="grid gap-1.5">
 				<Label htmlFor={titleId}>Title</Label>
 				<Input
@@ -99,7 +108,9 @@ function NewIssueForm({ onDone }: { onDone: () => void }) {
 				</Select>
 			</div>
 			<DialogFooter>
-				<DialogClose render={<Button type="button" variant="outline" />}>Cancel</DialogClose>
+				<DialogClose render={<Button type="button" variant="outline" onClick={onCancel} />}>
+					Cancel
+				</DialogClose>
 				<Button type="submit" disabled={!title.trim()}>
 					Create issue
 				</Button>
@@ -113,20 +124,24 @@ export function NewIssueProvider({ children }: { children: ReactNode }) {
 	const [draft, setDraft] = useState(0);
 
 	return (
-		<NewIssueContext
-			value={() => {
-				setDraft((n) => n + 1);
-				setOpen(true);
-			}}
-		>
+		<NewIssueContext value={() => setOpen(true)}>
 			{children}
 			<Dialog open={open} onOpenChange={setOpen}>
-				<DialogContent>
+				{/* Anchored near the top so a phone keyboard never covers the fields. */}
+				<DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto max-sm:top-4 max-sm:translate-y-0">
 					<DialogHeader>
 						<DialogTitle>New issue</DialogTitle>
 						<DialogDescription>Sample data only. A reload clears new issues.</DialogDescription>
 					</DialogHeader>
-					<NewIssueForm key={draft} onDone={() => setOpen(false)} />
+					{/* A dismissed dialog keeps its draft; only filing or Cancel starts a fresh one. */}
+					<NewIssueForm
+						key={draft}
+						onDone={() => {
+							setOpen(false);
+							setDraft((n) => n + 1);
+						}}
+						onCancel={() => setDraft((n) => n + 1)}
+					/>
 				</DialogContent>
 			</Dialog>
 		</NewIssueContext>

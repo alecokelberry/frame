@@ -82,8 +82,49 @@ it("searches issues and projects from the sidebar", async () => {
 	renderApp("/");
 	await user.click(await screen.findByRole("button", { name: "Search" }));
 	const dialog = await screen.findByRole("dialog", { name: "Search" });
-	await user.type(within(dialog).getByRole("searchbox"), "coffee{Enter}");
+	await user.type(within(dialog).getByRole("combobox"), "coffee{Enter}");
 	expect(
 		await screen.findByRole("heading", { level: 1, name: "Add a dark roast to the coffee order" }),
 	).toBeTruthy();
+});
+
+it("keeps the list's filters in the URL, so coming back from an issue shows the same view", async () => {
+	const user = userEvent.setup();
+	renderApp("/issues");
+	await user.click(await screen.findByRole("button", { name: "Done" }));
+	await user.click(within(screen.getByRole("list", { name: "Issues" })).getAllByRole("link")[0]);
+	await screen.findByRole("heading", { level: 1 });
+	await user.click(screen.getByRole("link", { name: "All issues" }));
+	await screen.findByRole("list", { name: "Issues" });
+	expect(screen.getByRole("button", { name: "Done" }).getAttribute("aria-pressed")).toBe("true");
+	expect(cards()).toHaveLength(3);
+});
+
+it("clears an empty search with one button", async () => {
+	const user = userEvent.setup();
+	renderApp("/issues");
+	await user.type(await screen.findByRole("searchbox", { name: "Search issues" }), "zzz");
+	await user.click(screen.getByRole("button", { name: "Clear filters" }));
+	expect(cards()).toHaveLength(8);
+});
+
+it("titles the page with the issue", async () => {
+	renderApp("/issues/FRM-7");
+	await screen.findByRole("heading", { level: 1, name: "Meeting room display stays dark" });
+	expect(document.title).toBe("Meeting room display stays dark · Frame");
+});
+
+it("filters Recents from the menu and remembers it after a reload", async () => {
+	const user = userEvent.setup();
+	const { unmount } = renderApp("/");
+	await user.click(await screen.findByRole("button", { name: "Filter recents" }));
+	await user.click(await screen.findByRole("menuitem", { name: /Status/ }));
+	await user.click(await screen.findByRole("menuitemradio", { name: "Done" }));
+	expect(recentTitles()).toHaveLength(3);
+	unmount();
+
+	renderApp("/");
+	await screen.findByRole("list", { name: "Recent issues" });
+	expect(recentTitles()).toHaveLength(3);
+	expect(screen.getByRole("button", { name: "Filter recents (filters on)" })).toBeTruthy();
 });
