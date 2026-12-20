@@ -12,6 +12,7 @@ HTMLElement.prototype.hidePopover = function hidePopover() {};
 Element.prototype.getAnimations = () => [];
 Element.prototype.scrollIntoView = function scrollIntoView() {};
 Element.prototype.checkVisibility = () => true;
+Object.defineProperty(Element.prototype, "getClientRects", { value: () => [] });
 document.elementFromPoint = () => null;
 document.elementsFromPoint = () => [];
 globalThis.ResizeObserver ??= class {
@@ -27,5 +28,11 @@ window.matchMedia = (query: string) =>
 		addListener() {},
 		removeListener() {},
 	});
+
+document.head.append(
+	Object.assign(document.createElement("style"), {
+		textContent: "[popover] { display: block !important }",
+	}),
+);
 
 afterEach(cleanup);
