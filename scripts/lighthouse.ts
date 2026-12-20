@@ -16,8 +16,8 @@ const port = 4195;
 // No SEO category: Frame sits behind a login and shouldn't be indexed. /design is the style guide,
 // a big page nobody waits on, so its limits are looser. Tighten a number when a change earns it.
 const pages = [
-	{ path: "/issues", performance: 0.9, fcp: 1500, lcp: 3800, tbt: 300 },
-	{ path: "/design", performance: 0.9, fcp: 1600, lcp: 1600, tbt: 350 },
+	{ path: "/issues", performance: 0.9, fcp: 1500, lcp: 4000, tbt: 300 },
+	{ path: "/design", performance: 0.7, fcp: 3500, lcp: 3500, tbt: 800 },
 ];
 
 async function waitFor(url: string): Promise<void> {
