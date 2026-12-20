@@ -19,6 +19,11 @@ test("opens Projects from the sidebar and lists them", async ({ page, isMobile }
 	const list = page.getByRole("region", { name: "Project list" });
 	await expect(list.getByRole("listitem")).toHaveCount(8);
 	await expect(page.getByRole("status")).toHaveText("8 projects");
+	if (isMobile) {
+		// The drawer closes once you pick a page; reopen it to see the current one.
+		await expect(page.getByRole("dialog", { name: "Sidebar" })).toBeHidden();
+		await page.getByRole("button", { name: "Toggle Sidebar" }).first().click();
+	}
 	await expect(page.getByRole("link", { name: "Projects" })).toHaveAttribute(
 		"aria-current",
 		"page",
