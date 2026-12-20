@@ -12,6 +12,8 @@ test("the account menu opens Settings, which opens on General", async ({ page },
 	await expect(page).toHaveURL(/\/settings\/general$/);
 	await expect(page.getByRole("heading", { level: 1, name: "Settings" })).toBeVisible();
 	await expect(page).toHaveTitle("Settings · Frame");
+	// On a phone the sidebar sheet closes, so the page is usable.
+	await page.getByRole("radio", { name: "Dark" }).click();
 });
 
 test("switches sections and shows the account email", async ({ page }) => {

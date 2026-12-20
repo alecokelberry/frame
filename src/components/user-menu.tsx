@@ -13,7 +13,7 @@ import {
 	DropdownMenuSeparator,
 	DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { SidebarMenuButton } from "@/components/ui/sidebar";
+import { SidebarMenuButton, useSidebar } from "@/components/ui/sidebar";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getMe } from "@/lib/api";
 import { initials } from "@/lib/initials";
@@ -22,6 +22,7 @@ import { signOutUrl } from "@/lib/sign-out";
 export function UserMenu() {
 	const me = useQuery({ queryKey: ["me"], queryFn: getMe, staleTime: Infinity });
 	const email = me.data?.email;
+	const { setOpenMobile } = useSidebar();
 
 	return (
 		<DropdownMenu>
@@ -55,7 +56,7 @@ export function UserMenu() {
 			<DropdownMenuContent side="top" align="start" className="w-(--anchor-width) min-w-56">
 				<DropdownMenuGroup>
 					<DropdownMenuLabel className="truncate">{email ?? "Account"}</DropdownMenuLabel>
-					<DropdownMenuItem render={<Link to="/settings" />}>
+					<DropdownMenuItem render={<Link to="/settings" onClick={() => setOpenMobile(false)} />}>
 						<SettingsIcon />
 						Settings
 					</DropdownMenuItem>
