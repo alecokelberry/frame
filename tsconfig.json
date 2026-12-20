@@ -13,5 +13,14 @@
 		"skipLibCheck": true,
 		"paths": { "@/*": ["./src/*"] }
 	},
-	"include": ["worker", "test", "cloudflare.config.ts", "vite.config.ts", ".cloudflare/types"]
+	"include": [
+		"worker",
+		"test",
+		"cloudflare.config.ts",
+		"vite.config.ts",
+		"vitest.config.ts",
+		"playwright.config.ts",
+		"e2e",
+		".cloudflare/types"
+	]
 }
