@@ -1,6 +1,12 @@
 // Frame's routes, defined in code (two pages don't need file-based generation): the shell
 // is the root layout and each page renders in its Outlet.
-import { createRootRoute, createRoute, createRouter, Outlet } from "@tanstack/react-router";
+import {
+	createRootRoute,
+	createRoute,
+	createRouter,
+	Navigate,
+	Outlet,
+} from "@tanstack/react-router";
 import type { RouterHistory } from "@tanstack/react-router";
 
 import { App } from "@/App";
@@ -10,6 +16,7 @@ import { HomePage } from "@/pages/home";
 import { IssuePage } from "@/pages/issue";
 import { IssuesPage } from "@/pages/issues";
 import { ProjectsPage } from "@/pages/projects";
+import { AccountSettings, GeneralSettings, SettingsLayout } from "@/pages/settings";
 
 declare module "@tanstack/react-router" {
 	interface StaticDataRouteOption {
@@ -61,10 +68,37 @@ const issueRoute = createRoute({
 	component: IssuePage,
 });
 
+const settingsRoute = createRoute({
+	getParentRoute: () => rootRoute,
+	path: "/settings",
+	component: SettingsLayout,
+	staticData: { title: "Settings" },
+});
+
+// /settings itself opens on General.
+const settingsIndexRoute = createRoute({
+	getParentRoute: () => settingsRoute,
+	path: "/",
+	component: () => <Navigate to="/settings/general" replace />,
+});
+
+const settingsGeneralRoute = createRoute({
+	getParentRoute: () => settingsRoute,
+	path: "general",
+	component: GeneralSettings,
+});
+
+const settingsAccountRoute = createRoute({
+	getParentRoute: () => settingsRoute,
+	path: "account",
+	component: AccountSettings,
+});
+
 const routeTree = rootRoute.addChildren([
 	homeRoute,
 	issuesRoute.addChildren([issuesIndexRoute, issueRoute]),
 	projectsRoute,
+	settingsRoute.addChildren([settingsIndexRoute, settingsGeneralRoute, settingsAccountRoute]),
 ]);
 
 export function createAppRouter(history?: RouterHistory) {

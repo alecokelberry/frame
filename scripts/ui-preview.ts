@@ -12,6 +12,8 @@ import { PNG } from "pngjs";
 const screens = [
 	{ name: "home", path: "/" },
 	{ name: "projects", path: "/projects" },
+	{ name: "settings-general", path: "/settings/general" },
+	{ name: "settings-account", path: "/settings/account" },
 	{ name: "design", path: "/design" },
 ];
 const devices = [

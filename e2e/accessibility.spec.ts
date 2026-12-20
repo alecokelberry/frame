@@ -4,7 +4,7 @@ import AxeBuilder from "@axe-core/playwright";
 
 import { expect, test } from "./fixtures";
 
-const routes = ["/", "/projects", "/issues", "/design"];
+const routes = ["/", "/projects", "/issues", "/settings/general", "/settings/account", "/design"];
 const tags = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
 
 for (const route of routes) {
