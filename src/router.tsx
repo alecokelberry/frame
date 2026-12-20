@@ -5,6 +5,8 @@ import type { RouterHistory } from "@tanstack/react-router";
 
 import { App } from "@/App";
 import { HomePage } from "@/pages/home";
+import { IssuePage } from "@/pages/issue";
+import { IssuesPage } from "@/pages/issues";
 import { ProjectsPage } from "@/pages/projects";
 
 declare module "@tanstack/react-router" {
@@ -29,7 +31,21 @@ const projectsRoute = createRoute({
 	staticData: { title: "Projects" },
 });
 
-const routeTree = rootRoute.addChildren([homeRoute, projectsRoute]);
+const issuesRoute = createRoute({
+	getParentRoute: () => rootRoute,
+	path: "/issues",
+	component: IssuesPage,
+	staticData: { title: "Issues" },
+});
+
+const issueRoute = createRoute({
+	getParentRoute: () => rootRoute,
+	path: "/issues/$issueId",
+	component: IssuePage,
+	staticData: { title: "Issues" },
+});
+
+const routeTree = rootRoute.addChildren([homeRoute, issuesRoute, issueRoute, projectsRoute]);
 
 export function createAppRouter(history?: RouterHistory) {
 	return createRouter({ routeTree, history, defaultPreload: "intent" });

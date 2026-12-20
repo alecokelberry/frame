@@ -42,11 +42,11 @@ test("collapses and expands the sidebar", async ({ page }, testInfo) => {
 
 	await page.getByRole("button", { name: "Toggle Sidebar" }).click();
 	await expect(sidebar).toHaveAttribute("data-state", "collapsed");
-	await expect(page.getByText("Recents")).toBeHidden();
+	await expect(page.getByText("Recent issues")).toBeHidden();
 
 	await page.keyboard.press("ControlOrMeta+b");
 	await expect(sidebar).toHaveAttribute("data-state", "expanded");
-	await expect(page.getByText("Recents")).toBeVisible();
+	await expect(page.getByText("Recent issues")).toBeVisible();
 });
 
 test("opens the phone drawer and closes it with Escape", async ({ page }, testInfo) => {

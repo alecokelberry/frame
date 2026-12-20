@@ -1,0 +1,134 @@
+// The "New issue" dialog. It lives above the sidebar, so the phone drawer can close first
+// and any page can open it through useNewIssue.
+import { useNavigate } from "@tanstack/react-router";
+import { createContext, use, useId, useState } from "react";
+import type { ReactNode, SubmitEvent } from "react";
+
+import { Button } from "@/components/ui/button";
+import {
+	Dialog,
+	DialogClose,
+	DialogContent,
+	DialogDescription,
+	DialogFooter,
+	DialogHeader,
+	DialogTitle,
+} from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import {
+	Select,
+	SelectContent,
+	SelectItem,
+	SelectTrigger,
+	SelectValue,
+} from "@/components/ui/select";
+import { Textarea } from "@/components/ui/textarea";
+import { issuePriorities, useIssueActions } from "@/lib/issues";
+import type { IssuePriority } from "@/lib/issues";
+
+const priorities = (["low", "medium", "high"] as const).map((value) => ({
+	value,
+	label: issuePriorities[value].label,
+}));
+
+const NewIssueContext = createContext<() => void>(() => {});
+
+export const useNewIssue = () => use(NewIssueContext);
+
+function NewIssueForm({ onDone }: { onDone: () => void }) {
+	const { create } = useIssueActions();
+	const navigate = useNavigate();
+	const [title, setTitle] = useState("");
+	const [description, setDescription] = useState("");
+	const [priority, setPriority] = useState<IssuePriority>("medium");
+	const titleId = useId();
+	const descriptionId = useId();
+	const priorityId = useId();
+
+	function submit(event: SubmitEvent) {
+		event.preventDefault();
+		if (!title.trim()) {
+			return;
+		}
+		const id = create({ title: title.trim(), description: description.trim(), priority });
+		onDone();
+		void navigate({ to: "/issues/$issueId", params: { issueId: id } });
+	}
+
+	return (
+		<form onSubmit={submit} className="grid gap-4">
+			<div className="grid gap-1.5">
+				<Label htmlFor={titleId}>Title</Label>
+				<Input
+					id={titleId}
+					value={title}
+					onChange={(event) => setTitle(event.target.value)}
+					required
+					maxLength={120}
+					autoComplete="off"
+				/>
+			</div>
+			<div className="grid gap-1.5">
+				<Label htmlFor={descriptionId}>Description</Label>
+				<Textarea
+					id={descriptionId}
+					value={description}
+					onChange={(event) => setDescription(event.target.value)}
+					maxLength={2000}
+					className="max-h-48"
+				/>
+			</div>
+			<div className="grid gap-1.5">
+				<Label htmlFor={priorityId}>Priority</Label>
+				<Select
+					value={priority}
+					onValueChange={(value) => value && setPriority(value)}
+					items={priorities}
+				>
+					<SelectTrigger id={priorityId} className="w-full">
+						<SelectValue />
+					</SelectTrigger>
+					<SelectContent>
+						{priorities.map((item) => (
+							<SelectItem key={item.value} value={item.value}>
+								{item.label}
+							</SelectItem>
+						))}
+					</SelectContent>
+				</Select>
+			</div>
+			<DialogFooter>
+				<DialogClose render={<Button type="button" variant="outline" />}>Cancel</DialogClose>
+				<Button type="submit" disabled={!title.trim()}>
+					Create issue
+				</Button>
+			</DialogFooter>
+		</form>
+	);
+}
+
+export function NewIssueProvider({ children }: { children: ReactNode }) {
+	const [open, setOpen] = useState(false);
+	const [draft, setDraft] = useState(0);
+
+	return (
+		<NewIssueContext
+			value={() => {
+				setDraft((n) => n + 1);
+				setOpen(true);
+			}}
+		>
+			{children}
+			<Dialog open={open} onOpenChange={setOpen}>
+				<DialogContent>
+					<DialogHeader>
+						<DialogTitle>New issue</DialogTitle>
+						<DialogDescription>Sample data only. A reload clears new issues.</DialogDescription>
+					</DialogHeader>
+					<NewIssueForm key={draft} onDone={() => setOpen(false)} />
+				</DialogContent>
+			</Dialog>
+		</NewIssueContext>
+	);
+}
