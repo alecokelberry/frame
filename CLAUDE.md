@@ -69,7 +69,7 @@ D1 database `frame-db`, id `6b6100e6-b11f-4478-be23-5d19fbd2fdad` (an identifier
 
 Worker tests apply the same migrations to a fresh local D1 on every run.
 
-CI (`.github/workflows/ci.yml`) runs check, skills check, knip, test and e2e on every pull request and push to main. `main` only changes through a pull request whose `checks` job passed.
+CI (`.github/workflows/ci.yml`) runs check, skills check, knip, test, mutation tests, e2e, Lighthouse and the budgets on every pull request and push to main; `.github/workflows/secrets.yml` scans the whole history for secrets with gitleaks (`.gitleaks.toml` holds the one allowed false positive). `main` only changes through a pull request whose `checks` job passed.
 
 ## Login
 
