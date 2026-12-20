@@ -11,6 +11,7 @@ import {
 import type { RouterHistory } from "@tanstack/react-router";
 
 import { App } from "@/App";
+import { AuthGate } from "@/components/auth-gate";
 import { z } from "zod";
 
 import { IssuePage } from "@/pages/issue";
@@ -29,7 +30,14 @@ declare module "@tanstack/react-router" {
 	}
 }
 
-const rootRoute = createRootRoute({ component: App });
+// Nothing but the sign-in screen renders until /api/me says who is signed in.
+const rootRoute = createRootRoute({
+	component: () => (
+		<AuthGate>
+			<App />
+		</AuthGate>
+	),
+});
 
 // Frame opens on Issues.
 const homeRoute = createRoute({

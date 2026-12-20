@@ -8,7 +8,7 @@ test("the account menu opens Settings", async ({ page }, testInfo) => {
 	if (phone) {
 		await page.getByRole("button", { name: "Toggle Sidebar" }).click();
 	}
-	await page.getByRole("button", { name: /^dev@frame\.test/ }).click();
+	await page.getByRole("button", { name: /^e2e@frame\.test/ }).click();
 	await page.getByRole(phone ? "link" : "menuitem", { name: "Settings" }).click();
 	await expect(page).toHaveTitle("Settings · Frame");
 	if (phone) {
@@ -31,11 +31,8 @@ test("the account menu opens Settings", async ({ page }, testInfo) => {
 test("Account shows the email and a log-out link", async ({ page }) => {
 	await page.goto("/settings/account");
 	const profile = page.getByRole("region", { name: "Profile" });
-	await expect(profile.getByText("dev@frame.test")).toBeVisible();
-	await expect(page.getByRole("link", { name: "Log out" })).toHaveAttribute(
-		"href",
-		"/cdn-cgi/access/logout",
-	);
+	await expect(profile.getByText("e2e@frame.test")).toBeVisible();
+	await expect(page.getByRole("button", { name: "Log out" })).toBeVisible();
 });
 
 test("the color mode choice applies at once and survives a reload", async ({ page }) => {

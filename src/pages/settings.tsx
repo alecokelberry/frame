@@ -18,8 +18,8 @@ import { Radio, RadioGroup } from "@ui-sdk/react/radio";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useIsMobile } from "@/hooks/use-mobile";
-import { getMe } from "@/lib/api";
-import { signOutUrl } from "@/lib/sign-out";
+import { meQuery } from "@/lib/api";
+import { useSignOut } from "@/lib/sign-out";
 import { setPreference, useThemePreference } from "@/theme/theme";
 import type { ThemePreference } from "@/theme/theme";
 
@@ -174,7 +174,8 @@ export function AppearanceSettings() {
 }
 
 export function AccountSettings() {
-	const me = useQuery({ queryKey: ["me"], queryFn: getMe, staleTime: Infinity });
+	const me = useQuery(meQuery);
+	const signOut = useSignOut();
 	return (
 		<>
 			<Section title="Profile">
@@ -190,7 +191,7 @@ export function AccountSettings() {
 			</Section>
 			<Section title="Where you’re logged in">
 				<div className="py-3">
-					<Button variant="secondary" render={<a href={signOutUrl} />}>
+					<Button variant="secondary" onClick={() => void signOut()}>
 						Log out
 					</Button>
 				</div>

@@ -1,6 +1,7 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { createMemoryHistory, RouterProvider } from "@tanstack/react-router";
 import { render } from "@testing-library/react";
+import type { ReactNode } from "react";
 
 import { createAppRouter } from "@/router";
 
@@ -8,11 +9,22 @@ function testQueryClient() {
 	return new QueryClient({ defaultOptions: { queries: { retry: false } } });
 }
 
-// The whole app (shell, router and pages) starting at `path`.
-export function renderApp(path = "/") {
+export function renderWithQuery(ui: ReactNode) {
+	return render(<QueryClientProvider client={testQueryClient()}>{ui}</QueryClientProvider>);
+}
+
+const testUser = { id: "u-test", email: "dev@frame.test", name: "Test User" };
+
+// The whole app (shell, router and pages) starting at `path`. Tests start signed in; pass
+// { ask: true } to make the app ask /api/me, as it does in the browser.
+export function renderApp(path = "/", { ask = false } = {}) {
 	const router = createAppRouter(createMemoryHistory({ initialEntries: [path] }));
+	const queryClient = testQueryClient();
+	if (!ask) {
+		queryClient.setQueryData(["me"], testUser);
+	}
 	return render(
-		<QueryClientProvider client={testQueryClient()}>
+		<QueryClientProvider client={queryClient}>
 			<RouterProvider router={router} />
 		</QueryClientProvider>,
 	);

@@ -70,17 +70,16 @@ it("changes the color mode and keeps the choice", async () => {
 });
 
 it("shows the email and a log-out link on Account", async () => {
-	renderApp("/settings/account");
+	renderApp("/settings/account", { ask: true });
 	const profile = await screen.findByRole("region", { name: "Profile" });
 	expect(await within(profile).findByText("ada.lovelace@example.com")).toBeTruthy();
 	const session = screen.getByRole("region", { name: "Where you’re logged in" });
-	const logOut = within(session).getByRole("link", { name: "Log out" });
-	expect(logOut.getAttribute("href")).toBe("/cdn-cgi/access/logout");
+	expect(within(session).getByRole("button", { name: "Log out" })).toBeTruthy();
 });
 
 it("moves between sections with the section list", async () => {
 	const user = userEvent.setup();
-	renderApp("/settings/account");
+	renderApp("/settings/account", { ask: true });
 	await user.click(await screen.findByRole("link", { name: "Appearance" }));
 	expect(await screen.findByRole("heading", { level: 2, name: "Theme" })).toBeTruthy();
 });

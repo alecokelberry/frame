@@ -23,6 +23,8 @@
 		"db:migrate:local": "cf d1 migrations apply 6b6100e6-b11f-4478-be23-5d19fbd2fdad --local"
 	},
 	"dependencies": {
+		"@better-auth/drizzle-adapter": "^1.7.31",
+		"@better-auth/passkey": "^1.7.31",
 		"@fontsource-variable/geist": "^5.3.1",
 		"@fontsource-variable/source-serif-4": "^5.3.2",
 		"@modelcontextprotocol/server": "2.4.0",
@@ -32,6 +34,7 @@
 		"@ui-sdk/core": "0.1.0-beta.26",
 		"@ui-sdk/react": "0.1.0-beta.26",
 		"agents": "0.37.1",
+		"better-auth": "^1.7.31",
 		"class-variance-authority": "^0.7.1",
 		"cn": "^0.5.2",
 		"drizzle-orm": "0.45.4",
