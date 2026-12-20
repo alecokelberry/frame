@@ -84,6 +84,10 @@ How to connect:
 - **Claude (or any remote MCP client):** add a custom connector with URL `https://frame.alecokelberry.workers.dev/mcp`. Access signs you in through its Managed OAuth (on for the Frame Access application); the Worker then checks the same Access token as for the app.
 - **Locally:** run `pnpm dev`, then point the MCP Inspector (`npx @modelcontextprotocol/inspector`) at `http://localhost:5173/mcp`. The dev bypass signs you in as `dev@frame.test`.
 
+## Agent bridge
+
+`src/agent.ts` starts ui-sdk's agent bridge at startup (`createAgent`, then `registerTools` for browsers with WebMCP), so a browser agent can read the page's ui-sdk components and call their actions. Mark anything an agent must not do alone with `data-agent-confirm="what it does"` (Sign out has one); those steps are refused. Use ui-sdk components for new controls, since a plain `<a>` or `<div role=...>` is invisible to the bridge.
+
 ## Skills
 
 `.claude/skills/` holds agent skills for Cloudflare, UI SDK, shadcn, TanStack Router, React, design, accessibility and Vitest, each copied from a public source with its license. See `.claude/skills/README.md` for what each is, where it came from and how to update it. Frame's own tokens and rules in this file win over any skill's style advice.
