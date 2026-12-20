@@ -1,4 +1,4 @@
-import { cloudflareTest } from "@cloudflare/vitest-plugin";
+import { cloudflareTest, readD1Migrations } from "@cloudflare/vitest-plugin";
 import react from "@vitejs/plugin-react";
 import { defineConfig } from "vite-plus";
 
@@ -7,8 +7,24 @@ export default defineConfig({
 		projects: [
 			{
 				extends: false,
-				plugins: [cloudflareTest({ config: true })],
-				test: { name: "worker", include: ["test/**/*.test.ts"] },
+				plugins: [
+					cloudflareTest(async () => ({
+						config: true,
+						// Tests get a fresh local D1 with the real migrations (schema and seed) applied.
+						miniflare: {
+							bindings: {
+								TEST_MIGRATIONS: await readD1Migrations(
+									new URL("./migrations", import.meta.url).pathname,
+								),
+							},
+						},
+					})),
+				],
+				test: {
+					name: "worker",
+					include: ["test/**/*.test.ts"],
+					setupFiles: ["./test/apply-migrations.ts"],
+				},
 			},
 			{
 				extends: false,

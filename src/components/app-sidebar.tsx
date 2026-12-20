@@ -10,6 +10,8 @@ import {
 	UsersIcon,
 } from "lucide-react";
 
+import { Link, useRouterState } from "@tanstack/react-router";
+
 import { FrameMark } from "@/components/frame-mark";
 import {
 	Sidebar,
@@ -23,15 +25,17 @@ import {
 	SidebarMenuButton,
 	SidebarMenuItem,
 	SidebarTrigger,
+	useSidebar,
 } from "@/components/ui/sidebar";
 
+// Items with a path are real pages; the rest are placeholders until their slice.
 const nav = [
-	{ label: "Home", icon: HouseIcon, active: true },
+	{ label: "Home", icon: HouseIcon, to: "/" },
 	{ label: "Inbox", icon: InboxIcon },
-	{ label: "Projects", icon: FolderIcon },
+	{ label: "Projects", icon: FolderIcon, to: "/projects" },
 	{ label: "People", icon: UsersIcon },
 	{ label: "Handbook", icon: BookOpenIcon },
-];
+] as const;
 
 const recents = [
 	{ id: "r1", label: "Q3 vendor review" },
@@ -41,6 +45,9 @@ const recents = [
 ];
 
 export function AppSidebar() {
+	const pathname = useRouterState({ select: (state) => state.location.pathname });
+	const { setOpenMobile } = useSidebar();
+
 	return (
 		<Sidebar collapsible="icon">
 			<SidebarHeader className="flex-row items-center justify-between gap-2 px-3 pt-3">
@@ -65,19 +72,27 @@ export function AppSidebar() {
 								<span>New</span>
 							</SidebarMenuButton>
 						</SidebarMenuItem>
-						{nav.map((item) => (
-							<SidebarMenuItem key={item.label}>
-								<SidebarMenuButton
-									tooltip={item.label}
-									isActive={item.active}
-									aria-current={item.active ? "page" : undefined}
-									className="h-10 md:h-9 data-active:[&>svg]:text-link"
-								>
-									<item.icon />
-									<span>{item.label}</span>
-								</SidebarMenuButton>
-							</SidebarMenuItem>
-						))}
+						{nav.map((item) => {
+							const active = "to" in item && pathname === item.to;
+							return (
+								<SidebarMenuItem key={item.label}>
+									<SidebarMenuButton
+										tooltip={item.label}
+										isActive={active}
+										aria-current={active ? "page" : undefined}
+										className="h-10 md:h-9 data-active:[&>svg]:text-link"
+										render={
+											"to" in item ? (
+												<Link to={item.to} onClick={() => setOpenMobile(false)} />
+											) : undefined
+										}
+									>
+										<item.icon />
+										<span>{item.label}</span>
+									</SidebarMenuButton>
+								</SidebarMenuItem>
+							);
+						})}
 					</SidebarMenu>
 				</SidebarGroup>
 

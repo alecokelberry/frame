@@ -26,17 +26,17 @@ test("the API answers JSON, with a JSON 404 for unknown paths", async ({ request
 	expect(await missing.json()).toEqual({ error: "Not found" });
 });
 
-test("the Worker still answers other paths", async ({ request }) => {
-	const response = await request.get("/hello");
+test("any other path serves the app, which routes it", async ({ request }) => {
+	const response = await request.get("/somewhere/else");
 	expect(response.status()).toBe(200);
-	expect(await response.text()).toBe("Hello from Frame");
+	expect(await response.text()).toContain('<div id="root"></div>');
 });
 
 test("collapses and expands the sidebar", async ({ page }, testInfo) => {
 	test.skip(testInfo.project.name !== "desktop", "phones use the drawer");
 	await page.goto("/");
 	const sidebar = page.locator("[data-slot=sidebar][data-state]");
-	const home = page.getByRole("button", { name: "Home" });
+	const home = page.getByRole("link", { name: "Home" });
 	await expect(sidebar).toHaveAttribute("data-state", "expanded");
 	await expect(home).toHaveText("Home");
 
@@ -52,12 +52,12 @@ test("collapses and expands the sidebar", async ({ page }, testInfo) => {
 test("opens the phone drawer and closes it with Escape", async ({ page }, testInfo) => {
 	test.skip(testInfo.project.name !== "phone", "desktop has no drawer");
 	await page.goto("/");
-	await expect(page.getByRole("button", { name: "Home" })).toBeHidden();
+	await expect(page.getByRole("link", { name: "Home" })).toBeHidden();
 
 	await page.getByRole("button", { name: "Toggle Sidebar" }).tap();
 	const drawer = page.getByRole("dialog", { name: "Sidebar" });
 	await expect(drawer).toBeVisible();
-	await expect(drawer.getByRole("button", { name: "Home" })).toBeVisible();
+	await expect(drawer.getByRole("link", { name: "Home" })).toBeVisible();
 
 	await page.keyboard.press("Escape");
 	await expect(drawer).toBeHidden();
