@@ -20,6 +20,7 @@ import { ProjectsPage } from "@/pages/projects";
 import {
 	AccountSettings,
 	AppearanceSettings,
+	ConnectSettings,
 	SettingsIndex,
 	SettingsLayout,
 } from "@/pages/settings";
@@ -111,11 +112,22 @@ const settingsAccountRoute = createRoute({
 	component: AccountSettings,
 });
 
+const settingsConnectRoute = createRoute({
+	getParentRoute: () => settingsRoute,
+	path: "connect",
+	component: ConnectSettings,
+});
+
 const routeTree = rootRoute.addChildren([
 	homeRoute,
 	issuesRoute.addChildren([issuesIndexRoute, issueRoute]),
 	projectsRoute,
-	settingsRoute.addChildren([settingsIndexRoute, settingsAppearanceRoute, settingsAccountRoute]),
+	settingsRoute.addChildren([
+		settingsIndexRoute,
+		settingsAppearanceRoute,
+		settingsAccountRoute,
+		settingsConnectRoute,
+	]),
 ]);
 
 export function createAppRouter(history?: RouterHistory) {

@@ -43,3 +43,9 @@ test("the color mode choice applies at once and survives a reload", async ({ pag
 	await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
 	await expect(page.getByRole("radio", { name: "Dark" })).toBeChecked();
 });
+
+test("Connect shows this site's MCP address", async ({ page, baseURL }) => {
+	await page.goto("/settings/connect");
+	await expect(page.getByText(`${baseURL}/mcp`, { exact: true })).toBeVisible();
+	await expect(page.getByRole("button", { name: "Copy" })).toBeVisible();
+});
