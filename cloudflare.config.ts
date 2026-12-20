@@ -1,7 +1,7 @@
 import { bindings, defineConfig } from "cf/config";
 import * as entrypoint from "./worker/index.ts" with { type: "cf-worker" };
 
-export default defineConfig({
+export default defineConfig(({ mode }) => ({
 	worker: {
 		name: "frame",
 		compatibilityDate: "2026-12-16",
@@ -11,6 +11,19 @@ export default defineConfig({
 		env: {
 			// Free-plan D1 database. Migrations: `cf d1 migrations apply <id>` (add --local for dev).
 			DB: bindings.d1({ id: "6b6100e6-b11f-4478-be23-5d19fbd2fdad", name: "frame-db" }),
+			// Cloudflare Access: the team's sign-in domain and this app's audience tag (identifiers, not secrets).
+			TEAM_DOMAIN: bindings.text(
+				mode === "production"
+					? "https://shrill-sound-955c.cloudflareaccess.com"
+					: "https://frame-test.cloudflareaccess.com",
+			),
+			POLICY_AUD: bindings.text(
+				mode === "production"
+					? "8195c3b5acdfdd74cb4f3ca75c50187699c0f7c95ae4095dac0ad833dc659714"
+					: "frame-test-aud",
+			),
+			// DEV ONLY sign-in bypass: everyone on localhost is this made-up user. Never set in production.
+			DEV_USER_EMAIL: mode !== "production" && bindings.text("dev@frame.test"),
 		},
 		observability: {
 			enabled: true,
@@ -19,4 +32,4 @@ export default defineConfig({
 			issues: { enabled: true },
 		},
 	},
-});
+}));

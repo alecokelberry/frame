@@ -23,7 +23,7 @@ export default defineConfig({
 		},
 	],
 	webServer: {
-		command: `pnpm db:migrate:local && pnpm build && pnpm exec vp preview --port ${port} --strictPort`,
+		command: `pnpm db:migrate:local && pnpm build --mode test && pnpm exec vp preview --port ${port} --strictPort`,
 		url: `http://localhost:${port}`,
 		reuseExistingServer: !process.env.CI,
 		timeout: 120_000,
