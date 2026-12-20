@@ -13,6 +13,8 @@ import { PNG } from "pngjs";
 export const screens: Array<{ name: string; path: string; signedOut?: boolean }> = [
 	{ name: "issues", path: "/issues" },
 	{ name: "projects", path: "/projects" },
+	{ name: "settings-general", path: "/settings/general" },
+	{ name: "settings-account", path: "/settings/account" },
 	{ name: "design", path: "/design" },
 	{ name: "sign-in", path: "/", signedOut: true },
 ];
@@ -47,7 +49,19 @@ export async function shots(baseUrl: string, outDir: string): Promise<void> {
 				for (const screen of screens) {
 					const page = await (screen.signedOut ? signedOutContext : context).newPage();
 					await page.goto(new URL(screen.path, baseUrl).href);
-					await page.getByRole("heading", { level: 1 }).waitFor();
+					// A screen this build doesn't have yet (a new page in the branch) has no heading: skip it,
+					// and the report lists it as new.
+					const found = await page
+						.getByRole("heading", { level: 1 })
+						.waitFor({ timeout: 8000 })
+						.then(
+							() => true,
+							() => false,
+						);
+					if (!found) {
+						await page.close();
+						continue;
+					}
 					await page.waitForLoadState("networkidle");
 					await page.screenshot({
 						path: join(outDir, `${screen.name}-${device.name}-${theme}.png`),

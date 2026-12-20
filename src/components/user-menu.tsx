@@ -1,7 +1,8 @@
 // The account footer of the sidebar: the signed-in user (from /api/me) and a menu with
-// Add a passkey and Sign out.
-import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { ChevronsUpDownIcon, FingerprintIcon, LogOutIcon } from "lucide-react";
+// Settings, Add a passkey and Sign out.
+import { useQuery } from "@tanstack/react-query";
+import { Link } from "@tanstack/react-router";
+import { ChevronsUpDownIcon, FingerprintIcon, LogOutIcon, SettingsIcon } from "lucide-react";
 import { useState } from "react";
 
 import {
@@ -10,16 +11,19 @@ import {
 	DropdownMenuGroup,
 	DropdownMenuItem,
 	DropdownMenuLabel,
+	DropdownMenuSeparator,
 	DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { SidebarMenuButton } from "@/components/ui/sidebar";
+import { SidebarMenuButton, useSidebar } from "@/components/ui/sidebar";
 import { Skeleton } from "@/components/ui/skeleton";
 import { meQuery } from "@/lib/api";
 import { authClient } from "@/lib/auth-client";
 import { initials } from "@/lib/initials";
+import { useSignOut } from "@/lib/sign-out";
 
 export function UserMenu() {
-	const queryClient = useQueryClient();
+	const signOut = useSignOut();
+	const { setOpenMobile } = useSidebar();
 	const me = useQuery(meQuery);
 	const email = me.data?.email;
 	const [passkeyNote, setPasskeyNote] = useState<string | null>(null);
@@ -28,12 +32,6 @@ export function UserMenu() {
 		setPasskeyNote(null);
 		const result = await authClient.passkey.addPasskey();
 		setPasskeyNote(result?.error ? "Couldn’t add a passkey" : "Passkey added");
-	}
-
-	async function signOut() {
-		await authClient.signOut();
-		// The gate asks again, finds nobody, and shows the sign-in screen.
-		await queryClient.invalidateQueries({ queryKey: ["me"] });
 	}
 
 	return (
@@ -64,6 +62,11 @@ export function UserMenu() {
 			<DropdownMenuContent side="top" align="start" className="w-(--anchor-width) min-w-56">
 				<DropdownMenuGroup>
 					<DropdownMenuLabel className="truncate">{email ?? "Account"}</DropdownMenuLabel>
+					<DropdownMenuItem render={<Link to="/settings" onClick={() => setOpenMobile(false)} />}>
+						<SettingsIcon />
+						Settings
+					</DropdownMenuItem>
+					<DropdownMenuSeparator />
 					<DropdownMenuItem onClick={() => void addPasskey()}>
 						<FingerprintIcon />
 						{passkeyNote ?? "Add a passkey"}

@@ -50,3 +50,12 @@ it("signs out through Better Auth, then shows the sign-in screen", async () => {
 		true,
 	);
 });
+
+it("offers Settings in the account menu", async () => {
+	const user = userEvent.setup();
+	stubApi(() => Promise.resolve(jsonResponse(ada)));
+	renderApp("/", { ask: true });
+	await user.click(await screen.findByRole("button", { name: /^ada\.lovelace@example\.com/ }));
+	const settings = await screen.findByRole("menuitem", { name: "Settings" });
+	expect(settings.getAttribute("href")).toBe("/settings");
+});
