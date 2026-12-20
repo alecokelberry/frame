@@ -51,7 +51,7 @@ test("sets up an account with the setup code, then signs in again with its passk
 
 	// Sign out from the account menu.
 	await page.getByRole("button", { name: /^pat-.*@frame\.test/ }).click();
-	await page.getByRole("menuitem", { name: "Sign out" }).click();
+	await page.getByRole("menuitem", { name: "Log out" }).click();
 	await expect(page.getByRole("heading", { level: 1, name: "Sign in to Frame" })).toBeVisible();
 
 	await page.getByRole("button", { name: "Sign in with a passkey" }).click();

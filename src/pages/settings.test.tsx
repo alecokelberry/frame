@@ -4,6 +4,20 @@ import { afterEach, beforeEach, expect, it, vi } from "vite-plus/test";
 
 import { jsonResponse, renderApp } from "@/test/render";
 
+const desktopMatchMedia = window.matchMedia;
+
+// The test setup is desktop-wide; a phone is a viewport the max-width query matches.
+function usePhone() {
+	window.matchMedia = (query: string) =>
+		Object.assign(new EventTarget(), {
+			matches: query.includes("max-width"),
+			media: query,
+			onchange: null,
+			addListener() {},
+			removeListener() {},
+		});
+}
+
 beforeEach(() => {
 	localStorage.clear();
 	vi.stubGlobal(
@@ -15,22 +29,39 @@ beforeEach(() => {
 		),
 	);
 });
-afterEach(() => vi.unstubAllGlobals());
+afterEach(() => {
+	vi.unstubAllGlobals();
+	window.matchMedia = desktopMatchMedia;
+});
 
-it("opens on General from /settings", async () => {
+it("opens on Account from /settings on desktop, with the section list beside it", async () => {
 	renderApp("/settings");
 	expect(await screen.findByRole("heading", { level: 1, name: "Settings" })).toBeTruthy();
 	const nav = screen.getByRole("navigation", { name: "Settings sections" });
-	expect((await screen.findByRole("link", { name: "General" })).getAttribute("aria-current")).toBe(
-		"page",
+	await waitFor(() =>
+		expect(within(nav).getByRole("link", { name: "Account" }).getAttribute("aria-current")).toBe(
+			"page",
+		),
 	);
 	expect(nav.querySelectorAll("a")).toHaveLength(2);
-	expect(screen.getByRole("heading", { level: 2, name: "Appearance" })).toBeTruthy();
+	expect(screen.getByRole("heading", { level: 2, name: "Profile" })).toBeTruthy();
+});
+
+it("shows only the list at /settings on a phone, and each section as a page with a back arrow", async () => {
+	usePhone();
+	const user = userEvent.setup();
+	renderApp("/settings");
+	expect(await screen.findByRole("heading", { level: 1, name: "Settings" })).toBeTruthy();
+	await user.click(await screen.findByRole("link", { name: "Appearance" }));
+	expect(await screen.findByRole("heading", { level: 1, name: "Appearance" })).toBeTruthy();
+	expect(screen.queryByRole("navigation", { name: "Settings sections" })).toBeNull();
+	await user.click(screen.getByRole("link", { name: "Back to Settings" }));
+	expect(await screen.findByRole("heading", { level: 1, name: "Settings" })).toBeTruthy();
 });
 
 it("changes the color mode and keeps the choice", async () => {
 	const user = userEvent.setup();
-	renderApp("/settings/general");
+	renderApp("/settings/appearance");
 	const dark = await screen.findByRole("radio", { name: "Dark" });
 	await user.click(dark);
 	await waitFor(() => expect(dark.getAttribute("aria-checked")).toBe("true"));
@@ -38,16 +69,17 @@ it("changes the color mode and keeps the choice", async () => {
 	expect(document.documentElement.dataset.theme).toBe("dark");
 });
 
-it("shows the email and a sign-out button on Account", async () => {
+it("shows the email and a log-out link on Account", async () => {
 	renderApp("/settings/account", { ask: true });
-	const account = await screen.findByRole("region", { name: "Account" });
-	expect(await within(account).findByText("ada.lovelace@example.com")).toBeTruthy();
-	expect(within(account).getByRole("button", { name: "Sign out" })).toBeTruthy();
+	const profile = await screen.findByRole("region", { name: "Profile" });
+	expect(await within(profile).findByText("ada.lovelace@example.com")).toBeTruthy();
+	const session = screen.getByRole("region", { name: "Where you’re logged in" });
+	expect(within(session).getByRole("button", { name: "Log out" })).toBeTruthy();
 });
 
 it("moves between sections with the section list", async () => {
 	const user = userEvent.setup();
-	renderApp("/settings/general");
-	await user.click(await screen.findByRole("link", { name: "Account" }));
-	expect(await screen.findByRole("heading", { level: 2, name: "Account" })).toBeTruthy();
+	renderApp("/settings/account", { ask: true });
+	await user.click(await screen.findByRole("link", { name: "Appearance" }));
+	expect(await screen.findByRole("heading", { level: 2, name: "Theme" })).toBeTruthy();
 });

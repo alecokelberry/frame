@@ -13,7 +13,8 @@ import { PNG } from "pngjs";
 export const screens: Array<{ name: string; path: string; signedOut?: boolean }> = [
 	{ name: "issues", path: "/issues" },
 	{ name: "projects", path: "/projects" },
-	{ name: "settings-general", path: "/settings/general" },
+	{ name: "settings-list", path: "/settings" },
+	{ name: "settings-appearance", path: "/settings/appearance" },
 	{ name: "settings-account", path: "/settings/account" },
 	{ name: "design", path: "/design" },
 	{ name: "sign-in", path: "/", signedOut: true },
