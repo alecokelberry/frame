@@ -1,7 +1,7 @@
 // Frame's left sidebar: wordmark, search, New issue, Issues, pinned and recent issues, account.
 // It collapses to an icon rail on desktop and becomes a full-width sheet on phones.
 import { CircleDotIcon, PlusIcon, SearchIcon, XIcon } from "lucide-react";
-import { z } from "zod";
+import { z } from "zod/mini";
 
 import { Link, useRouterState } from "@tanstack/react-router";
 import { useShortcutHint } from "@ui-sdk/react/shortcuts";

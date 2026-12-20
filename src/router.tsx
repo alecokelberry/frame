@@ -12,7 +12,7 @@ import type { RouterHistory } from "@tanstack/react-router";
 
 import { App } from "@/App";
 import { AuthGate } from "@/components/auth-gate";
-import { z } from "zod";
+import { z } from "zod/mini";
 
 import { IssuePage } from "@/pages/issue";
 import { IssuesPage } from "@/pages/issues";
@@ -60,9 +60,9 @@ const projectsRoute = createRoute({
 // The list's search, status filter and sort live in the URL, so Back and shared links keep them.
 // A bad value in the URL falls back to "not set" instead of an error page.
 const issuesSearch = z.object({
-	q: z.string().optional().catch(undefined),
-	status: z.enum(["open", "in_progress", "done"]).optional().catch(undefined),
-	sort: z.enum(["updated", "created", "priority"]).optional().catch(undefined),
+	q: z.catch(z.optional(z.string()), undefined),
+	status: z.catch(z.optional(z.enum(["open", "in_progress", "done"])), undefined),
+	sort: z.catch(z.optional(z.enum(["updated", "created", "priority"])), undefined),
 });
 
 const issuesRoute = createRoute({
