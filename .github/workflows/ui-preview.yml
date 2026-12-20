@@ -66,21 +66,26 @@ jobs:
           for side in base head; do
             (cd "$side" && pnpm db:migrate:local && pnpm build --mode test)
           done
-          (cd base && nohup pnpm exec vp preview --port 4173 --strictPort > ../base.log 2>&1 &)
-          (cd head && nohup pnpm exec vp preview --port 4174 --strictPort > ../head.log 2>&1 &)
-          for port in 4173 4174; do
+          # One preview server at a time: both would claim the same inspector port (9229).
+          shoot() {
+            side=$1; port=$2; out=$3
+            (cd "$side" && nohup pnpm exec vp preview --port "$port" --strictPort > "../$side.log" 2>&1 & echo $! > "../$side.pid")
             ready=false
             for _ in $(seq 1 60); do
               if curl --silent --fail "http://localhost:$port/" > /dev/null; then ready=true; break; fi
               sleep 1
             done
             if [ "$ready" != true ]; then
-              echo "Nothing answered on port $port"; cat base.log head.log; exit 1
+              echo "Nothing answered on port $port"; cat "$side.log"; exit 1
             fi
-          done
-          # The script comes from the pull request for both, so the two sets of screenshots match.
-          node head/scripts/ui-preview.ts shots http://localhost:4173 out/before
-          node head/scripts/ui-preview.ts shots http://localhost:4174 out/after
+            # The script comes from the pull request for both, so the two sets of screenshots match.
+            node head/scripts/ui-preview.ts shots "http://localhost:$port" "$out"
+            pkill -P "$(cat "$side.pid")" || true
+            kill "$(cat "$side.pid")" || true
+            sleep 2
+          }
+          shoot base 4173 out/before
+          shoot head 4174 out/after
       - name: Write the comment
         run: |
           dest="pr-${PR}/${SHA::7}"
