@@ -11,3 +11,4 @@ dist/
 test-results/
 .stryker-tmp/
 playwright-report/
+.ui-review/
