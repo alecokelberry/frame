@@ -6,5 +6,6 @@
 	"mutate": ["worker/auth.ts", "src/lib/initials.ts", "src/theme/theme.ts"],
 	"reporters": ["clear-text", "progress"],
 	"thresholds": { "high": 100, "low": 99, "break": 99 },
-	"tempDirName": ".stryker-tmp"
+	"tempDirName": ".stryker-tmp",
+	"ignorePatterns": [".claude", ".cloudflare", "e2e", "migrations", "tokens", "test-results"]
 }
