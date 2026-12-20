@@ -52,7 +52,10 @@ export function UserMenu() {
 			<DropdownMenuContent side="top" align="start" className="w-(--anchor-width) min-w-56">
 				<DropdownMenuGroup>
 					<DropdownMenuLabel className="truncate">{email ?? "Account"}</DropdownMenuLabel>
-					<DropdownMenuItem render={<a href={signOutUrl} />}>
+					<DropdownMenuItem
+						render={<a href={signOutUrl} />}
+						data-agent-confirm="Signs you out of Frame"
+					>
 						<LogOutIcon />
 						Sign out
 					</DropdownMenuItem>
