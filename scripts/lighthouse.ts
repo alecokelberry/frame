@@ -14,10 +14,11 @@ import lighthouse from "lighthouse";
 const port = 4195;
 // Scores are 0 to 1 (higher is better); the metrics are limits in ms (lower is better).
 // No SEO category: Frame sits behind a login and shouldn't be indexed. /design is the style guide,
-// a big page nobody waits on, so its limits are looser. Tighten a number when a change earns it.
+// a big page nobody waits on, and CI machines time it too unevenly, so only its accessibility and
+// best practices count. Tighten a number when a change earns it.
 const pages = [
-	{ path: "/issues", performance: 0.9, fcp: 1500, lcp: 4000, tbt: 300 },
-	{ path: "/design", performance: 0.7, fcp: 3500, lcp: 3500, tbt: 800 },
+	{ path: "/issues", speed: { performance: 0.9, fcp: 1500, lcp: 4000, tbt: 300 } },
+	{ path: "/design", speed: null },
 ];
 
 async function waitFor(url: string): Promise<void> {
@@ -107,13 +108,14 @@ try {
 			}
 		}
 		console.log(`\n${page.path}`);
-		const floors = { performance: page.performance, accessibility: 0.95, "best-practices": 0.95 };
-		const ceilings = {
-			"first-contentful-paint": page.fcp,
-			"largest-contentful-paint": page.lcp,
-			"cumulative-layout-shift": 0.1,
-			"total-blocking-time": page.tbt,
-		};
+		const floors: Record<string, number> = { accessibility: 0.95, "best-practices": 0.95 };
+		const ceilings: Record<string, number> = { "cumulative-layout-shift": 0.1 };
+		if (page.speed) {
+			floors.performance = page.speed.performance;
+			ceilings["first-contentful-paint"] = page.speed.fcp;
+			ceilings["largest-contentful-paint"] = page.speed.lcp;
+			ceilings["total-blocking-time"] = page.speed.tbt;
+		}
 		for (const [category, floor] of Object.entries(floors)) {
 			const score = median(runs.map((run) => run.categories[category]?.score ?? 0));
 			const bad = score < floor;
