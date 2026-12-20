@@ -6,7 +6,7 @@ import { useId, useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { authClient } from "@/lib/auth-client";
+import { getAuthClient } from "@/lib/auth-client";
 
 type Note = { kind: "saved" | "error"; text: string } | null;
 
@@ -24,7 +24,7 @@ export function ProfileName({ name }: { name: string }) {
 		setSaving(true);
 		setNote(null);
 		try {
-			const result = await authClient.updateUser({ name: trimmed });
+			const result = await (await getAuthClient()).updateUser({ name: trimmed });
 			if (result.error) {
 				throw new Error(result.error.message);
 			}
