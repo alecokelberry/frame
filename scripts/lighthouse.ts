@@ -3,6 +3,7 @@
 // Lighthouse's default throttling, so the numbers are the slow case. Scores vary a little between
 // runs: each page is measured three times and the median counts.
 import { spawn } from "node:child_process";
+import { rmSync } from "node:fs";
 import { createServer } from "node:http";
 import { brotliCompressSync } from "node:zlib";
 import { buffer } from "node:stream/consumers";
@@ -46,7 +47,9 @@ const compressible = /^(text\/|application\/(javascript|json)|image\/svg)/;
 const proxy = createServer((request, response) => {
 	void (async () => {
 		const sent = await buffer(request);
-		const upstream = await fetch(`http://localhost:${upstreamPort}${request.url ?? "/"}`, {
+		// The host is fixed; only the path after it comes from the request.
+		const path = (request.url ?? "/").replace(/^\//, "");
+		const upstream = await fetch(`http://localhost:${upstreamPort}/${path}`, {
 			method: request.method,
 			headers: {
 				cookie: request.headers.cookie ?? "",
@@ -84,6 +87,8 @@ async function runPnpm(args: Array<string>): Promise<void> {
 	});
 }
 
+// A fresh local database: once any passkey exists (e2e makes one) the setup code is refused.
+rmSync(".cloudflare/state/v3/d1", { recursive: true, force: true });
 await runPnpm(["db:migrate:local"]);
 await runPnpm(["build", "--mode", "test"]);
 const server = spawn(
