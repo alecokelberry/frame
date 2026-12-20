@@ -47,6 +47,11 @@ export default defineConfig({
 				rules: { "import/no-namespace": "off", "typescript/no-unsafe-type-assertion": "off" },
 			},
 			{
+				// Maintenance scripts talk to the terminal.
+				files: ["scripts/**"],
+				rules: { "no-console": "off" },
+			},
+			{
 				// Workers Logs captures console output from the Worker.
 				files: ["worker/**"],
 				rules: {

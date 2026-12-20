@@ -1,0 +1,136 @@
+{
+	"licenses": {
+		"shadcn-ui/ui": "1564074e13439397221ffd522e2e504d56561994a23d371aa5e3ad43e4f5423f",
+		"cloudflare/skills": "58d1e17ffe5109a7ae296caafcadfdbe6a7d176f0bc4ab01e12a689b0499d8bd",
+		"emilkowalski/skill": "4ff5bdb7887ec1435c9cab0e8d1a7caee704d894d65c2a008ccc68b1cc2f260b",
+		"addyosmani/web-quality-skills": "c122223ac43e86421958e18623979942c21b642951e2e3736dcb63eff13587c3",
+		"antfu/skills": "2a596f697b619094b6f4067936e0f385027a393bce32211383db0478774c1cb2"
+	},
+	"skills": {
+		"router-query": {
+			"source": "@tanstack/react-router",
+			"version": "1.171.0",
+			"hash": "32417e8d8bb6a967c25a90df70f7fef3d9a4dad0412ff5b7a35309053cee13a2"
+		},
+		"router-core": {
+			"source": "@tanstack/router-core",
+			"version": "1.172.0",
+			"hash": "d956939a648f2d934b6e289ac453392f245be58e0200786b00a325440fc40b25"
+		},
+		"shadcn": {
+			"source": "shadcn-ui/ui",
+			"version": "b37b8de86abf8da35698ac8a0249118959330ed6",
+			"hash": "1dceab9e08a4ac2d1a3631855dbd9c5dc4cfdb1c0b7eb360efc9ca8e2bf6a592"
+		},
+		"cloudflare": {
+			"source": "cloudflare/skills",
+			"version": "632f781b4a1f889050af7dbf70e83375135ba1ad",
+			"hash": "d436d35ae6a1213e6ca6fd46a6676837850be1b615906921968a8af200a4de0c"
+		},
+		"cf-cli": {
+			"source": "cloudflare/skills",
+			"version": "632f781b4a1f889050af7dbf70e83375135ba1ad",
+			"hash": "5bd34d8d6dfca13c96cf6451fdfe5cbdd174738929c8954edb0375bf05c436a1"
+		},
+		"workers-best-practices": {
+			"source": "cloudflare/skills",
+			"version": "632f781b4a1f889050af7dbf70e83375135ba1ad",
+			"hash": "b3d9681fa7a1573f1f1630d74732dc5b45d00c9edc1d3d821a06d1abbf06ff40"
+		},
+		"workers-development": {
+			"source": "cloudflare/skills",
+			"version": "632f781b4a1f889050af7dbf70e83375135ba1ad",
+			"hash": "289570f4d553fcd4f47cd34a911161fbf5bcbdb83c28829b1e286082e1687531"
+		},
+		"agents-sdk": {
+			"source": "cloudflare/skills",
+			"version": "632f781b4a1f889050af7dbf70e83375135ba1ad",
+			"hash": "d2d3cc6b85a27b11f83b4ec1bacf604431ab6a3d33672d9eaba37853bdf15f3c"
+		},
+		"cloudflare-one": {
+			"source": "cloudflare/skills",
+			"version": "632f781b4a1f889050af7dbf70e83375135ba1ad",
+			"hash": "1915f57728b3a58f59a8da9963b941caf963cc9b8205ba37bba437a9bcd6281e"
+		},
+		"frameworks-on-cloudflare": {
+			"source": "cloudflare/skills",
+			"version": "632f781b4a1f889050af7dbf70e83375135ba1ad",
+			"hash": "52a83825885666af586ccc45cc6c635e9ee12033f486b1b843ab526c9ca554d9"
+		},
+		"web-perf": {
+			"source": "cloudflare/skills",
+			"version": "632f781b4a1f889050af7dbf70e83375135ba1ad",
+			"hash": "8f7d802a6cdcf8a9a72e13fa1356a67a20e57caee3eb0b2582494ecdbb69b620"
+		},
+		"emil-design-eng": {
+			"source": "emilkowalski/skill",
+			"version": "82d613b20ae1ef6e8c1951232d8f8edabf784f95",
+			"hash": "d521cd5abc2f5ef47e21dd501b605963dee7bfddaf859c91a8bc62d093978d7a"
+		},
+		"animate": {
+			"source": "emilkowalski/skill",
+			"version": "82d613b20ae1ef6e8c1951232d8f8edabf784f95",
+			"hash": "a8c354380d367afc2fcedb027f78e25bbf667498635b34d8cd52361e4c5f7c8d"
+		},
+		"review-animations": {
+			"source": "emilkowalski/skill",
+			"version": "82d613b20ae1ef6e8c1951232d8f8edabf784f95",
+			"hash": "6c84b8da9f9cd00076f6c07285d68e32a40eb389f582fb1db27dec16c5d31875"
+		},
+		"animation-performance": {
+			"source": "emilkowalski/skill",
+			"version": "82d613b20ae1ef6e8c1951232d8f8edabf784f95",
+			"hash": "20368e1a996baf22411c17b3b679b4b437be5dc9b1e7cde06ff04abccb4f03cf"
+		},
+		"interrupt-ui": {
+			"source": "emilkowalski/skill",
+			"version": "82d613b20ae1ef6e8c1951232d8f8edabf784f95",
+			"hash": "30ba538e4b7434aa33f224700e14435f53e19cd9d9592a462424d4a63d36acdd"
+		},
+		"fix-layout-shift": {
+			"source": "emilkowalski/skill",
+			"version": "82d613b20ae1ef6e8c1951232d8f8edabf784f95",
+			"hash": "dfa067b2a9a2f7879497b497ca80bee9928cbe58ace959c71c5f1995a82c45ab"
+		},
+		"break-ui": {
+			"source": "emilkowalski/skill",
+			"version": "82d613b20ae1ef6e8c1951232d8f8edabf784f95",
+			"hash": "af5254f44c4fe9a94dab086ed6e376b9cc8800645e06252d99fbb9e3d4a184ec"
+		},
+		"mobile-native": {
+			"source": "emilkowalski/skill",
+			"version": "82d613b20ae1ef6e8c1951232d8f8edabf784f95",
+			"hash": "b5b6dce81ff72b9f7a258bbffe93b5f7769d9bb874c20178e48e836b993f3aea"
+		},
+		"react-best-practices": {
+			"source": "vercel-labs/agent-skills",
+			"version": "18e8440f8e9eebe072fe1617bf19af957e942a97",
+			"hash": "639a98690fa8f55ab654535717476054cf1e9c7426bcc9751970b09084c4673e"
+		},
+		"composition-patterns": {
+			"source": "vercel-labs/agent-skills",
+			"version": "18e8440f8e9eebe072fe1617bf19af957e942a97",
+			"hash": "a629dd0b117479fb0528314203aa73e887692eb412e146af3cf5091e42536d08"
+		},
+		"web-design-guidelines": {
+			"source": "vercel-labs/agent-skills",
+			"version": "18e8440f8e9eebe072fe1617bf19af957e942a97",
+			"hash": "fcbcb524bfd79565d5140f0e6e29d36a88359b408551f1d27240b6c9cdb5b130"
+		},
+		"frontend-design": {
+			"source": "anthropics/skills",
+			"version": "c82f95bc9d46711013adb11f692bcd915f559ce0",
+			"hash": "7e9c2af00fd5b3144f49ce6fb1b16037b392ab9c2f049423b0b6114d99381ba2"
+		},
+		"accessibility": {
+			"source": "addyosmani/web-quality-skills",
+			"version": "afa8da942115f2961fdbfa80807ea0b232ff6c00",
+			"hash": "a2006f00e04cae704cdc54266d1f62c8e32d8b0cadd0074f6fa8fa97a1808bf4"
+		},
+		"vitest": {
+			"source": "antfu/skills",
+			"version": "33347c73b1227a4e15ee653fc4d617ac2e820b86",
+			"hash": "4e3c847b54102499354b5aa1faf25ad4fd63b0f0d75c43f7de915dd4516ab01b"
+		}
+	}
+}
