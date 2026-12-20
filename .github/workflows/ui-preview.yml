@@ -1,0 +1,143 @@
+# Posts before and after screenshots of the UI on a pull request: phone and desktop, light and dark.
+# It builds main and the pull request, screenshots both, and keeps the images on the ui-previews branch.
+name: UI preview
+
+on:
+  pull_request:
+    paths:
+      - "src/**"
+      - "index.html"
+      - "design.html"
+      - "scripts/ui-preview.ts"
+      - ".github/workflows/ui-preview.yml"
+    types: [opened, synchronize, reopened, closed]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ui-preview-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+env:
+  PR: ${{ github.event.pull_request.number }}
+  REPO: ${{ github.repository }}
+
+jobs:
+  preview:
+    # Only for pull requests from this repository: the job needs a token that can write.
+    if: >-
+      github.event.action != 'closed' &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.actor != 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write
+      pull-requests: write
+    env:
+      SHA: ${{ github.event.pull_request.head.sha }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          path: head
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: base
+          persist-credentials: false
+      - uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3
+        with:
+          working-directory: head
+          runtime: node@24
+          cache: true
+          require-lockfile: true
+      - name: Install the base
+        working-directory: base
+        run: pnpm install --frozen-lockfile
+      - name: Install the browser
+        working-directory: head
+        run: pnpm exec playwright install --with-deps --only-shell chromium
+      - name: Build both and take screenshots
+        run: |
+          for side in base head; do
+            (cd "$side" && pnpm db:migrate:local && pnpm build --mode test)
+          done
+          (cd base && nohup pnpm exec vp preview --port 4173 --strictPort > ../base.log 2>&1 &)
+          (cd head && nohup pnpm exec vp preview --port 4174 --strictPort > ../head.log 2>&1 &)
+          for port in 4173 4174; do
+            ready=false
+            for _ in $(seq 1 60); do
+              if curl --silent --fail "http://localhost:$port/" > /dev/null; then ready=true; break; fi
+              sleep 1
+            done
+            if [ "$ready" != true ]; then
+              echo "Nothing answered on port $port"; cat base.log head.log; exit 1
+            fi
+          done
+          # The script comes from the pull request for both, so the two sets of screenshots match.
+          node head/scripts/ui-preview.ts shots http://localhost:4173 out/before
+          node head/scripts/ui-preview.ts shots http://localhost:4174 out/after
+      - name: Write the comment
+        run: |
+          dest="pr-${PR}/${SHA::7}"
+          node head/scripts/ui-preview.ts report out/before out/after out/diff \
+            "https://raw.githubusercontent.com/${REPO}/ui-previews/${dest}" > comment.md
+          printf '\n_Screenshots of %s against main._\n' "${SHA::7}" >> comment.md
+      - name: Keep the images on the ui-previews branch
+        run: |
+          dest="pr-${PR}/${SHA::7}"
+          gh auth setup-git
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git ls-remote --exit-code --heads "https://github.com/${REPO}.git" ui-previews > /dev/null; then
+            gh repo clone "$REPO" previews -- --depth 1 --branch ui-previews
+          else
+            git init previews
+            git -C previews checkout --orphan ui-previews
+            git -C previews remote add origin "https://github.com/${REPO}.git"
+          fi
+          mkdir -p "previews/$dest"
+          cp -r out/before out/after "previews/$dest/"
+          if [ -d out/diff ]; then cp -r out/diff "previews/$dest/"; fi
+          git -C previews add -A
+          git -C previews commit --message "Screenshots for #${PR} at ${SHA::7}"
+          for _ in 1 2 3; do
+            git -C previews push origin ui-previews && break
+            git -C previews pull --rebase origin ui-previews
+          done
+      - name: Post or update the comment
+        run: |
+          id=$(gh api "repos/${REPO}/issues/${PR}/comments" --paginate \
+            --jq '.[] | select(.body | contains("<!-- ui-preview -->")) | .id' | head -n 1)
+          if [ -n "$id" ]; then
+            gh api --method PATCH "repos/${REPO}/issues/comments/${id}" --field body=@comment.md > /dev/null
+          else
+            gh api --method POST "repos/${REPO}/issues/${PR}/comments" --field body=@comment.md > /dev/null
+          fi
+
+  clean:
+    if: >-
+      github.event.action == 'closed' &&
+      github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Delete this pull request's screenshots
+        run: |
+          gh auth setup-git
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git ls-remote --exit-code --heads "https://github.com/${REPO}.git" ui-previews > /dev/null || exit 0
+          gh repo clone "$REPO" previews -- --depth 1 --branch ui-previews
+          [ -d "previews/pr-${PR}" ] || exit 0
+          git -C previews rm -r --quiet "pr-${PR}"
+          git -C previews commit --message "Remove screenshots for #${PR}"
+          git -C previews push origin ui-previews
