@@ -35,7 +35,8 @@ export default defineConfig({
 		},
 	],
 	webServer: {
-		command: `pnpm db:migrate:local && pnpm build --mode test && pnpm exec vp preview --port ${port} --strictPort`,
+		// A fresh local database each run: once a passkey exists, setup refuses everyone.
+		command: `rm -rf .cloudflare/state/v3/d1 && pnpm db:migrate:local && pnpm build --mode test && pnpm exec vp preview --port ${port} --strictPort`,
 		url: `http://localhost:${port}`,
 		reuseExistingServer: !process.env.CI,
 		timeout: 120_000,

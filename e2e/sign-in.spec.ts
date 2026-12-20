@@ -37,8 +37,9 @@ test("asks anyone who isn't signed in to sign in, and keeps the API closed", asy
 
 test("sets up an account with the setup code, then signs in again with its passkey", async ({
 	page,
-	isMobile,
-}) => {
+}, testInfo) => {
+	// Once the first passkey exists setup is closed, so this runs once, on desktop.
+	test.skip(testInfo.project.name !== "desktop", "setup can only be finished once");
 	await addVirtualPasskey(page);
 	await page.goto("/");
 	await page.getByRole("button", { name: "First time here? Set up" }).click();
@@ -48,10 +49,7 @@ test("sets up an account with the setup code, then signs in again with its passk
 	await page.getByRole("button", { name: "Make account and add a passkey" }).click();
 	await expect(page.getByRole("heading", { level: 1, name: "Welcome back, Sam" })).toBeVisible();
 
-	// Sign out from the account menu (on a phone the sidebar is a drawer behind its trigger).
-	if (isMobile) {
-		await page.getByRole("button", { name: "Toggle Sidebar" }).first().click();
-	}
+	// Sign out from the account menu.
 	await page.getByRole("button", { name: /^pat-.*@frame\.test/ }).click();
 	await page.getByRole("menuitem", { name: "Sign out" }).click();
 	await expect(page.getByRole("heading", { level: 1, name: "Sign in to Frame" })).toBeVisible();

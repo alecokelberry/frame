@@ -1,7 +1,7 @@
 import * as fc from "fast-check";
 import { describe, expect, it } from "vite-plus/test";
 
-import { appOrigin, sameSecret } from "./auth-rules";
+import { appOrigin, sameSecret, setupVerdict } from "./auth-rules";
 
 describe("sameSecret", () => {
 	it("accepts the same text and nothing else", async () => {
@@ -58,5 +58,20 @@ describe("appOrigin", () => {
 
 	it("is the request's own origin, with its port, when nothing is configured", () => {
 		expect(appOrigin(undefined, "http://localhost:4173/api/me?x=1")).toBe("http://localhost:4173");
+	});
+});
+
+describe("setupVerdict", () => {
+	it("lets the right code through while no passkey exists", () => {
+		expect(setupVerdict(true, false)).toBe("ok");
+	});
+
+	it("refuses a wrong code, whether or not setup is done", () => {
+		expect(setupVerdict(false, false)).toBe("wrong code");
+		expect(setupVerdict(false, true)).toBe("wrong code");
+	});
+
+	it("is closed to the right code once a passkey exists", () => {
+		expect(setupVerdict(true, true)).toBe("done");
 	});
 });

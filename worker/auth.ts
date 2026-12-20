@@ -1,8 +1,8 @@
 // Who is signed in, with Better Auth (https://better-auth.com): passkeys for sign-in, and
 // users and sessions in D1 through Drizzle. There are no passwords and no public sign-up.
 // The first account is made with a setup code (the SETUP_CODE secret): /api/auth/setup/claim
-// checks it, creates the user and signs them in so they can add a passkey. Delete the secret
-// afterwards and nobody can claim an account again.
+// checks it, creates the user and signs them in so they can add a passkey. Once any passkey
+// exists the endpoint refuses everyone; delete the secret too, so it can't linger.
 import { drizzleAdapter } from "@better-auth/drizzle-adapter";
 import { passkey } from "@better-auth/passkey";
 import { betterAuth } from "better-auth";
@@ -13,8 +13,15 @@ import type { AnyD1Database } from "drizzle-orm/d1";
 import { createMiddleware } from "hono/factory";
 import { z } from "zod";
 
-import { appOrigin, sameSecret } from "./auth-rules";
-import { account, passkey as passkeyTable, session, user, verification } from "./db/auth-schema";
+import { appOrigin, sameSecret, setupVerdict } from "./auth-rules";
+import {
+	account,
+	passkey as passkeyTable,
+	rateLimit,
+	session,
+	user,
+	verification,
+} from "./db/auth-schema";
 
 export type AuthEnv = {
 	DB: AnyD1Database;
@@ -30,8 +37,9 @@ export type User = { id: string; email: string; name: string };
 
 const instances = new Map<string, ReturnType<typeof createAuth>>();
 
-// Makes the setup endpoint: with the right code, an email that has no account (or whose
-// account has no passkey yet, so a setup that stopped half way can be redone) gets a session.
+// Makes the setup endpoint: with the right code, and while no passkey exists yet, an email
+// gets an account (or the one it already has, so a setup that stopped half way can be redone)
+// and a session.
 function setupPlugin(setupCode: string | undefined) {
 	return {
 		id: "frame-setup",
@@ -47,33 +55,31 @@ function setupPlugin(setupCode: string | undefined) {
 					}),
 				},
 				async (ctx) => {
-					if (!setupCode || !(await sameSecret(ctx.body.code, setupCode))) {
+					const codeMatches =
+						Boolean(setupCode) && (await sameSecret(ctx.body.code, setupCode ?? ""));
+					const anyPasskey =
+						(await ctx.context.adapter.findMany({ model: "passkey", limit: 1 })).length > 0;
+					const verdict = setupVerdict(codeMatches, anyPasskey);
+					if (verdict === "wrong code") {
 						throw APIError.from("FORBIDDEN", {
 							code: "INVALID_SETUP_CODE",
 							message: "That setup code isn't right",
 						});
 					}
+					if (verdict === "done") {
+						throw APIError.from("FORBIDDEN", {
+							code: "ALREADY_SET_UP",
+							message: "Frame is already set up. Sign in with your passkey.",
+						});
+					}
 					const email = ctx.body.email.toLowerCase();
 					const existing = await ctx.context.internalAdapter.findUserByEmail(email);
-					let user = existing?.user;
-					if (user) {
-						const keys = await ctx.context.adapter.findMany({
-							model: "passkey",
-							where: [{ field: "userId", value: user.id }],
-							limit: 1,
-						});
-						if (keys.length > 0) {
-							throw APIError.from("FORBIDDEN", {
-								code: "ALREADY_SET_UP",
-								message: "This account is already set up. Sign in with its passkey.",
-							});
-						}
-					} else {
-						user = await ctx.context.internalAdapter.createUser(
+					const user =
+						existing?.user ??
+						(await ctx.context.internalAdapter.createUser(
 							{ email, name: ctx.body.name, emailVerified: false },
 							{ method: "frame-setup" },
-						);
-					}
+						));
 					const session = await ctx.context.internalAdapter.createSession(user.id);
 					await setSessionCookie(ctx, { session, user });
 					return ctx.json({ user: { id: user.id, email: user.email, name: user.name } });
@@ -89,13 +95,15 @@ function createAuth(env: AuthEnv, origin: string) {
 		secret: env.BETTER_AUTH_SECRET,
 		database: drizzleAdapter(drizzle(env.DB), {
 			provider: "sqlite",
-			schema: { user, session, account, verification, passkey: passkeyTable },
+			schema: { user, session, account, verification, passkey: passkeyTable, rateLimit },
 		}),
 		// Requests to a Worker carry the client address here, not in X-Forwarded-For.
 		advanced: { ipAddress: { ipAddressHeaders: ["cf-connecting-ip"] } },
 		// Off locally, where tests and e2e sign in over and over; on in production (APP_URL is set there).
+		// Counted in D1, so every isolate shares one count.
 		rateLimit: {
 			enabled: Boolean(env.APP_URL),
+			storage: "database",
 			customRules: { "/setup/claim": { window: 60, max: 5 } },
 		},
 		plugins: [

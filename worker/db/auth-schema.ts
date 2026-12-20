@@ -101,3 +101,11 @@ export const passkey = sqliteTable(
 		index("passkey_credential_id_idx").on(table.credentialID),
 	],
 );
+
+// Better Auth's rate-limit counters, when it counts in the database.
+export const rateLimit = sqliteTable("rate_limit", {
+	id: text("id").primaryKey(),
+	key: text("key").notNull().unique(),
+	count: integer("count").notNull(),
+	lastRequest: integer("last_request").notNull(),
+});

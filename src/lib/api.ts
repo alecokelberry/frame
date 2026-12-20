@@ -33,3 +33,7 @@ export async function getMe() {
 	}
 	return response.json();
 }
+
+// Who is signed in. Checked again when the tab regains focus after a few minutes, so an
+// expired or ended session shows the sign-in screen instead of a broken page.
+export const meQuery = { queryKey: ["me"], queryFn: getMe, staleTime: 5 * 60_000 } as const;

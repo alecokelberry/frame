@@ -42,7 +42,7 @@ function sessionCookie(response: Response) {
 
 beforeEach(async () => {
 	await env.DB.batch(
-		["passkey", "session", "account", "verification", "user"].map((table) =>
+		["passkey", "session", "account", "verification", "rate_limit", "user"].map((table) =>
 			env.DB.prepare(`DELETE FROM ${table}`),
 		),
 	);
@@ -88,7 +88,7 @@ describe("the setup code", () => {
 		expect((await claim({ name: "  " })).status).toBe(400);
 	});
 
-	it("can be used again until a passkey exists, then that account is closed to it", async () => {
+	it("can be used again until a passkey exists, then setup is closed to everyone", async () => {
 		const first = await claim();
 		const second = await claim();
 		expect(second.status).toBe(200);
@@ -102,9 +102,14 @@ describe("the setup code", () => {
 		)
 			.bind(user.id)
 			.run();
-		const third = await claim();
-		expect(third.status).toBe(403);
-		expect(await third.json()).toMatchObject({ code: "ALREADY_SET_UP" });
+		for (const email of ["ada@example.com", "someone.else@example.com"]) {
+			const refused = await claim({ email });
+			expect(refused.status).toBe(403);
+			expect(await refused.json()).toMatchObject({ code: "ALREADY_SET_UP" });
+		}
+		expect((await env.DB.prepare("SELECT count(*) AS n FROM user").first<{ n: number }>())?.n).toBe(
+			1,
+		);
 	});
 });
 

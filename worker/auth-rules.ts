@@ -24,3 +24,16 @@ export async function sameSecret(given: string, expected: string): Promise<boole
 export function appOrigin(appUrl: string | undefined, requestUrl: string): string {
 	return appUrl ? new URL(appUrl).origin : new URL(requestUrl).origin;
 }
+
+// Whether a request to make the first account may go ahead. The code must match, and once
+// anyone has a passkey the setup is finished for good, so a code left set by mistake can't
+// be used to take over an account.
+export function setupVerdict(
+	codeMatches: boolean,
+	anyPasskey: boolean,
+): "ok" | "wrong code" | "done" {
+	if (!codeMatches) {
+		return "wrong code";
+	}
+	return anyPasskey ? "done" : "ok";
+}

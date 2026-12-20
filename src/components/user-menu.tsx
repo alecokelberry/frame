@@ -14,13 +14,13 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { SidebarMenuButton } from "@/components/ui/sidebar";
 import { Skeleton } from "@/components/ui/skeleton";
-import { getMe } from "@/lib/api";
+import { meQuery } from "@/lib/api";
 import { authClient } from "@/lib/auth-client";
 import { initials } from "@/lib/initials";
 
 export function UserMenu() {
 	const queryClient = useQueryClient();
-	const me = useQuery({ queryKey: ["me"], queryFn: getMe, staleTime: Infinity });
+	const me = useQuery(meQuery);
 	const email = me.data?.email;
 	const [passkeyNote, setPasskeyNote] = useState<string | null>(null);
 

@@ -5,11 +5,11 @@ import type { ReactNode } from "react";
 
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
-import { getMe } from "@/lib/api";
+import { meQuery } from "@/lib/api";
 import { SignInPage } from "@/pages/sign-in";
 
 export function AuthGate({ children }: { children: ReactNode }) {
-	const me = useQuery({ queryKey: ["me"], queryFn: getMe, staleTime: Infinity });
+	const me = useQuery(meQuery);
 
 	if (me.isPending) {
 		return (
