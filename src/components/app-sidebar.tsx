@@ -1,4 +1,4 @@
-// Frame's left sidebar: wordmark, New issue, nav, recent issues and the account footer.
+// Frame's left sidebar: wordmark, search, New issue, nav, pinned and recent issues, account.
 // It collapses to an icon rail on desktop and becomes a drawer on phones (shadcn Sidebar).
 import {
 	BookOpenIcon,
@@ -7,21 +7,23 @@ import {
 	HouseIcon,
 	InboxIcon,
 	PlusIcon,
+	SearchIcon,
 	UsersIcon,
 } from "lucide-react";
 
 import { Link, useRouterState } from "@tanstack/react-router";
+import { useState } from "react";
 
 import { FrameMark } from "@/components/frame-mark";
 import { useNewIssue } from "@/components/new-issue";
+import { useSearch } from "@/components/search";
+import { SidebarIssues } from "@/components/sidebar-issues";
 import { UserMenu } from "@/components/user-menu";
 import {
 	Sidebar,
 	SidebarContent,
 	SidebarFooter,
 	SidebarGroup,
-	SidebarGroupContent,
-	SidebarGroupLabel,
 	SidebarHeader,
 	SidebarMenu,
 	SidebarMenuButton,
@@ -29,7 +31,7 @@ import {
 	SidebarTrigger,
 	useSidebar,
 } from "@/components/ui/sidebar";
-import { byUpdated, useIssues } from "@/lib/issues";
+import { defaultRecentsView } from "@/lib/issues";
 
 // Items with a path are real pages; the rest are placeholders until their slice.
 const nav = [
@@ -45,7 +47,10 @@ export function AppSidebar() {
 	const pathname = useRouterState({ select: (state) => state.location.pathname });
 	const { setOpenMobile } = useSidebar();
 	const newIssue = useNewIssue();
-	const recent = [...useIssues()].sort(byUpdated).slice(0, 5);
+	const search = useSearch();
+	// Held here, not in the list: the phone drawer unmounts its contents when it closes.
+	const [view, setView] = useState(defaultRecentsView);
+	const [collapsed, setCollapsed] = useState({ pinned: false, recents: false });
 
 	return (
 		<Sidebar collapsible="icon">
@@ -63,6 +68,19 @@ export function AppSidebar() {
 			<SidebarContent className="px-1">
 				<SidebarGroup>
 					<SidebarMenu>
+						<SidebarMenuItem className="mb-1">
+							<SidebarMenuButton
+								tooltip="Search"
+								className="h-10 gap-2.5 bg-sidebar-accent text-muted-foreground md:h-9"
+								onClick={() => {
+									setOpenMobile(false);
+									search();
+								}}
+							>
+								<SearchIcon />
+								<span>Search</span>
+							</SidebarMenuButton>
+						</SidebarMenuItem>
 						<SidebarMenuItem className="mb-1">
 							<SidebarMenuButton
 								tooltip="New issue"
@@ -105,34 +123,12 @@ export function AppSidebar() {
 					</SidebarMenu>
 				</SidebarGroup>
 
-				<SidebarGroup className="group-data-[collapsible=icon]:hidden">
-					<SidebarGroupLabel className="text-muted-foreground">Recent issues</SidebarGroupLabel>
-					<SidebarGroupContent>
-						<SidebarMenu>
-							{recent.map((issue) => {
-								const active = pathname === `/issues/${issue.id}`;
-								return (
-									<SidebarMenuItem key={issue.id}>
-										<SidebarMenuButton
-											isActive={active}
-											aria-current={active ? "page" : undefined}
-											className="h-10 text-[0.8125rem] md:h-8"
-											render={
-												<Link
-													to="/issues/$issueId"
-													params={{ issueId: issue.id }}
-													onClick={() => setOpenMobile(false)}
-												/>
-											}
-										>
-											<span>{issue.title}</span>
-										</SidebarMenuButton>
-									</SidebarMenuItem>
-								);
-							})}
-						</SidebarMenu>
-					</SidebarGroupContent>
-				</SidebarGroup>
+				<SidebarIssues
+					view={view}
+					onViewChange={setView}
+					collapsed={collapsed}
+					onCollapsedChange={setCollapsed}
+				/>
 			</SidebarContent>
 
 			<SidebarFooter className="border-t border-sidebar-border px-3 py-2">

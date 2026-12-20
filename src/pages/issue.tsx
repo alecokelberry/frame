@@ -1,9 +1,10 @@
 // One issue: its description and a status you can change.
 import { Link, useParams } from "@tanstack/react-router";
-import { ArrowLeftIcon } from "lucide-react";
+import { ArrowLeftIcon, PinIcon, PinOffIcon } from "lucide-react";
 import { useId } from "react";
 
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import {
 	Select,
@@ -22,7 +23,7 @@ const statuses = (["open", "in_progress", "done"] as const).map((value) => ({
 export function IssuePage() {
 	const { issueId } = useParams({ from: "/issues/$issueId" });
 	const issue = useIssues().find((item) => item.id === issueId);
-	const { setStatus } = useIssueActions();
+	const { setStatus, togglePin } = useIssueActions();
 	const statusId = useId();
 
 	return (
@@ -62,6 +63,19 @@ export function IssuePage() {
 						<Badge variant={issuePriorities[issue.priority].variant}>
 							{issuePriorities[issue.priority].label} priority
 						</Badge>
+						<Button
+							variant="outline"
+							size="sm"
+							className="sm:ml-auto"
+							onClick={() => togglePin(issue.id)}
+						>
+							{issue.pinned ? (
+								<PinOffIcon data-icon="inline-start" />
+							) : (
+								<PinIcon data-icon="inline-start" />
+							)}
+							{issue.pinned ? "Unpin" : "Pin"}
+						</Button>
 					</div>
 					<div className="mt-6 rounded-2xl bg-card p-5 shadow-xs ring-1 ring-border">
 						<p className="wrap-break-word whitespace-pre-wrap">

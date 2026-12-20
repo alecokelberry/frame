@@ -93,5 +93,5 @@ All seven slices are done and live at https://frame.alecokelberry.workers.dev. A
 - Slice 5 (First table) is done: a `projects` table in D1 via Drizzle, `GET /api/projects` checked against one Zod schema shared with the app, and TanStack Router with Home (`/`) and Projects (`/projects`) wired to the sidebar.
 - Slice 6 (Login) is done: Access app "Frame" (team `shrill-sound-955c`, only Alec's email) guards the whole host, and the Worker checks its token on `/api/*`.
 - Slice 7 (MCP) is done: a read-only MCP server at `/mcp` behind the same login (see MCP above).
-- Issues prototype is done: a "New issue" button and recent issues in the sidebar, `/issues` (search, status filter, sort) and `/issues/$issueId`. Front end only: made-up data in the query cache (`src/lib/issues.ts`), so a reload resets it. No table, API or MCP tools yet (Alec asked for a simple prototype).
+- Issues prototype is done, modeled on claude.ai's sidebar: Search (also Cmd/Ctrl+K), New issue, Pinned and collapsible Recents with a filter menu, `/issues` (search, status filter, sort) and `/issues/$issueId` (status, pin). Front end only: made-up data in the query cache (`src/lib/issues.ts`), so a reload resets it. No table, API or MCP tools yet (Alec asked for a simple prototype).
 - Next: ask Alec.

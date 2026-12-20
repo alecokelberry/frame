@@ -14,8 +14,8 @@ import {
 	SelectTrigger,
 	SelectValue,
 } from "@/components/ui/select";
-import { byUpdated, issuePriorities, issueStatuses, shortDay, useIssues } from "@/lib/issues";
-import type { Issue, IssueStatus } from "@/lib/issues";
+import { issuePriorities, issueSorts, issueStatuses, shortDay, useIssues } from "@/lib/issues";
+import type { Issue, IssueSort, IssueStatus } from "@/lib/issues";
 
 const filters: Array<{ value: IssueStatus | "all"; label: string }> = [
 	{ value: "all", label: "All" },
@@ -24,19 +24,10 @@ const filters: Array<{ value: IssueStatus | "all"; label: string }> = [
 	{ value: "done", label: "Done" },
 ];
 
-type Sort = "updated" | "created" | "priority";
-const sorts: Array<{ value: Sort; label: string }> = [
-	{ value: "updated", label: "Last updated" },
-	{ value: "created", label: "Newest" },
-	{ value: "priority", label: "Priority" },
-];
-
-const compare: Record<Sort, (a: Issue, b: Issue) => number> = {
-	updated: byUpdated,
-	created: (a, b) => b.createdAt.localeCompare(a.createdAt),
-	priority: (a, b) =>
-		issuePriorities[b.priority].rank - issuePriorities[a.priority].rank || byUpdated(a, b),
-};
+const sorts = (["updated", "created", "priority"] as const).map((value) => ({
+	value,
+	label: issueSorts[value].label,
+}));
 
 function IssueCard({ issue }: { issue: Issue }) {
 	const status = issueStatuses[issue.status];
@@ -71,7 +62,7 @@ export function IssuesPage() {
 	const newIssue = useNewIssue();
 	const [search, setSearch] = useState("");
 	const [filter, setFilter] = useState<IssueStatus | "all">("all");
-	const [sort, setSort] = useState<Sort>("updated");
+	const [sort, setSort] = useState<IssueSort>("updated");
 
 	const needle = search.trim().toLowerCase();
 	const shown = issues
@@ -80,7 +71,7 @@ export function IssuesPage() {
 				(filter === "all" || issue.status === filter) &&
 				`${issue.id} ${issue.title} ${issue.description}`.toLowerCase().includes(needle),
 		)
-		.sort(compare[sort]);
+		.sort(issueSorts[sort].compare);
 
 	return (
 		<div className="mx-auto w-full max-w-4xl px-4 pt-6 pb-16 md:px-8 md:pt-10">

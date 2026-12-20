@@ -22,77 +22,111 @@ export type Issue = {
 	description: string;
 	status: IssueStatus;
 	priority: IssuePriority;
+	pinned: boolean;
 	createdAt: string;
 	updatedAt: string;
 };
 
-function sample(
-	number: number,
-	title: string,
-	description: string,
-	status: IssueStatus,
-	priority: IssuePriority,
-	createdAt: string,
-	updatedAt: string,
-): Issue {
-	return { id: `FRM-${number}`, title, description, status, priority, createdAt, updatedAt };
+// Sample dates count back from now, so the "last activity" filter always has something to show.
+const dayMs = 24 * 60 * 60 * 1000;
+const daysAgo = (days: number) => new Date(Date.now() - days * dayMs).toISOString();
+
+function sample({
+	number,
+	created,
+	updated,
+	pinned = false,
+	...rest
+}: Pick<Issue, "title" | "description" | "status" | "priority"> & {
+	number: number;
+	created: number;
+	updated: number;
+	pinned?: boolean;
+}): Issue {
+	return {
+		...rest,
+		id: `FRM-${number}`,
+		pinned,
+		createdAt: daysAgo(created),
+		updatedAt: daysAgo(updated),
+	};
 }
 
 const seed: Array<Issue> = [
-	sample(
-		6,
-		"Badge scanner rejects new hires",
-		"The front door reader turns away badges printed this week.",
-		"open",
-		"high",
-		"2026-12-18T09:10:00Z",
-		"2026-12-19T15:30:00Z",
-	),
-	sample(
-		5,
-		"Meeting room display stays dark",
-		"The screen in the small room does not wake when a laptop is plugged in.",
-		"in_progress",
-		"medium",
-		"2026-12-16T13:00:00Z",
-		"2026-12-19T11:05:00Z",
-	),
-	sample(
-		4,
-		"Add a dark roast to the coffee order",
-		"Three people asked. Check the price before the January order.",
-		"open",
-		"low",
-		"2026-12-15T16:45:00Z",
-		"2026-12-17T08:20:00Z",
-	),
-	sample(
-		3,
-		"Expense form loses the receipt photo",
-		"Attaching a photo and then changing the date clears the attachment.",
-		"in_progress",
-		"high",
-		"2026-12-11T10:30:00Z",
-		"2026-12-16T17:00:00Z",
-	),
-	sample(
-		2,
-		"Update the holiday calendar",
-		"Next year's office closures are missing.",
-		"done",
-		"medium",
-		"2026-12-08T09:00:00Z",
-		"2026-12-12T14:40:00Z",
-	),
-	sample(
-		1,
-		"Replace the wobbly standing desk",
-		"Desk 14 shakes when raised.",
-		"done",
-		"low",
-		"2026-12-02T11:15:00Z",
-		"2026-12-05T10:00:00Z",
-	),
+	sample({
+		number: 8,
+		title: "Badge scanner rejects new hires",
+		description: "The front door reader turns away badges printed this week.",
+		status: "open",
+		priority: "high",
+		created: 3,
+		updated: 0.1,
+		pinned: true,
+	}),
+	sample({
+		number: 7,
+		title: "Meeting room display stays dark",
+		description: "The screen in the small room does not wake when a laptop is plugged in.",
+		status: "in_progress",
+		priority: "medium",
+		created: 4,
+		updated: 0.5,
+	}),
+	sample({
+		number: 6,
+		title: "Add a dark roast to the coffee order",
+		description: "Three people asked. Check the price before the January order.",
+		status: "open",
+		priority: "low",
+		created: 5,
+		updated: 2,
+	}),
+	sample({
+		number: 5,
+		title: "Expense form loses the receipt photo",
+		description: "Attaching a photo and then changing the date clears the attachment.",
+		status: "in_progress",
+		priority: "high",
+		created: 9,
+		updated: 4,
+		pinned: true,
+	}),
+	sample({
+		number: 4,
+		title: "Order more monitor arms",
+		description: "The supply shelf has none left.",
+		status: "open",
+		priority: "medium",
+		created: 10,
+		updated: 6,
+	}),
+	sample({
+		number: 3,
+		title: "Fix the flickering hallway light",
+		description: "Third floor, outside the kitchen.",
+		status: "done",
+		priority: "low",
+		created: 14,
+		updated: 11,
+	}),
+	sample({
+		number: 2,
+		title: "Update the holiday calendar",
+		description: "Next year's office closures are missing.",
+		status: "done",
+		priority: "medium",
+		created: 26,
+		updated: 20,
+	}),
+	sample({
+		number: 1,
+		title: "Replace the wobbly standing desk",
+		description: "Desk 14 shakes when raised.",
+		status: "done",
+		priority: "low",
+		created: 50,
+		updated: 42,
+	}),
 ];
 
 const queryKey = ["issues"];
@@ -119,7 +153,15 @@ export function useIssueActions() {
 			change((issues) => {
 				const number = Math.max(0, ...issues.map((issue) => Number(issue.id.slice(4)))) + 1;
 				id = `FRM-${number}`;
-				return [{ ...input, id, status: "open", createdAt: now, updatedAt: now }, ...issues];
+				const issue: Issue = {
+					...input,
+					id,
+					status: "open",
+					pinned: false,
+					createdAt: now,
+					updatedAt: now,
+				};
+				return [issue, ...issues];
 			});
 			return id;
 		},
@@ -129,9 +171,74 @@ export function useIssueActions() {
 				issues.map((issue) => (issue.id === id ? { ...issue, status, updatedAt } : issue)),
 			);
 		},
+		togglePin: (id: string) => {
+			change((issues) =>
+				issues.map((issue) => (issue.id === id ? { ...issue, pinned: !issue.pinned } : issue)),
+			);
+		},
 	};
 }
 
 export const byUpdated = (a: Issue, b: Issue) => b.updatedAt.localeCompare(a.updatedAt);
 
 export const shortDay = new Intl.DateTimeFormat(undefined, { month: "short", day: "numeric" });
+
+export const byCreated = (a: Issue, b: Issue) => b.createdAt.localeCompare(a.createdAt);
+export const byPriority = (a: Issue, b: Issue) =>
+	issuePriorities[b.priority].rank - issuePriorities[a.priority].rank || byUpdated(a, b);
+
+export const issueSorts = {
+	updated: { label: "Last activity", compare: byUpdated },
+	created: { label: "Newest", compare: byCreated },
+	priority: { label: "Priority", compare: byPriority },
+} as const;
+export type IssueSort = keyof typeof issueSorts;
+
+export const activityWindows = { all: null, "1d": 1, "3d": 3, "7d": 7, "30d": 30 } as const;
+export type ActivityWindow = keyof typeof activityWindows;
+
+export type RecentsView = {
+	status: IssueStatus | "all";
+	priority: IssuePriority | "all";
+	activity: ActivityWindow;
+	groupBy: "none" | "status" | "priority";
+	sort: IssueSort;
+};
+
+export const defaultRecentsView: RecentsView = {
+	status: "all",
+	priority: "all",
+	activity: "all",
+	groupBy: "none",
+	sort: "updated",
+};
+
+// The sidebar's Recents: unpinned issues, filtered, sorted and optionally grouped.
+export function recentGroups(issues: Array<Issue>, view: RecentsView) {
+	const days = activityWindows[view.activity];
+	const since = days === null ? "" : daysAgo(days);
+	const shown = issues
+		.filter(
+			(issue) =>
+				!issue.pinned &&
+				(view.status === "all" || issue.status === view.status) &&
+				(view.priority === "all" || issue.priority === view.priority) &&
+				issue.updatedAt >= since,
+		)
+		.sort(issueSorts[view.sort].compare);
+
+	if (view.groupBy === "none") {
+		return shown.length > 0 ? [{ label: "", issues: shown }] : [];
+	}
+	const groups =
+		view.groupBy === "status"
+			? (["open", "in_progress", "done"] as const).map((status) => ({
+					label: issueStatuses[status].label,
+					issues: shown.filter((issue) => issue.status === status),
+				}))
+			: (["high", "medium", "low"] as const).map((priority) => ({
+					label: issuePriorities[priority].label,
+					issues: shown.filter((issue) => issue.priority === priority),
+				}));
+	return groups.filter((group) => group.issues.length > 0);
+}
