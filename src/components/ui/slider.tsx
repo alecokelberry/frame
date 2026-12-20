@@ -14,8 +14,12 @@ function Slider({
 	value,
 	min = 0,
 	max = 100,
+	thumbLabels,
 	...props
-}: React.ComponentProps<typeof SliderRoot>) {
+}: React.ComponentProps<typeof SliderRoot> & {
+	// One accessible name per thumb, e.g. ["Minimum price", "Maximum price"].
+	thumbLabels?: Array<string>;
+}) {
 	const _values = Array.isArray(value)
 		? value
 		: Array.isArray(defaultValue)
@@ -40,7 +44,8 @@ function Slider({
 					<SliderThumb
 						key={index}
 						index={index}
-						className="relative block size-3 shrink-0 rounded-full border border-ring bg-white ring-ring transition-[color,box-shadow] select-none after:absolute after:-inset-2 hover:ring-1 focus-visible:ring-1 focus-visible:outline-hidden active:ring-1 disabled:pointer-events-none disabled:opacity-50"
+						aria-label={thumbLabels?.[index]}
+						className="relative block size-3 shrink-0 rounded-full border border-ring bg-background ring-ring transition-[color,box-shadow] select-none after:absolute after:-inset-2 hover:ring-1 focus-visible:ring-1 focus-visible:outline-hidden active:ring-1 disabled:pointer-events-none disabled:opacity-50"
 					/>
 				))}
 			</SliderControl>

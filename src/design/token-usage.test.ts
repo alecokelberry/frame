@@ -6,11 +6,12 @@ const palette =
 const rawColor = /#[\da-f]{3,8}\b|\b(?:rgb|rgba|hsl|hsla|oklch|oklab|lch|lab)\(/i;
 const blackOrWhite = /\b(?:bg|text|border|ring|fill|stroke)-(?:white|black)\b/;
 
-// Not app UI: shadcn's generated files (a few black and white scrims), the code that parses and
+// Not app UI: the code that parses and
 // converts the tokens, and the browser-chrome colors in theme.ts (checked against the CSS by
-// contrast.test.ts).
+// contrast.test.ts), bubble.tsx (tints derived from --primary) and chart.tsx (selectors that
+// match recharts' default #ccc and #fff).
 const exempt =
-	/components\/ui\/|use-highlighted-code|highlighter|use-mobile|(?:^|\/)(?:contrast|dtcg|tokens|theme)\.ts$/;
+	/use-highlighted-code|highlighter|use-mobile|ui\/bubble|ui\/chart|(?:^|\/)(?:contrast|dtcg|tokens|theme)\.ts$/;
 
 const sources = import.meta.glob<string>(["../**/*.{ts,tsx}", "!../**/*.test.{ts,tsx}"], {
 	query: "?raw",

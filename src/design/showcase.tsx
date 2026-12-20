@@ -59,6 +59,8 @@ import { Textarea } from "@/components/ui/textarea";
 import { toast, Toaster } from "@/components/ui/toast";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 
+import { Specimen } from "./specimen";
+
 const forced = ["Default", "Hover", "Pressed", "Focus"] as const;
 const force: Record<(typeof forced)[number], string | undefined> = {
 	Default: undefined,
@@ -67,26 +69,6 @@ const force: Record<(typeof forced)[number], string | undefined> = {
 	Focus: "focus",
 };
 const variants = ["default", "secondary", "outline", "ghost", "destructive", "link"] as const;
-
-function Specimen({
-	title,
-	children,
-	wide = false,
-}: {
-	title: string;
-	children: React.ReactNode;
-	wide?: boolean;
-}) {
-	return (
-		<article
-			aria-label={title}
-			className={`min-w-0 rounded-2xl bg-card p-5 shadow-xs ring-1 ring-border ${wide ? "lg:col-span-2" : ""}`}
-		>
-			<h3 className="mb-4 text-sm font-medium">{title}</h3>
-			{children}
-		</article>
-	);
-}
 
 function StateLabel({ children }: { children: React.ReactNode }) {
 	return <span className="text-xs text-muted-foreground">{children}</span>;

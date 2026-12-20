@@ -3,12 +3,9 @@ import { mergeProps, renderElement, type RenderProp } from "@ui-sdk/react/primit
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "cn";
 
-import { Separator } from "@/components/ui/separator";
-
 function ItemGroup({ className, ...props }: React.ComponentProps<"div">) {
 	return (
 		<div
-			role="list"
 			data-slot="item-group"
 			className={cn(
 				"group/item-group flex w-full flex-col gap-4 has-data-[size=sm]:gap-2.5 has-data-[size=xs]:gap-2",
@@ -19,12 +16,13 @@ function ItemGroup({ className, ...props }: React.ComponentProps<"div">) {
 	);
 }
 
-function ItemSeparator({ className, ...props }: React.ComponentProps<typeof Separator>) {
+// A plain rule, not a role="separator", so a group that is given role="list" stays valid.
+function ItemSeparator({ className, ...props }: React.ComponentProps<"div">) {
 	return (
-		<Separator
+		<div
 			data-slot="item-separator"
-			orientation="horizontal"
-			className={cn("my-2", className)}
+			role="presentation"
+			className={cn("my-2 h-px w-full bg-border", className)}
 			{...props}
 		/>
 	);

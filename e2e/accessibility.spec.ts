@@ -18,7 +18,10 @@ for (const route of routes) {
 				await expect(page.locator("main h1, main h2").first()).toBeVisible();
 				const { violations } = await new AxeBuilder({ page }).withTags(tags).analyze();
 				expect(
-					violations.map((v) => ({ id: v.id, nodes: v.nodes.map((n) => n.target.join(" ")) })),
+					violations.map((v) => ({
+						id: v.id,
+						nodes: v.nodes.map((n) => `${n.target.join(" ")} ${n.html.slice(0, 120)}`),
+					})),
 				).toEqual([]);
 			});
 		}

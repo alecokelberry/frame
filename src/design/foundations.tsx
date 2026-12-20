@@ -6,6 +6,7 @@ import { CheckIcon, XIcon } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { contrast, pairs, toHex } from "./contrast";
+import { breakpoints, layers, tokenDocs } from "./token-docs";
 
 const ramps = {
 	Gold: ["50", "100", "200", "300", "400", "500", "600", "700", "750", "800", "900", "950"],
@@ -34,26 +35,6 @@ const ramps = {
 } as const;
 
 const statusHues = ["red", "green", "amber", "blue"] as const;
-
-const semanticGroups = [
-	{
-		title: "Surfaces",
-		tokens: ["background", "sidebar", "card", "popover", "muted", "selected"],
-	},
-	{
-		title: "Text",
-		tokens: ["foreground", "muted-foreground", "subtle-foreground", "link"],
-	},
-	{
-		title: "Accent",
-		tokens: ["primary", "primary-hover", "primary-active", "ring"],
-	},
-	{
-		title: "Lines",
-		tokens: ["border", "control-border", "input", "input-hover"],
-	},
-	{ title: "Status", tokens: ["destructive", "success", "warning", "info"] },
-];
 
 function subscribeTheme(callback: () => void) {
 	const observer = new MutationObserver(callback);
@@ -157,29 +138,6 @@ export function Colors() {
 						)),
 					)}
 				</ul>
-			</div>
-			<div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-				{semanticGroups.map((group) => (
-					<div key={group.title}>
-						<h3 className="mb-2 text-sm font-medium">{group.title}</h3>
-						<ul className="grid gap-1.5">
-							{group.tokens.map((name) => (
-								<li key={name} className="flex items-center gap-3">
-									<span
-										className="size-8 shrink-0 rounded-md ring-1 ring-foreground/10 ring-inset"
-										style={{ background: `var(--${name})` }}
-									/>
-									<span className="min-w-0">
-										<span className="block truncate font-mono text-xs">--{name}</span>
-										<span className="block font-mono text-[0.6875rem] text-muted-foreground">
-											{safeHex(token(name))}
-										</span>
-									</span>
-								</li>
-							))}
-						</ul>
-					</div>
-				))}
 			</div>
 		</div>
 	);
@@ -432,6 +390,98 @@ export function Motion() {
 			<Button variant="outline" size="sm" className="mt-4" onClick={() => setMoved((m) => !m)}>
 				Play motion
 			</Button>
+		</div>
+	);
+}
+
+// Every semantic token with what it is for and what it resolves to in the current theme.
+export function TokenReference() {
+	useTheme();
+	const groups = new Map<string, Array<{ name: string; use: string }>>();
+	for (const [name, doc] of Object.entries(tokenDocs)) {
+		groups.set(doc.group, [...(groups.get(doc.group) ?? []), { name, use: doc.use }]);
+	}
+	return (
+		<div className="grid gap-10">
+			{[...groups].map(([group, tokens]) => (
+				<div key={group} className="min-w-0">
+					<h3 className="mb-2 text-sm font-medium">{group}</h3>
+					<div
+						className="overflow-x-auto rounded-xl ring-1 ring-border"
+						tabIndex={0}
+						role="region"
+						aria-label={`${group} tokens`}
+					>
+						<table className="w-full min-w-[34rem] text-left text-sm">
+							<thead className="bg-muted text-xs text-muted-foreground">
+								<tr>
+									<th scope="col" className="w-12 px-3 py-2 font-medium">
+										<span className="sr-only">Swatch</span>
+									</th>
+									<th scope="col" className="px-3 py-2 font-medium">
+										Token
+									</th>
+									<th scope="col" className="px-3 py-2 font-medium">
+										Value
+									</th>
+									<th scope="col" className="px-3 py-2 font-medium">
+										Use
+									</th>
+								</tr>
+							</thead>
+							<tbody>
+								{tokens.map(({ name, use }) => (
+									<tr key={name} className="border-t border-border">
+										<td className="px-3 py-2">
+											<span
+												className="block size-6 rounded-md ring-1 ring-foreground/10 ring-inset"
+												style={{ background: `var(--${name})` }}
+											/>
+										</td>
+										<td className="px-3 py-2 font-mono text-xs">--{name}</td>
+										<td className="px-3 py-2 font-mono text-xs text-muted-foreground">
+											{safeHex(token(name))}
+										</td>
+										<td className="px-3 py-2 text-muted-foreground">{use}</td>
+									</tr>
+								))}
+							</tbody>
+						</table>
+					</div>
+				</div>
+			))}
+		</div>
+	);
+}
+
+// z-index layers and responsive breakpoints, from token-docs.ts.
+export function LayersAndBreakpoints() {
+	return (
+		<div className="grid gap-8 md:grid-cols-2">
+			<div>
+				<h3 className="mb-2 text-sm font-medium">Layers</h3>
+				<dl className="grid gap-3 text-sm">
+					{layers.map((layer) => (
+						<div key={layer.name}>
+							<dt className="font-mono text-xs">{layer.name}</dt>
+							<dd className="text-muted-foreground">{layer.use}</dd>
+						</div>
+					))}
+				</dl>
+			</div>
+			<div>
+				<h3 className="mb-2 text-sm font-medium">Breakpoints</h3>
+				<dl className="grid gap-3 text-sm">
+					{breakpoints.map((point) => (
+						<div key={point.name}>
+							<dt className="font-mono text-xs">
+								{point.name} · {point.width}
+							</dt>
+							<dd className="text-muted-foreground">{point.use}</dd>
+						</div>
+					))}
+				</dl>
+			</div>
 		</div>
 	);
 }

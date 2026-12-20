@@ -5,17 +5,81 @@ import { ArrowLeftIcon } from "lucide-react";
 import { FrameMark } from "@/components/frame-mark";
 import { ThemeMenu } from "@/components/theme-menu";
 import { Button } from "@/components/ui/button";
-import { Colors, ContrastTable, Motion, Section, Shape, Typography } from "./foundations";
+import {
+	Colors,
+	ContrastTable,
+	LayersAndBreakpoints,
+	Motion,
+	Section,
+	Shape,
+	TokenReference,
+	Typography,
+} from "./foundations";
+import {
+	MoreConversation,
+	MoreData,
+	MoreFeedback,
+	MoreInputs,
+	MoreNavigation,
+	MoreOverlays,
+} from "./more";
 import { Showcase } from "./showcase";
 
 const sections = [
 	{ id: "color", label: "Color" },
+	{ id: "tokens", label: "Tokens" },
 	{ id: "contrast", label: "Contrast" },
 	{ id: "type", label: "Type" },
 	{ id: "shape", label: "Shape" },
 	{ id: "motion", label: "Motion" },
+	{ id: "layers", label: "Layers" },
 	{ id: "components", label: "Components" },
+	{ id: "inputs", label: "Inputs" },
+	{ id: "navigation", label: "Navigation" },
+	{ id: "data", label: "Data" },
+	{ id: "feedback", label: "Feedback" },
+	{ id: "overlays", label: "Overlays" },
+	{ id: "conversation", label: "Conversation" },
 	{ id: "shell", label: "Shell" },
+];
+
+const groups = [
+	{
+		id: "inputs",
+		title: "Inputs",
+		description: "Forms use Field, so labels, hints and errors are wired for you.",
+		children: <MoreInputs />,
+	},
+	{
+		id: "navigation",
+		title: "Navigation",
+		description: "Ways to move around and between pages.",
+		children: <MoreNavigation />,
+	},
+	{
+		id: "data",
+		title: "Data display",
+		description: "Tables, lists and containers, with the awkward cases beside them.",
+		children: <MoreData />,
+	},
+	{
+		id: "feedback",
+		title: "Feedback",
+		description: "Say what happened, what is loading and what is empty.",
+		children: <MoreFeedback />,
+	},
+	{
+		id: "overlays",
+		title: "Overlays",
+		description: "Each one opens from a real trigger. They render in the top layer.",
+		children: <MoreOverlays />,
+	},
+	{
+		id: "conversation",
+		title: "Conversation",
+		description: "Messages, traces and attachments for agent surfaces.",
+		children: <MoreConversation />,
+	},
 ];
 
 export function StyleGuide() {
@@ -76,6 +140,15 @@ export function StyleGuide() {
 				</Section>
 
 				<Section
+					id="tokens"
+					eyebrow="Foundations"
+					title="Tokens"
+					description="Every semantic token, what it is for and what it is in this theme. A test fails if one is missing here. The same tokens are exported for design tools in tokens/frame.tokens.json."
+				>
+					<TokenReference />
+				</Section>
+
+				<Section
 					id="contrast"
 					eyebrow="Foundations"
 					title="Contrast"
@@ -97,6 +170,15 @@ export function StyleGuide() {
 				</Section>
 
 				<Section
+					id="layers"
+					eyebrow="Foundations"
+					title="Layers and breakpoints"
+					description="Popups, dialogs and toasts use the browser's top layer, so z-index only orders the page itself."
+				>
+					<LayersAndBreakpoints />
+				</Section>
+
+				<Section
 					id="components"
 					eyebrow="Components"
 					title="Every component, every state"
@@ -104,6 +186,20 @@ export function StyleGuide() {
 				>
 					<Showcase />
 				</Section>
+
+				{groups.map((group) => (
+					<Section
+						key={group.id}
+						id={group.id}
+						eyebrow="Components"
+						title={group.title}
+						description={group.description}
+					>
+						<div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-2">
+							{group.children}
+						</div>
+					</Section>
+				))}
 
 				<Section
 					id="shell"

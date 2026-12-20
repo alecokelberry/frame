@@ -74,7 +74,7 @@ function DrawerOverlay({
 	return (
 		<DrawerPrimitive.DrawerBackdrop
 			className={cn(
-				"fixed inset-0 bg-black/10 select-none supports-backdrop-filter:backdrop-blur-xs",
+				"fixed inset-0 bg-overlay select-none supports-backdrop-filter:backdrop-blur-xs",
 				className,
 			)}
 			{...props}
