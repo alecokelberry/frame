@@ -28,6 +28,8 @@ export default defineConfig({
 	},
 	resolve: { alias: { "@": new URL("./src", import.meta.url).pathname } },
 	// Skills are copied from other projects; leave them exactly as published.
+	// Before each commit, format and lint just the staged files (the hook is .vite-hooks/pre-commit).
+	staged: { "*": "vp check --fix" },
 	fmt: { useTabs: true, ignorePatterns: [".claude/skills/**"] },
 	lint: {
 		extends: [workersLint],
