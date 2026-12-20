@@ -1,0 +1,279 @@
+// Review UI changes on this Mac, without waiting for CI: `pnpm review [--base <ref>] [--out <dir>]`.
+// It builds the base (default origin/main) and this checkout, then writes to .ui-review/:
+//   compare/   one image per changed screen: before on the left, after on the right
+//   flows/     short GIFs of the key interactions, before and after (phone and desktop)
+//   summary.md what changed
+// A session attaches these files to its reply. To cover a new screen, add it to `screens` in
+// ui-shots.ts; to cover a new interaction, add it to `flows` below.
+import { execFileSync, spawn } from "node:child_process";
+import {
+	existsSync,
+	mkdirSync,
+	mkdtempSync,
+	readdirSync,
+	readFileSync,
+	rmSync,
+	writeFileSync,
+} from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { parseArgs } from "node:util";
+
+import { chromium } from "@playwright/test";
+import type { Page } from "@playwright/test";
+import { PNG } from "pngjs";
+
+import { compare, shots, signIn } from "./ui-shots.ts";
+
+type Flow = { name: string; run: (page: Page, mobile: boolean) => Promise<void> };
+
+// Key interactions, recorded on both builds. A flow that fails on the base (say the feature is new)
+// just has no "before" GIF.
+const flows: Array<Flow> = [
+	{
+		name: "new-issue",
+		run: async (page, mobile) => {
+			await page.goto("/");
+			await page.getByRole("heading", { level: 1 }).waitFor();
+			await page.waitForTimeout(600);
+			if (mobile) {
+				await page.getByRole("button", { name: "Toggle Sidebar" }).first().click();
+				await page.waitForTimeout(500);
+			}
+			const sidebar = mobile
+				? page.getByRole("dialog", { name: "Sidebar" })
+				: page.locator("[data-slot=sidebar]");
+			await sidebar.getByRole("button", { name: "New issue" }).click();
+			const dialog = page.getByRole("dialog", { name: "New issue" });
+			await dialog
+				.getByRole("textbox", { name: "Title" })
+				.pressSequentially("Printer is jammed", { delay: 50 });
+			await page.waitForTimeout(500);
+			await dialog.getByRole("button", { name: "Create issue" }).click();
+			await page.getByRole("heading", { level: 1, name: "Printer is jammed" }).waitFor();
+			await page.waitForTimeout(700);
+			await page.getByRole("combobox", { name: "Status" }).click();
+			await page.waitForTimeout(500);
+			await page.getByRole("option", { name: "Done" }).click();
+			await page.waitForTimeout(800);
+		},
+	},
+	{
+		name: "search-and-theme",
+		run: async (page) => {
+			await page.goto("/issues");
+			await page.getByRole("heading", { level: 1 }).waitFor();
+			await page.waitForTimeout(600);
+			await page
+				.getByRole("searchbox", { name: "Search issues" })
+				.pressSequentially("coffee", { delay: 70 });
+			await page.waitForTimeout(800);
+			await page.getByRole("button", { name: /^Theme:/ }).click();
+			await page.waitForTimeout(400);
+			await page.getByRole("menuitemradio", { name: "Dark" }).click();
+			await page.waitForTimeout(900);
+		},
+	},
+];
+
+const flowDevices = [
+	{ name: "phone", viewport: { width: 390, height: 844 }, mobile: true, gifWidth: 390 },
+	{ name: "desktop", viewport: { width: 1280, height: 800 }, mobile: false, gifWidth: 960 },
+] as const;
+
+const { values } = parseArgs({
+	options: {
+		base: { type: "string", default: "origin/main" },
+		out: { type: "string", default: ".ui-review" },
+	},
+});
+const root = process.cwd();
+const out = join(root, values.out);
+
+function run(command: string, args: Array<string>, cwd: string): string {
+	return execFileSync(command, args, {
+		cwd,
+		encoding: "utf8",
+		stdio: ["ignore", "pipe", "inherit"],
+	});
+}
+
+const sleep = (ms: number) =>
+	new Promise<void>((resolve) => {
+		setTimeout(resolve, ms);
+	});
+
+async function waitFor(url: string): Promise<void> {
+	for (let i = 0; i < 60; i++) {
+		try {
+			if ((await fetch(url)).ok) {
+				return;
+			}
+		} catch {
+			// not up yet
+		}
+		await sleep(1000);
+	}
+	throw new Error(`Nothing answered at ${url}`);
+}
+
+// Builds `dir` and serves it on `port` while `whileUp` runs. One server at a time: both would claim the
+// same inspector port.
+async function serve(
+	dir: string,
+	port: number,
+	whileUp: (baseUrl: string) => Promise<void>,
+): Promise<void> {
+	run("pnpm", ["db:migrate:local"], dir);
+	run("pnpm", ["build", "--mode", "test"], dir);
+	const server = spawn("pnpm", ["exec", "vp", "preview", "--port", String(port), "--strictPort"], {
+		cwd: dir,
+		detached: true,
+		stdio: "ignore",
+	});
+	try {
+		const baseUrl = `http://localhost:${port}`;
+		await waitFor(baseUrl);
+		await whileUp(baseUrl);
+	} finally {
+		if (server.pid !== undefined) {
+			process.kill(-server.pid, "SIGTERM");
+		}
+		await sleep(1500);
+	}
+}
+
+async function recordFlows(baseUrl: string, dir: string): Promise<void> {
+	mkdirSync(dir, { recursive: true });
+	const browser = await chromium.launch();
+	try {
+		for (const flow of flows) {
+			for (const device of flowDevices) {
+				const videos = mkdtempSync(join(tmpdir(), "frame-video-"));
+				const context = await browser.newContext({
+					baseURL: baseUrl,
+					viewport: device.viewport,
+					isMobile: device.mobile,
+					hasTouch: device.mobile,
+					colorScheme: "light",
+					recordVideo: { dir: videos, size: device.viewport },
+				});
+				await context.addInitScript(() => localStorage.setItem("frame-theme", "light"));
+				await signIn(context, baseUrl);
+				const page = await context.newPage();
+				const video = page.video();
+				let failure: unknown;
+				try {
+					await flow.run(page, device.mobile);
+				} catch (error) {
+					failure = error;
+				}
+				await context.close();
+				const source = await video?.path();
+				if (failure === undefined && source !== undefined) {
+					const filter = `fps=12,scale=${device.gifWidth}:-1:flags=lanczos,split[a][b];[a]palettegen[p];[b][p]paletteuse`;
+					run(
+						"ffmpeg",
+						[
+							"-y",
+							"-loglevel",
+							"error",
+							"-i",
+							source,
+							"-vf",
+							filter,
+							join(dir, `${flow.name}-${device.name}.gif`),
+						],
+						root,
+					);
+				} else {
+					console.warn(
+						`Flow ${flow.name} (${device.name}) failed: ${String(failure).split("\n")[0]}`,
+					);
+				}
+				rmSync(videos, { recursive: true, force: true });
+			}
+		}
+	} finally {
+		await browser.close();
+	}
+}
+
+// Before and after side by side, with the image that exists when the screen is new or gone.
+function sideBySide(beforeDir: string, afterDir: string, name: string, target: string): void {
+	const read = (dir: string) =>
+		existsSync(join(dir, name)) ? PNG.sync.read(readFileSync(join(dir, name))) : undefined;
+	const images = [read(beforeDir), read(afterDir)];
+	const gap = 32;
+	const width = images.reduce((sum, image) => sum + (image?.width ?? 0), 0) + gap;
+	const height = Math.max(...images.map((image) => image?.height ?? 0));
+	const canvas = new PNG({ width, height });
+	canvas.data.fill(0x80);
+	let x = 0;
+	for (const image of images) {
+		if (image) {
+			PNG.bitblt(image, canvas, 0, 0, image.width, image.height, x, 0);
+		}
+		x += (image?.width ?? 0) + gap;
+	}
+	writeFileSync(target, PNG.sync.write(canvas));
+}
+
+rmSync(out, { recursive: true, force: true });
+mkdirSync(out, { recursive: true });
+const beforeShots = join(out, "shots", "before");
+const afterShots = join(out, "shots", "after");
+const base = mkdtempSync(join(tmpdir(), "frame-base-"));
+try {
+	run("git", ["fetch", "--quiet", "origin"], root);
+	console.log(`Base: ${values.base}`);
+	run("git", ["worktree", "add", "--detach", base, values.base], root);
+	run("pnpm", ["install", "--frozen-lockfile"], base);
+
+	await serve(base, 4181, async (url) => {
+		await shots(url, beforeShots);
+		await recordFlows(url, join(out, "flows", "before"));
+	});
+	await serve(root, 4182, async (url) => {
+		await shots(url, afterShots);
+		await recordFlows(url, join(out, "flows", "after"));
+	});
+} finally {
+	try {
+		run("git", ["worktree", "remove", "--force", base], root);
+	} catch {
+		rmSync(base, { recursive: true, force: true });
+	}
+}
+
+const results = compare(beforeShots, afterShots, join(out, "shots", "diff"));
+mkdirSync(join(out, "compare"), { recursive: true });
+for (const result of results) {
+	sideBySide(beforeShots, afterShots, result.name, join(out, "compare", result.name));
+}
+
+const lines = [
+	"# UI review",
+	"",
+	`Base: ${values.base}. Before on the left, after on the right.`,
+	"",
+];
+if (results.length === 0) {
+	lines.push("No visual change on any screen.");
+} else {
+	lines.push("Changed screens (phone first):", "");
+	for (const result of results.toSorted(
+		(a, b) => Number(a.name.includes("desktop")) - Number(b.name.includes("desktop")),
+	)) {
+		lines.push(`- compare/${result.name} (${result.status})`);
+	}
+}
+lines.push("", "Interactions (before and after):", "");
+for (const kind of ["before", "after"]) {
+	const dir = join(out, "flows", kind);
+	for (const file of existsSync(dir) ? readdirSync(dir).toSorted() : []) {
+		lines.push(`- flows/${kind}/${file}`);
+	}
+}
+writeFileSync(join(out, "summary.md"), `${lines.join("\n")}\n`);
+console.log(`\n${lines.join("\n")}\n\nFiles are in ${out}`);

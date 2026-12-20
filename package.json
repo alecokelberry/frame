@@ -17,6 +17,7 @@
 		"skills:sync": "node scripts/skills.ts sync",
 		"skills:upstream": "node scripts/skills.ts sync --upstream",
 		"knip": "knip",
+		"review": "node scripts/ui-review.ts",
 		"prepare": "vp config",
 		"db:generate": "drizzle-kit generate",
 		"db:migrate:local": "cf d1 migrations apply 6b6100e6-b11f-4478-be23-5d19fbd2fdad --local"

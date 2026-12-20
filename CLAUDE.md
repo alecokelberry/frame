@@ -91,7 +91,7 @@ How to connect:
 
 ## Agent bridge
 
-`src/agent.ts` starts ui-sdk's agent bridge at startup (`createAgent`, then `registerTools` for browsers with WebMCP), so a browser agent can read the page's ui-sdk components and call their actions. Mark anything an agent must not do alone with `data-agent-confirm="what it does"` (Sign out has one); those steps are refused. Use ui-sdk components for new controls, since a plain `<a>` or `<div role=...>` is invisible to the bridge.
+`src/agent.ts` starts ui-sdk's agent bridge at startup (`createAgent`, then `registerTools` for browsers with WebMCP), so a browser agent can read the page's ui-sdk components and call their actions. Mark anything an agent must not do alone with `data-agent-confirm="what it does"` (Sign out has one); those steps are refused. Any future control that deletes or changes data, spends anything or signs out must carry `data-agent-confirm` when it is added. Use ui-sdk components for new controls, since a plain `<a>` or `<div role=...>` is invisible to the bridge.
 
 ## Skills
 
@@ -101,7 +101,9 @@ How to connect:
 
 - A fresh checkout or worktree needs `pnpm install` first.
 - `.claude/settings.json` runs hooks: it formats a file after Claude edits it, blocks edits to existing migrations, the lockfile and copied skills, and runs `pnpm run check` and `pnpm test` before Claude can stop. `.claude/rules/` holds rules that load only for the files they name.
-- Alec asked on 2026-12-20 that Claude merge its own pull requests (squash) once the required `checks` job passes, so he isn't the bottleneck. Exceptions: a pull request that changes how the UI looks needs a before and after (screenshots, phone and desktop, light and dark) shown to Alec and approved in the thread first; the `UI preview` workflow posts those as a comment on the pull request, and `scripts/ui-preview.ts` lists the screens it covers (add new ones there), and a deploy or a live database change still needs him.
+- Alec asked on 2026-12-20 that Claude merge its own pull requests (squash) once the required `checks` job passes, so he isn't the bottleneck. Exceptions: a pull request that changes how the UI looks needs a before and after shown to Alec and approved in the thread first, and a deploy or a live database change still needs him.
+- Showing UI changes: run `pnpm review` on this Mac (about 80 seconds; `--base <ref>` changes the base, default `origin/main`). It builds the base and your checkout and writes `.ui-review/` (git-ignored): `compare/` has one image per changed screen with before on the left and after on the right (phone and desktop, light and dark), `flows/before` and `flows/after` have GIFs of the key interactions, and `summary.md` lists them. Attach the changed `compare/` images and the GIFs to the thread reply with `SendUserFile`. Add a new screen to `screens` in `scripts/ui-shots.ts` and a new interaction to `flows` in `scripts/ui-review.ts`. The `UI preview` workflow posts the same screenshots as a PR comment as a backup.
+- A live preview URL is not set up: Worker Previews (`cf previews deploy`) are public by default and share the production D1 database unless `cloudflare.config.ts` picks another one for `isPreview`. It needs Alec to turn on Access for preview URLs and a separate preview database first.
 - Before opening a pull request, run `/code-review` (it reads `REVIEW.md`). `/ship` opens the pull request and works on review feedback and failing checks.
 
 ## Design system
