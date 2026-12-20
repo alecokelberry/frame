@@ -1,0 +1,14 @@
+// Applies the real migrations (schema and made-up seed) to each test run's local D1.
+import { applyD1Migrations } from "cloudflare:test";
+import type { D1Migration } from "cloudflare:test";
+import { env } from "cloudflare:workers";
+
+declare global {
+	namespace Cloudflare {
+		interface Env {
+			TEST_MIGRATIONS: Array<D1Migration>;
+		}
+	}
+}
+
+await applyD1Migrations(env.DB, env.TEST_MIGRATIONS);

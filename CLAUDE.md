@@ -52,13 +52,26 @@ My own small version of an internal company app, built to learn. I'm a junior en
 | `pnpm test`          | Vitest: the Worker (workerd), the UI (jsdom), contrast (Node) |
 | `pnpm e2e`           | Playwright on the production build, desktop and phone         |
 
+## Database
+
+D1 database `frame-db`, id `6b6100e6-b11f-4478-be23-5d19fbd2fdad` (an identifier, not a secret), bound as `DB`. The tables live in `worker/db/schema.ts`; migrations in `migrations/` include a made-up seed.
+
+| Command                                                                 | What it does                                       |
+| ----------------------------------------------------------------------- | -------------------------------------------------- |
+| `pnpm db:generate --name <change>`                                      | Write a SQL migration from a schema change         |
+| `pnpm db:migrate:local`                                                 | Apply migrations to local D1 (dev, e2e)            |
+| `pnpm exec cf d1 migrations apply 6b6100e6-b11f-4478-be23-5d19fbd2fdad` | Apply migrations to the live database, after merge |
+
+Worker tests apply the same migrations to a fresh local D1 on every run.
+
 CI (`.github/workflows/ci.yml`) runs check, test and e2e on every pull request and push to main. `main` only changes through a pull request whose `checks` job passed.
 
 ## Status
 
-- Slice 1 (Hello) is done: the Worker answers "Hello from Frame" on any path that isn't a page, asset or `/api` route.
+- Slice 1 (Hello) is done: the Worker answered "Hello from Frame". Since slice 5 any non-`/api` path serves the app.
 - Slice 2 (Shell) is done: a React app shell (sidebar, top bar, empty main area) served as static assets at https://frame.alecokelberry.workers.dev.
 - Slice 3 (Checks) is done: the tests, CI and the `main` ruleset above.
 - Slice 4 (Handshake) is done: the Worker is a Hono app with `GET /api/status`; the home screen calls it through the typed Hono client (`hc<AppType>`) and TanStack Query.
 - Design system pass is done: layered tokens in `src/index.css` (primitives, semantic per `data-theme`, component), a System/Light/Dark menu saved in localStorage, gold restyle of every component, and a living style guide at `/design`. `src/design/contrast.test.ts` checks every color pair against WCAG AA.
-- Next: slice 5 (First table).
+- Slice 5 (First table) is done: a `projects` table in D1 via Drizzle, `GET /api/projects` checked against one Zod schema shared with the app, and TanStack Router with Home (`/`) and Projects (`/projects`) wired to the sidebar.
+- Next: slice 6 (Login).

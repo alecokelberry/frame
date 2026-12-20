@@ -1,14 +1,17 @@
-// Frame's Worker: a Hono app. /api/* runs here first; any other path that isn't a page
-// or asset still answers "Hello from Frame". The client imports AppType for its types.
+// Frame's Worker: a Hono app that answers /api. Everything else is the single-page app,
+// served by Workers Static Assets; AppType gives the app a typed client.
+import type { AnyD1Database } from "drizzle-orm/d1";
 import { Hono } from "hono";
 
-const app = new Hono()
+import { listProjects } from "./projects";
+
+// Bindings are typed structurally so the app, which compiles without Workers types, can read AppType.
+const app = new Hono<{ Bindings: { DB: AnyD1Database } }>()
 	.get("/api/status", (c) =>
 		c.json({ message: "Hello from Frame", servedAt: new Date().toISOString() }, 200),
 	)
-	.all("/api/*", (c) => c.json({ error: "Not found" }, 404))
-	.get("*", (c) => c.text("Hello from Frame"));
+	.get("/api/projects", async (c) => c.json({ projects: await listProjects(c.env.DB) }, 200))
+	.all("/api/*", (c) => c.json({ error: "Not found" }, 404));
 
 export type AppType = typeof app;
-
 export default app;

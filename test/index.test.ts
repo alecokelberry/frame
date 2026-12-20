@@ -1,4 +1,4 @@
-import { exports } from "cloudflare:workers";
+import { env, exports } from "cloudflare:workers";
 import { hc } from "hono/client";
 import { expect, it } from "vite-plus/test";
 
@@ -25,8 +25,26 @@ it("answers unknown /api paths with a JSON 404", async () => {
 	expect(await response.json()).toEqual({ error: "Not found" });
 });
 
-it("still answers other paths with plain text", async () => {
-	const response = await exports.default.fetch("https://example.com/hello");
+it("lists the seeded projects from D1, newest first", async () => {
+	const response = await client.api.projects.$get();
 	expect(response.status).toBe(200);
-	expect(await response.text()).toBe("Hello from Frame");
+	const { projects } = await response.json();
+	expect(projects).toHaveLength(8);
+	expect(projects[0]).toEqual({
+		id: "p06",
+		name: "Holiday coverage rota",
+		status: "on_track",
+		owner: "Ava Okafor",
+		updatedAt: "2026-12-19T17:55:00Z",
+	});
+	const times = projects.map((project) => Date.parse(project.updatedAt));
+	expect(times).toEqual([...times].sort((a, b) => b - a));
+});
+
+it("refuses a row that breaks the schema instead of sending it", async () => {
+	await env.DB.prepare(
+		"INSERT INTO projects (id, name, status, owner, updated_at) VALUES ('bad', 'Bad', 'lost', 'X', '2026-12-20T00:00:00Z')",
+	).run();
+	const response = await client.api.projects.$get();
+	expect(response.status).toBe(500);
 });
