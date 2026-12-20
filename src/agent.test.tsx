@@ -39,7 +39,7 @@ it("lets an agent read the page and filter the issue list through the search box
 	);
 });
 
-type Tool = { name: string };
+type Tool = { name: string; execute: (input: unknown) => Promise<{ ok: boolean }> };
 
 it("registers its tools with the browser's WebMCP", async () => {
 	const tools = new Map<string, Tool>();
@@ -70,4 +70,26 @@ it("marks Sign out as something only the person does", async () => {
 it("runs a browser agent's steps, except those marked for a person", () => {
 	expect(allowStep({})).toBe(true);
 	expect(allowStep({ confirm: "Signs you out of Frame" })).toBe(false);
+});
+
+it("refuses a browser agent's request to press Sign out", async () => {
+	const tools = new Map<string, Tool>();
+	Object.defineProperty(document, "modelContext", {
+		configurable: true,
+		value: {
+			registerTool: async (tool: Tool) => {
+				tools.set(tool.name, tool);
+			},
+		},
+	});
+	const user = userEvent.setup();
+	renderApp("/issues");
+	stop = startAgent().stop;
+	await user.click(await screen.findByRole("button", { name: /^dev@frame\.test|^Account/ }));
+	await screen.findByRole("menuitem", { name: "Sign out" });
+	const result = await tools.get("act")?.execute({
+		steps: [{ ref: "Account", action: "press", args: ["Sign out"] }],
+	});
+	expect(result).toMatchObject({ ok: false });
+	expect(JSON.stringify(result)).toMatch(/person|refus|not allowed|declin/i);
 });
