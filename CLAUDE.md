@@ -44,5 +44,6 @@ My own small version of an internal company app, built to learn. I'm a junior en
 
 ## Status
 
-- Slice 1 (Hello) is done: live at https://frame.alecokelberry.workers.dev; `pnpm run check` and `pnpm test` pass.
-- Next: slice 2 (Shell).
+- Slice 1 (Hello) is done: the Worker answers "Hello from Frame" on any path that isn't a page or asset.
+- Slice 2 (Shell) is done: a React app shell (sidebar, top bar, empty main area) served as static assets at https://frame.alecokelberry.workers.dev.
+- Next: slice 3 (Checks).
