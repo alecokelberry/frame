@@ -87,16 +87,17 @@ How to connect:
 
 `.claude/skills/` holds agent skills for Cloudflare, UI SDK, shadcn, TanStack Router, React, design, accessibility and Vitest, each copied from a public source with its license. See `.claude/skills/README.md` for what each is, where it came from and how to update it. Frame's own tokens and rules in this file win over any skill's style advice.
 
+## Working in this repo
+
+- A fresh checkout or worktree needs `pnpm install` first.
+- `.claude/settings.json` runs hooks: it formats a file after Claude edits it, blocks edits to existing migrations, the lockfile and copied skills, and runs `pnpm run check` and `pnpm test` before Claude can stop. `.claude/rules/` holds rules that load only for the files they name.
+- Alec asked on 2026-12-20 that Claude merge its own pull requests (squash) once the required `checks` job passes, so he isn't the bottleneck. Exceptions: a pull request that changes how the UI looks needs a before and after (screenshots, phone and desktop, light and dark) shown to Alec and approved in the thread first, and a deploy or a live database change still needs him.
+- Before opening a pull request, run `/code-review` (it reads `REVIEW.md`). `/ship` opens the pull request and works on review feedback and failing checks.
+
+## Design system
+
+Layered tokens in `src/index.css` (primitives, semantic per `data-theme`, component); `/design` documents every token (`src/design/token-docs.ts`, a test fails if one is missing), layers, breakpoints and every component. `src/design/contrast.test.ts` checks every color pair against WCAG AA in light, dark and the higher-contrast preference; forced-colors mode is handled in CSS. Tests also fail on raw colors in components and on a stale `tokens/frame.tokens.json` (DTCG 2025.10, regenerate with `pnpm tokens`). Components come from `shadcn add` on the `ui-sdk` base; keep unused ones (Alec's rule).
+
 ## Status
 
-All seven slices are done and live at https://frame.alecokelberry.workers.dev. Alec confirmed on 2026-12-20 that sign-in through Cloudflare Access works and that Claude connects to `/mcp` as a custom connector.
-
-- Slice 1 (Hello) is done: the Worker answered "Hello from Frame". Since slice 5 any non-`/api` path serves the app.
-- Slice 2 (Shell) is done: a React app shell (sidebar, top bar, empty main area) served as static assets at https://frame.alecokelberry.workers.dev.
-- Slice 3 (Checks) is done: the tests, CI and the `main` ruleset above.
-- Slice 4 (Handshake) is done: the Worker is a Hono app with `GET /api/status`; the home screen calls it through the typed Hono client (`hc<AppType>`) and TanStack Query.
-- Design system pass is done: layered tokens in `src/index.css` (primitives, semantic per `data-theme`, component), a System/Light/Dark menu saved in localStorage, gold restyle of every component, and a living style guide at `/design`. `src/design/contrast.test.ts` checks every color pair against WCAG AA in light, dark and the higher-contrast preference. `/design` lists every semantic token (`src/design/token-docs.ts`, a test fails if one is undocumented), layers, breakpoints and every installed component; forced-colors mode is handled in CSS. Tests also fail on raw colors in components and on a stale DTCG token file. Components come from `shadcn add` on the `ui-sdk` base; keep unused ones (Alec's rule).
-- Slice 5 (First table) is done: a `projects` table in D1 via Drizzle, `GET /api/projects` checked against one Zod schema shared with the app, and TanStack Router with Home (`/`) and Projects (`/projects`) wired to the sidebar.
-- Slice 6 (Login) is done: Access app "Frame" (team `shrill-sound-955c`, only Alec's email) guards the whole host, and the Worker checks its token on `/api/*`.
-- Slice 7 (MCP) is done: a read-only MCP server at `/mcp` behind the same login (see MCP above).
-- Next: ask Alec.
+All seven slices are done and live at https://frame.alecokelberry.workers.dev; Alec confirmed on 2026-12-20 that sign-in through Cloudflare Access and the `/mcp` connector work. Git history has the detail of each slice. Next: ask Alec.

@@ -19,6 +19,7 @@
 		"src/design/dtcg.ts",
 		"src/design/tokens.ts",
 		"src/design/contrast.ts",
+		".claude/hooks",
 		".cloudflare/types"
 	]
 }
