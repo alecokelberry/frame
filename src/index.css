@@ -3,7 +3,7 @@
  * 1. Primitives: raw ramps (gold, warm stone, status hues). Not exposed as utilities,
  *    so components can't reach for a raw color.
  * 2. Semantic: what a color is for (background, text, accent, focus, danger...),
- *    set per theme on [data-theme]. src/theme/contrast.test.ts checks every pair.
+ *    set per theme on [data-theme]. src/design/contrast.test.ts checks every pair.
  * 3. Component: sizes, fills and elevations a component family shares.
  * The theme is chosen by src/theme (system by default, saved in localStorage).
  */
@@ -16,12 +16,31 @@
 
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
-/* Hover only where a pointer can hover, so taps never leave a stuck hover. */
+/* Hover only where a pointer can hover, so taps never leave a stuck hover. data-force shows a state on /design. */
 @custom-variant hover {
 	@media (hover: hover) {
 		&:hover {
 			@slot;
 		}
+	}
+	&:where([data-force~="hover"]) {
+		@slot;
+	}
+}
+@custom-variant active {
+	&:active {
+		@slot;
+	}
+	&:where([data-force~="active"]) {
+		@slot;
+	}
+}
+@custom-variant focus-visible {
+	&:focus-visible {
+		@slot;
+	}
+	&:where([data-force~="focus"]) {
+		@slot;
 	}
 }
 
@@ -195,6 +214,32 @@
 	--elevation-3: 0 20px 48px -12px oklch(0 0 0 / 0.6), inset 0 1px 0 oklch(1 0 0 / 0.05);
 }
 
+/* Higher contrast, for people whose system asks for it: secondary text, lines and field edges
+ * move toward the foreground. Each theme sets the same tokens. The contrast test checks every pair here too. */
+@media (prefers-contrast: more) {
+	:root,
+	[data-theme="light"] {
+		--muted-foreground: var(--stone-800);
+		--subtle-foreground: var(--stone-700);
+		--border: var(--stone-500);
+		--sidebar-border: var(--stone-500);
+		--control-border: var(--stone-600);
+		--input: var(--stone-700);
+		--input-hover: var(--stone-800);
+		--link: var(--gold-900);
+	}
+	[data-theme="dark"] {
+		--muted-foreground: var(--stone-200);
+		--subtle-foreground: var(--stone-300);
+		--border: var(--stone-500);
+		--sidebar-border: var(--stone-500);
+		--control-border: var(--stone-400);
+		--input: var(--stone-300);
+		--input-hover: var(--stone-200);
+		--link: var(--gold-200);
+	}
+}
+
 @theme inline {
 	--font-heading: "Source Serif 4 Variable", Georgia, serif;
 	--font-sans: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
@@ -304,6 +349,19 @@
 	}
 	::selection {
 		background: color-mix(in oklch, var(--primary) 35%, transparent);
+	}
+}
+
+/* Forced colors (Windows High Contrast) drops shadows, so give rings an outline and every
+ * focused control a system-colored one. Colors then come from the user's palette. */
+@media (forced-colors: active) {
+	[class~="ring-1"] {
+		outline: 1px solid CanvasText;
+		outline-offset: -1px;
+	}
+	:focus-visible {
+		outline: 2px solid Highlight;
+		outline-offset: 2px;
 	}
 }
 

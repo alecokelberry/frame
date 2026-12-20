@@ -1,8 +1,8 @@
 // WCAG contrast for Frame's tokens: OKLCH to sRGB, relative luminance, and the list of
-// foreground/background pairs the design system promises. contrast.test.ts checks them
-// against src/index.css.
+// foreground/background pairs the design system promises. The test checks them against
+// src/index.css; /design shows the same table computed live in the browser.
 
-type Pair = { fg: string; bg: string; min: 4.5 | 3; use: string };
+export type Pair = { fg: string; bg: string; min: 4.5 | 3; use: string };
 
 const text = (fg: string, bgs: Array<string>, use: string): Array<Pair> =>
 	bgs.map((bg) => ({ fg, bg, min: 4.5, use }));

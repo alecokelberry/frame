@@ -15,6 +15,10 @@
 		"vitest.mutation.config.ts",
 		"playwright.config.ts",
 		"e2e",
+		"scripts",
+		"src/design/dtcg.ts",
+		"src/design/tokens.ts",
+		"src/design/contrast.ts",
 		".cloudflare/types"
 	]
 }

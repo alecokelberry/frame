@@ -20,6 +20,12 @@ const themeBoot: Plugin = {
 
 export default defineConfig({
 	plugins: [themeBoot, react(), tailwindcss(), cloudflare()],
+	// The style guide is a second page, served at /design.
+	environments: {
+		client: {
+			build: { rollupOptions: { input: { main: "index.html", design: "design.html" } } },
+		},
+	},
 	resolve: { alias: { "@": new URL("./src", import.meta.url).pathname } },
 	fmt: { useTabs: true },
 	lint: {
