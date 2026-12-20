@@ -3,6 +3,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link, Outlet } from "@tanstack/react-router";
 import { MonitorIcon, MoonIcon, SunIcon } from "lucide-react";
+import { useId } from "react";
 import type { ReactNode } from "react";
 import { Radio, RadioGroup } from "@ui-sdk/react/radio";
 
@@ -24,7 +25,7 @@ export function SettingsLayout() {
 			<h1 className="font-heading text-3xl font-normal tracking-tight md:text-title">Settings</h1>
 			<div className="mt-6 flex flex-col gap-6 md:mt-8 md:flex-row md:gap-10">
 				<nav aria-label="Settings sections" className="md:w-48 md:shrink-0">
-					<ul className="-mx-1 flex gap-1 overflow-x-auto px-1 md:flex-col">
+					<ul className="-mx-1 -my-1 flex gap-1 overflow-x-auto p-1 md:flex-col">
 						{sections.map((section) => (
 							<li key={section.to}>
 								<Link
@@ -48,9 +49,10 @@ export function SettingsLayout() {
 
 // A titled group of rows, divided by hairlines.
 function Section({ title, children }: { title: string; children: ReactNode }) {
+	const headingId = useId();
 	return (
-		<section aria-labelledby={`${title}-heading`} className="mb-10 last:mb-0">
-			<h2 id={`${title}-heading`} className="border-b border-border pb-3 text-base font-medium">
+		<section aria-labelledby={headingId} className="mb-10 last:mb-0">
+			<h2 id={headingId} className="border-b border-border pb-3 text-base font-medium">
 				{title}
 			</h2>
 			<div className="divide-y divide-border">{children}</div>
