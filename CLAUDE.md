@@ -45,12 +45,13 @@ My own small version of an internal company app, built to learn. I'm a junior en
 
 ## Checks
 
-| Command              | What it runs                                                  |
-| -------------------- | ------------------------------------------------------------- |
-| `pnpm run check`     | Format, lint and types for the Worker, app, tests and configs |
-| `pnpm run typecheck` | Types only                                                    |
-| `pnpm test`          | Vitest: the Worker (workerd), the UI (jsdom), contrast (Node) |
-| `pnpm e2e`           | Playwright on the production build, desktop and phone         |
+| Command              | What it runs                                                                         |
+| -------------------- | ------------------------------------------------------------------------------------ |
+| `pnpm run check`     | Format, lint and types for the Worker, app, tests and configs                        |
+| `pnpm run typecheck` | Types only                                                                           |
+| `pnpm test`          | Vitest: the Worker (workerd), the UI (jsdom), contrast (Node)                        |
+| `pnpm e2e`           | Playwright on the production build, desktop and phone, with axe accessibility checks |
+| `pnpm knip`          | Unused files, exports and dependencies                                               |
 
 ## Database
 
@@ -64,7 +65,7 @@ D1 database `frame-db`, id `6b6100e6-b11f-4478-be23-5d19fbd2fdad` (an identifier
 
 Worker tests apply the same migrations to a fresh local D1 on every run.
 
-CI (`.github/workflows/ci.yml`) runs check, test and e2e on every pull request and push to main. `main` only changes through a pull request whose `checks` job passed.
+CI (`.github/workflows/ci.yml`) runs check, skills check, knip, test and e2e on every pull request and push to main. `main` only changes through a pull request whose `checks` job passed.
 
 ## Login
 

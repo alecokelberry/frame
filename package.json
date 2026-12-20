@@ -14,6 +14,8 @@
 		"skills:check": "node scripts/skills.ts check",
 		"skills:sync": "node scripts/skills.ts sync",
 		"skills:upstream": "node scripts/skills.ts sync --upstream",
+		"knip": "knip",
+		"prepare": "vp config",
 		"db:generate": "drizzle-kit generate",
 		"db:migrate:local": "cf d1 migrations apply 6b6100e6-b11f-4478-be23-5d19fbd2fdad --local"
 	},
@@ -39,6 +41,7 @@
 		"zod": "4.6.7"
 	},
 	"devDependencies": {
+		"@axe-core/playwright": "^4.14.1",
 		"@cloudflare/oxlint-config": "0.3.0",
 		"@cloudflare/vite-plugin": "^2.0.0",
 		"@cloudflare/vitest-plugin": "^1.8.3",
@@ -54,6 +57,7 @@
 		"cf": "^1.2.0",
 		"drizzle-kit": "0.31.11",
 		"jsdom": "^31.3.0",
+		"knip": "^6.57.0",
 		"tailwindcss": "^4.3.5",
 		"typescript": "^7.0.2",
 		"vite": "npm:@voidzero-dev/vite-plus-core@8.4.2000",
