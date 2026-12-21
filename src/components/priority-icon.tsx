@@ -11,10 +11,17 @@ const bars = [
 	{ x: 11, y: 2.5, height: 11.5 },
 ];
 
-export function PriorityIcon({ priority }: { priority: IssuePriority }) {
+// Pass `labelled={false}` where the words are already on screen.
+export function PriorityIcon({
+	priority,
+	labelled = true,
+}: {
+	priority: IssuePriority;
+	labelled?: boolean;
+}) {
 	const label = labels[priority];
 	return (
-		<span title={`${label} priority`} className="inline-flex shrink-0">
+		<span title={labelled ? `${label} priority` : undefined} className="inline-flex shrink-0">
 			<svg
 				aria-hidden="true"
 				viewBox="0 0 16 16"
@@ -36,7 +43,7 @@ export function PriorityIcon({ priority }: { priority: IssuePriority }) {
 					/>
 				))}
 			</svg>
-			<span className="sr-only">{label} priority</span>
+			{labelled && <span className="sr-only">{label} priority</span>}
 		</span>
 	);
 }

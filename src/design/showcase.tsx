@@ -3,6 +3,7 @@
 import { useId, useState } from "react";
 import {
 	BellIcon,
+	InboxIcon,
 	InfoIcon,
 	MoreHorizontalIcon,
 	PlusIcon,
@@ -12,6 +13,7 @@ import {
 
 import { Avatar, AvatarFallback, AvatarGroup, AvatarGroupCount } from "@/components/ui/avatar";
 import { PriorityIcon } from "@/components/priority-icon";
+import { StateScreen } from "@/components/state-screen";
 import { StatusIcon } from "@/components/status-icon";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -378,6 +380,21 @@ function IssueMarks() {
 	);
 }
 
+function StateScreens() {
+	return (
+		<Specimen title="Empty and error screens">
+			<StateScreen
+				icon={InboxIcon}
+				title="No issues yet"
+				description="Create one to get started."
+				className="mt-0"
+			>
+				<Button>New issue</Button>
+			</StateScreen>
+		</Specimen>
+	);
+}
+
 function Badges() {
 	return (
 		<Specimen title="Badge">
@@ -541,6 +558,7 @@ export function Showcase() {
 				<Toggles />
 				<TabsSpecimen />
 				<IssueMarks />
+				<StateScreens />
 				<Badges />
 				<CardSpecimen />
 				<Avatars />

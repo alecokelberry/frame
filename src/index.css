@@ -348,6 +348,29 @@
 	}
 }
 
+/* Settles up into place, each sibling a beat after the one above. No fade, so text is
+ * readable (and checkable) from the first frame. */
+@utility rise {
+	animation: rise var(--duration-slow) var(--ease-out) both;
+	animation-delay: calc(sibling-index() * 30ms);
+}
+@keyframes rise {
+	from {
+		translate: 0 0.5rem;
+	}
+}
+
+/* A line drawing itself once, for the mark on the sign-in screen. Shapes need pathLength="1". */
+@utility animate-draw {
+	stroke-dasharray: 1;
+	animation: draw 700ms var(--ease-in-out) both;
+}
+@keyframes draw {
+	from {
+		stroke-dashoffset: 1;
+	}
+}
+
 /* Control heights grow on touch screens so every target is at least 40px. */
 :root {
 	--control-sm: 2rem;

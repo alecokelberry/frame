@@ -3,11 +3,20 @@
 // Search, status, priority and sort live in the URL (see router.tsx), so Back from an issue
 // returns to the same view.
 import { getRouteApi, Link } from "@tanstack/react-router";
-import { ArrowUpDownIcon, EllipsisIcon, PlusIcon, SearchIcon } from "lucide-react";
+import {
+	ArrowUpDownIcon,
+	CloudOffIcon,
+	EllipsisIcon,
+	InboxIcon,
+	PlusIcon,
+	SearchIcon,
+	SearchXIcon,
+} from "lucide-react";
 import { useState } from "react";
 
 import { useNewIssue } from "@/components/new-issue";
 import { PriorityIcon } from "@/components/priority-icon";
+import { StateScreen } from "@/components/state-screen";
 import { StatusIcon } from "@/components/status-icon";
 import { Button } from "@/components/ui/button";
 import {
@@ -17,13 +26,6 @@ import {
 	DropdownMenuSeparator,
 	DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import {
-	Empty,
-	EmptyContent,
-	EmptyDescription,
-	EmptyHeader,
-	EmptyTitle,
-} from "@/components/ui/empty";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
@@ -295,27 +297,29 @@ export function IssuesPage() {
 			</p>
 
 			{query.isPending ? (
-				<div aria-hidden="true" className="mt-8 space-y-2">
-					{["s1", "s2", "s3", "s4", "s5"].map((key) => (
-						<Skeleton key={key} className="h-11 w-full rounded-xl" />
+				<div
+					aria-hidden="true"
+					// Held back a moment, so a quick load doesn't flash placeholders.
+					className="mt-8 animate-in delay-150 fill-mode-both fade-in-0"
+				>
+					{["w-2/3", "w-1/2", "w-3/5", "w-2/5", "w-1/2"].map((width, index) => (
+						<div key={index} className="flex h-12 items-center gap-3">
+							<Skeleton className="size-4 rounded-full" />
+							<Skeleton className={cn("h-3.5 rounded-full", width)} />
+							<Skeleton className="ml-auto h-3 w-16 rounded-full max-md:hidden" />
+						</div>
 					))}
 				</div>
 			) : query.isError ? (
-				<Empty className="mt-10 border-0">
-					<EmptyHeader>
-						<EmptyTitle className="font-heading text-xl">Couldn’t load issues</EmptyTitle>
-						<EmptyDescription>Try again in a moment.</EmptyDescription>
-					</EmptyHeader>
-					<EmptyContent>
-						<Button
-							variant="outline"
-							onClick={() => void query.refetch()}
-							loading={query.isFetching}
-						>
-							Retry
-						</Button>
-					</EmptyContent>
-				</Empty>
+				<StateScreen
+					icon={CloudOffIcon}
+					title="Couldn’t load issues"
+					description="Try again in a moment."
+				>
+					<Button variant="outline" onClick={() => void query.refetch()} loading={query.isFetching}>
+						Retry
+					</Button>
+				</StateScreen>
 			) : shown.length > 0 ? (
 				<div role="region" aria-label="Issues" className="mt-6 space-y-6">
 					{groups.map((group) => (
@@ -330,34 +334,28 @@ export function IssuesPage() {
 					))}
 				</div>
 			) : (
-				<Empty className="mt-10 border-0">
-					<EmptyHeader>
-						<EmptyTitle className="font-heading text-xl">
-							{filtered ? "No matching issues" : "No issues yet"}
-						</EmptyTitle>
-						<EmptyDescription>
-							{filtered ? "Try another search or filter." : "Create one to get started."}
-						</EmptyDescription>
-					</EmptyHeader>
-					<EmptyContent className="flex-row justify-center gap-2">
-						{filtered ? (
-							<Button
-								variant="outline"
-								onClick={() => {
-									setTyped("");
-									update({ q: undefined, status: undefined, priority: undefined });
-								}}
-							>
-								Clear filters
-							</Button>
-						) : (
-							<Button onClick={newIssue}>
-								<PlusIcon data-icon="inline-start" />
-								New issue
-							</Button>
-						)}
-					</EmptyContent>
-				</Empty>
+				<StateScreen
+					icon={filtered ? SearchXIcon : InboxIcon}
+					title={filtered ? "No matching issues" : "No issues yet"}
+					description={filtered ? "Try another search or filter." : "Create one to get started."}
+				>
+					{filtered ? (
+						<Button
+							variant="outline"
+							onClick={() => {
+								setTyped("");
+								update({ q: undefined, status: undefined, priority: undefined });
+							}}
+						>
+							Clear filters
+						</Button>
+					) : (
+						<Button onClick={newIssue}>
+							<PlusIcon data-icon="inline-start" />
+							New issue
+						</Button>
+					)}
+				</StateScreen>
 			)}
 		</div>
 	);
