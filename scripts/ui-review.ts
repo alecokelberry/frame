@@ -18,6 +18,7 @@ import {
 } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { DatabaseSync } from "node:sqlite";
 import { parseArgs } from "node:util";
 
 import { chromium } from "@playwright/test";
@@ -176,6 +177,56 @@ const flows: Array<Flow> = [
 		},
 	},
 	{
+		// Settings, Account: add passkeys (each a new test security key) until there are two, then
+		// remove one. The database is shared by both devices' recordings, so count what is there.
+		name: "passkeys",
+		run: async (page) => {
+			await page.goto("/settings/account");
+			const region = page.getByRole("region", { name: "Passkeys" });
+			const add = region.getByRole("button", { name: "Add a passkey" });
+			await add.waitFor();
+			await page.waitForTimeout(1000);
+			const rows = region.getByRole("listitem");
+			const cdp = await page.context().newCDPSession(page);
+			await cdp.send("WebAuthn.enable");
+			let key: string | undefined;
+			while ((await rows.count()) < 2) {
+				// Only the newest security key stays attached: Chrome refuses a passkey a key already has.
+				if (key) {
+					await cdp.send("WebAuthn.removeVirtualAuthenticator", { authenticatorId: key });
+				}
+				({ authenticatorId: key } = await cdp.send("WebAuthn.addVirtualAuthenticator", {
+					options: {
+						protocol: "ctap2",
+						transport: "usb",
+						hasResidentKey: true,
+						hasUserVerification: true,
+						isUserVerified: true,
+						automaticPresenceSimulation: true,
+					},
+				}));
+				const before = await rows.count();
+				await add.click();
+				const deadline = Date.now() + 15_000;
+				while ((await rows.count()) <= before) {
+					if (Date.now() > deadline) {
+						throw new Error("The passkey was not added");
+					}
+					await page.waitForTimeout(200);
+				}
+				await page.waitForTimeout(1200);
+			}
+			await rows
+				.first()
+				.getByRole("button", { name: /^Remove/ })
+				.click();
+			await page.waitForTimeout(900);
+			await page.getByRole("alertdialog").getByRole("button", { name: "Remove" }).click();
+			await region.getByText("Passkey removed.").waitFor();
+			await page.waitForTimeout(1500);
+		},
+	},
+	{
 		name: "edit-name",
 		// A different name on each device, so the second recording still has a change to save.
 		run: async (page, mobile) => {
@@ -268,7 +319,24 @@ async function serve(dir: string, whileUp: (baseUrl: string) => Promise<void>): 
 	}
 }
 
-async function recordFlows(baseUrl: string, dir: string): Promise<void> {
+// Setup (how each recording signs in) is closed once any passkey exists, so a flow that adds
+// passkeys must not leave them behind for the next recording. This clears them from the server's
+// local D1 file.
+function clearPasskeys(serverDir: string): void {
+	const folder = join(serverDir, ".cloudflare/state/v3/d1/miniflare-D1DatabaseObject");
+	for (const file of readdirSync(folder)) {
+		if (file.endsWith(".sqlite") && file !== "metadata.sqlite") {
+			const database = new DatabaseSync(join(folder, file));
+			try {
+				database.exec("DELETE FROM passkey");
+			} finally {
+				database.close();
+			}
+		}
+	}
+}
+
+async function recordFlows(baseUrl: string, dir: string, serverDir: string): Promise<void> {
 	mkdirSync(dir, { recursive: true });
 	const browser = await chromium.launch();
 	try {
@@ -295,6 +363,7 @@ async function recordFlows(baseUrl: string, dir: string): Promise<void> {
 					failure = error;
 				}
 				await context.close();
+				clearPasskeys(serverDir);
 				const source = await video?.path();
 				if (failure === undefined && source !== undefined) {
 					// H.264 in yuv420p with the index up front plays inline on iOS; the sizes must be even.
@@ -366,11 +435,11 @@ try {
 
 	await serve(base, async (url) => {
 		await shots(url, beforeShots);
-		await recordFlows(url, join(out, "flows", "before"));
+		await recordFlows(url, join(out, "flows", "before"), base);
 	});
 	await serve(root, async (url) => {
 		await shots(url, afterShots);
-		await recordFlows(url, join(out, "flows", "after"));
+		await recordFlows(url, join(out, "flows", "after"), root);
 	});
 } finally {
 	try {

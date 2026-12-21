@@ -1,7 +1,7 @@
 // The account footer of the sidebar: the signed-in user (from /api/me) and a menu with Settings,
 // Add a passkey and Log out.
 // On a phone the menu is a bottom sheet, as in claude.ai; on desktop it is a dropdown.
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { ChevronsUpDownIcon, FingerprintIcon, LogOutIcon, SettingsIcon } from "lucide-react";
 import { useState } from "react";
@@ -20,7 +20,7 @@ import {
 import { SidebarMenuButton, useSidebar } from "@/components/ui/sidebar";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useIsMobile } from "@/hooks/use-mobile";
-import { meQuery } from "@/lib/api";
+import { meQuery, passkeysKey } from "@/lib/api";
 import { getAuthClient, warmAuthClient } from "@/lib/auth-client";
 import { initials } from "@/lib/initials";
 import { useSignOut } from "@/lib/sign-out";
@@ -31,6 +31,7 @@ const sheetRow =
 
 function useAccount() {
 	const me = useQuery(meQuery);
+	const queryClient = useQueryClient();
 	const signOut = useSignOut();
 	const [passkeyNote, setPasskeyNote] = useState<string | null>(null);
 
@@ -38,6 +39,7 @@ function useAccount() {
 		setPasskeyNote(null);
 		const result = await (await getAuthClient()).passkey.addPasskey();
 		setPasskeyNote(result?.error ? "Couldn’t add a passkey" : "Passkey added");
+		await queryClient.invalidateQueries({ queryKey: passkeysKey });
 	}
 
 	return {

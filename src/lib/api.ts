@@ -55,3 +55,6 @@ export async function getMe() {
 // Who is signed in. Checked again when the tab regains focus after a few minutes, so an
 // expired or ended session shows the sign-in screen instead of a broken page.
 export const meQuery = { queryKey: ["me"], queryFn: getMe, staleTime: 5 * 60_000 } as const;
+
+// The signed-in user's passkeys (Settings → Account). Kept here so the always-loaded account menu can refresh the list without importing the Settings code.
+export const passkeysKey = ["passkeys"] as const;
