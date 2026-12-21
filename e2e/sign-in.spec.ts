@@ -9,6 +9,11 @@ test.use({ storageState: { cookies: [], origins: [] }, signedOut: true });
 
 const tags = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
 
+// Setup closes for good once any test has added a passkey, so the tests that only look at the
+// form say it is still open.
+const offerSetup = (page: Page) =>
+	page.route("**/api/auth/setup/status", (route) => route.fulfill({ json: { open: true } }));
+
 async function addVirtualPasskey(page: Page) {
 	const cdp = await page.context().newCDPSession(page);
 	await cdp.send("WebAuthn.enable");
@@ -59,6 +64,7 @@ test("sets up an account with the setup code, then signs in again with its passk
 });
 
 test("a wrong setup code is refused and says so", async ({ page }) => {
+	await offerSetup(page);
 	await page.goto("/");
 	await page.getByRole("button", { name: "First time here? Set up" }).click();
 	await page.getByLabel("Name").fill("Nope");
@@ -75,6 +81,7 @@ for (const colorScheme of ["light", "dark"] as const) {
 				page,
 			}) => {
 				await page.emulateMedia({ colorScheme, contrast });
+				await offerSetup(page);
 				await page.goto("/");
 				if (setup) {
 					await page.getByRole("button", { name: "First time here? Set up" }).click();

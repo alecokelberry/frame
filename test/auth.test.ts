@@ -128,6 +128,24 @@ describe("the setup code", () => {
 	});
 });
 
+const status = async () => (await get("/api/auth/setup/status")).json();
+
+describe("the setup status", () => {
+	it("is open until anyone has a passkey", async () => {
+		expect(await status()).toEqual({ open: true });
+		await claim();
+		expect(await status()).toEqual({ open: true });
+		await addPasskeys("ada@example.com", ["k1"]);
+		expect(await status()).toEqual({ open: false });
+	});
+
+	it("is closed when no code is set", async () => {
+		const auth = authFor({ ...workerEnv, SETUP_CODE: undefined }, attempt(""));
+		const response = await auth.handler(new Request(`${origin}/api/auth/setup/status`));
+		expect(await response.json()).toEqual({ open: false });
+	});
+});
+
 describe("a signed-in request", () => {
 	it("reaches every /api route, and ends with sign out", async () => {
 		const cookie = sessionCookie(await claim());

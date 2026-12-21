@@ -2,7 +2,7 @@
 // users and sessions in D1 through Drizzle. There are no passwords and no public sign-up.
 // The first account is made with a setup code (the SETUP_CODE secret): /api/auth/setup/claim
 // checks it, creates the user and signs them in so they can add a passkey. Once any passkey
-// exists the endpoint refuses everyone; delete the secret too, so it can't linger.
+// exists the endpoint refuses everyone, and /api/auth/setup/status says setup is closed; delete the secret too, so it can't linger.
 import { drizzleAdapter } from "@better-auth/drizzle-adapter";
 import { passkey } from "@better-auth/passkey";
 import { betterAuth } from "better-auth";
@@ -50,6 +50,14 @@ function setupPlugin(setupCode: string | undefined) {
 	return {
 		id: "frame-setup",
 		endpoints: {
+			// Lets the sign-in screen offer setup only while it can still be done.
+			setupStatus: createAuthEndpoint("/setup/status", { method: "GET" }, async (ctx) =>
+				ctx.json({
+					open:
+						Boolean(setupCode) &&
+						(await ctx.context.adapter.findMany({ model: "passkey", limit: 1 })).length === 0,
+				}),
+			),
 			claimSetup: createAuthEndpoint(
 				"/setup/claim",
 				{

@@ -3,7 +3,6 @@ import { RouterProvider } from "@tanstack/react-router";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import "./index.css";
-import { startAgent } from "./agent";
 import { meQuery } from "./lib/api";
 import { issuesQuery } from "./lib/issues";
 import { createAppRouter } from "./router";
@@ -15,8 +14,11 @@ if (!root) {
 }
 
 watchTheme();
-// Before the first render, so the bridge sees every component as it mounts.
-startAgent();
+// The agent bridge is only for AI agents, so it loads after the page has. ui-sdk hands a late
+// bridge the components that are already on screen.
+addEventListener("load", () => void import("./agent").then(({ startAgent }) => startAgent()), {
+	once: true,
+});
 
 const queryClient = new QueryClient({ defaultOptions: { queries: { retry: 1 } } });
 const router = createAppRouter();
