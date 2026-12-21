@@ -59,7 +59,7 @@ My own small version of an internal company app, built to learn. I'm a junior en
 
 ## Database
 
-D1 database `frame-db`, id `6b6100e6-b11f-4478-be23-5d19fbd2fdad` (an identifier, not a secret), bound as `DB`. The tables live in `worker/db/schema.ts` (issue shapes shared with the app are in `worker/db/issue-schema.ts`, which has no database code so the app can import it); migrations in `migrations/` include a made-up seed.
+D1 database `frame-db`, id `6b6100e6-b11f-4478-be23-5d19fbd2fdad` (an identifier, not a secret), bound as `DB`. The tables live in `worker/db/schema.ts` (issue shapes shared with the app are in `worker/db/issue-schema.ts`, which has no database code so the app can import it); migrations are in `migrations/`.
 
 **Issues** (`issues` table, `worker/issues.ts`) belong to a person: the key is (`user_id`, `number`) and the id the app shows is `FRM-<number>`, numbered from 1 for each person. Every query takes the signed-in user's id, so nobody can reach another's rows. A new account starts with eight made-up sample issues, added when it is created (they are dated back from now, so they live in `worker/issues.ts`, not in a migration). API: `GET /api/issues` (the whole list; the filters are for the MCP tool), `POST /api/issues`, `PATCH /api/issues/:id` (title, description, status, priority, pinned; pinning isn't activity, so it keeps `updatedAt`). The app loads the whole list once (TanStack Query, `src/lib/issues.ts`) and filters Recents and search in the browser; status and pin changes are optimistic and rolled back on an error, filing waits for the server. If one person ever has thousands of issues, move the list to server-side filtering and paging.
 
