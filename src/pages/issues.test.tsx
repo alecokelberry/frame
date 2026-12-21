@@ -1,4 +1,4 @@
-import { screen, within } from "@testing-library/react";
+import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, expect, it, vi } from "vite-plus/test";
 
@@ -251,4 +251,14 @@ it("doesn't call a loading issue missing", async () => {
 	renderApp("/issues/FRM-7", { issues: false });
 	await screen.findByRole("link", { name: "All issues" });
 	expect(screen.queryByRole("heading", { name: "Issue not found" })).toBeNull();
+});
+
+it("closes search on one Escape, even with text typed", async () => {
+	const user = userEvent.setup();
+	renderApp("/issues");
+	await user.click(await screen.findByRole("button", { name: "Search" }));
+	const dialog = await screen.findByRole("dialog", { name: "Search" });
+	await user.type(within(dialog).getByRole("combobox"), "coffee");
+	await user.keyboard("{Escape}");
+	await waitFor(() => expect(screen.queryByRole("dialog", { name: "Search" })).toBeNull());
 });
