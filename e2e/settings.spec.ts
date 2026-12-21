@@ -10,7 +10,7 @@ test("the account menu opens Settings", async ({ page }, testInfo) => {
 	if (phone) {
 		await page.getByRole("button", { name: "Toggle Sidebar" }).click();
 	}
-	await page.getByRole("button", { name: /^e2e@frame\.test/ }).click();
+	await page.getByRole("button", { name: /^e2e-(desktop|phone)@frame\.test/ }).click();
 	await page.getByRole(phone ? "link" : "menuitem", { name: "Settings" }).click();
 	await expect(page).toHaveTitle("Settings · Frame");
 	if (phone) {
@@ -30,10 +30,10 @@ test("the account menu opens Settings", async ({ page }, testInfo) => {
 	}
 });
 
-test("Account shows the email and a log-out link", async ({ page }) => {
+test("Account shows the email and a log-out link", async ({ page, isMobile }) => {
 	await page.goto("/settings/account");
 	const profile = page.getByRole("region", { name: "Profile" });
-	await expect(profile.getByText("e2e@frame.test")).toBeVisible();
+	await expect(profile.getByText(`e2e-${isMobile ? "phone" : "desktop"}@frame.test`)).toBeVisible();
 	await expect(page.getByRole("button", { name: "Log out" })).toBeVisible();
 });
 
@@ -52,9 +52,8 @@ test("Connect shows this site's MCP address", async ({ page, baseURL }) => {
 	await expect(page.getByRole("button", { name: "Copy" })).toBeVisible();
 });
 
-test("a new full name is saved and the sidebar initials follow", async ({ page }, testInfo) => {
-	// One shared test user: only one project may edit its name.
-	test.skip(testInfo.project.name !== "desktop", "edits the shared user, so desktop only");
+test("a new full name is saved and the sidebar initials follow", async ({ page, isMobile }) => {
+	test.skip(isMobile, "the account button is inside the sidebar drawer on a phone");
 	await page.goto("/settings/account");
 	const field = page.getByRole("textbox", { name: "Full name" });
 	const original = await field.inputValue();
@@ -65,7 +64,9 @@ test("a new full name is saved and the sidebar initials follow", async ({ page }
 		await expect(page.getByText("Saved")).toBeVisible();
 		await page.reload();
 		await expect(page.getByRole("textbox", { name: "Full name" })).toHaveValue(next);
-		await expect(page.getByRole("button", { name: /^e2e@frame\.test/ })).toContainText("ZQ");
+		await expect(
+			page.getByRole("button", { name: /^e2e-(desktop|phone)@frame\.test/ }),
+		).toContainText("ZQ");
 	} finally {
 		await page.getByRole("textbox", { name: "Full name" }).fill(original);
 		await page.getByRole("button", { name: "Save" }).click();

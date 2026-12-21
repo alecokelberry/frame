@@ -5,6 +5,7 @@ import { useId } from "react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
 import { Label } from "@/components/ui/label";
 import {
 	Select,
@@ -13,7 +14,7 @@ import {
 	SelectTrigger,
 	SelectValue,
 } from "@/components/ui/select";
-import { issuePriorities, issueStatuses, useIssueActions, useIssues } from "@/lib/issues";
+import { issuePriorities, issueStatuses, useIssueActions, useIssuesQuery } from "@/lib/issues";
 import { fullDay, relativeTime } from "@/lib/time";
 
 const statuses = (["open", "in_progress", "done"] as const).map((value) => ({
@@ -23,8 +24,9 @@ const statuses = (["open", "in_progress", "done"] as const).map((value) => ({
 
 export function IssuePage() {
 	const { issueId } = useParams({ from: "/issues/$issueId" });
-	const issue = useIssues().find((item) => item.id === issueId);
-	const { setStatus, togglePin } = useIssueActions();
+	const query = useIssuesQuery();
+	const issue = query.data?.find((item) => item.id === issueId);
+	const { setStatus, setPinned, failed } = useIssueActions();
 	const statusId = useId();
 
 	return (
@@ -72,7 +74,7 @@ export function IssuePage() {
 							variant="outline"
 							size="sm"
 							className="sm:ml-auto"
-							onClick={() => togglePin(issue.id)}
+							onClick={() => setPinned(issue.id, !issue.pinned)}
 						>
 							{issue.pinned ? (
 								<PinOffIcon data-icon="inline-start" />
@@ -82,6 +84,11 @@ export function IssuePage() {
 							{issue.pinned ? "Unpin" : "Pin"}
 						</Button>
 					</div>
+					{failed && (
+						<p role="alert" className="mt-2 text-sm text-destructive">
+							Couldn’t save that change. It has been put back.
+						</p>
+					)}
 					<div className="mt-6 rounded-2xl bg-card p-5 shadow-xs ring-1 ring-border">
 						<p dir="auto" className="wrap-anywhere whitespace-pre-wrap">
 							{issue.description || <span className="text-muted-foreground">No description.</span>}
@@ -98,11 +105,31 @@ export function IssuePage() {
 						</time>
 					</p>
 				</article>
+			) : query.isPending ? (
+				<div aria-hidden="true" className="mt-4 grid gap-3">
+					<Skeleton className="h-3 w-16" />
+					<Skeleton className="h-9 w-2/3" />
+					<Skeleton className="h-24 w-full rounded-2xl" />
+				</div>
+			) : query.isError ? (
+				<div className="mt-6">
+					<h1 className="font-heading text-2xl">Couldn’t load this issue</h1>
+					<p className="mt-1 text-sm text-muted-foreground">Try again in a moment.</p>
+					<Button
+						variant="outline"
+						size="sm"
+						className="mt-4"
+						onClick={() => void query.refetch()}
+						loading={query.isFetching}
+					>
+						Retry
+					</Button>
+				</div>
 			) : (
 				<div className="mt-6">
 					<h1 className="font-heading text-2xl">Issue not found</h1>
 					<p className="mt-1 text-sm text-muted-foreground">
-						New issues are cleared when the page reloads.
+						No issue has this number. It may have been mistyped.
 					</p>
 				</div>
 			)}
