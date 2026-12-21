@@ -88,7 +88,7 @@ function RowMenu({ issue }: { issue: Issue }) {
 						size="icon-sm"
 						aria-label={`Actions for ${issue.title}`}
 						// Out of the way until the row is pointed at; always there on touch and keyboard.
-						className="mr-1.5 shrink-0 text-muted-foreground transition-opacity md:pointer-fine:absolute md:pointer-fine:right-0 pointer-fine:opacity-0 pointer-fine:group-focus-within/row:opacity-100 pointer-fine:group-hover/row:opacity-100 pointer-fine:aria-expanded:opacity-100"
+						className="mr-1.5 shrink-0 text-muted-foreground transition-opacity @xl:pointer-fine:absolute @xl:pointer-fine:right-0 pointer-fine:opacity-0 pointer-fine:group-focus-within/row:opacity-100 pointer-fine:group-hover/row:opacity-100 pointer-fine:aria-expanded:opacity-100"
 					/>
 				}
 			>
@@ -113,6 +113,7 @@ function RowMenu({ issue }: { issue: Issue }) {
 	);
 }
 
+// A row lays out by the list's own width: beside the sidebar a tablet is as narrow as a phone.
 function IssueRow({ issue, entering }: { issue: Issue; entering: boolean }) {
 	return (
 		<li
@@ -125,25 +126,25 @@ function IssueRow({ issue, entering }: { issue: Issue; entering: boolean }) {
 				to="/issues/$issueId"
 				params={{ issueId: issue.id }}
 				search={(previous) => previous}
-				className="flex min-h-12 min-w-0 flex-1 items-start gap-3 rounded-xl py-2.5 pr-2 pl-3 outline-none md:pointer-fine:pr-3 focus-visible:ring-2 focus-visible:ring-ring md:items-center"
+				className="flex min-h-12 min-w-0 flex-1 items-start gap-3 rounded-xl py-2.5 pr-2 pl-3 outline-none @xl:pointer-fine:pr-3 focus-visible:ring-2 focus-visible:ring-ring @xl:items-center"
 			>
-				<StatusIcon status={issue.status} className="mt-1 md:mt-0" />
+				<StatusIcon status={issue.status} className="mt-1 @xl:mt-0" />
 				<span className="sr-only">{issueStatuses[issue.status].label}</span>
-				<span className="flex min-w-0 flex-1 flex-col gap-1 md:flex-row md:items-center md:gap-4">
+				<span className="flex min-w-0 flex-1 flex-col gap-1 @xl:flex-row @xl:items-center @xl:gap-4">
 					<span
 						dir="auto"
-						className="line-clamp-2 text-[0.9375rem] wrap-anywhere md:line-clamp-1 md:flex-1"
+						className="line-clamp-2 text-[0.9375rem] wrap-anywhere @xl:line-clamp-1 @xl:flex-1"
 					>
 						{issue.title}
 					</span>
-					<span className="flex shrink-0 items-center gap-2.5 text-xs text-muted-foreground tabular-nums md:gap-4">
+					<span className="flex shrink-0 items-center gap-2.5 text-xs text-muted-foreground tabular-nums @xl:gap-4">
 						<PriorityIcon priority={issue.priority} />
-						<span className="md:w-14">{issue.id}</span>
+						<span className="@xl:w-14">{issue.id}</span>
 						<time
 							dateTime={issue.updatedAt}
 							title={`Updated ${fullDay.format(new Date(issue.updatedAt))}`}
 							// On a mouse the row's menu takes the time's place while the row is pointed at.
-							className="transition-opacity md:w-24 md:text-right md:pointer-fine:group-focus-within/row:opacity-0 md:pointer-fine:group-hover/row:opacity-0 md:pointer-fine:group-has-aria-expanded/row:opacity-0"
+							className="transition-opacity @xl:w-24 @xl:text-right @xl:pointer-fine:group-focus-within/row:opacity-0 @xl:pointer-fine:group-hover/row:opacity-0 @xl:pointer-fine:group-has-aria-expanded/row:opacity-0"
 						>
 							<span className="sr-only">Updated </span>
 							{relativeTime(issue.updatedAt)}
@@ -195,7 +196,7 @@ export function IssuesPage() {
 		tab === "all" ? matching.length : matching.filter((issue) => issue.status === tab).length;
 
 	return (
-		<div className="mx-auto w-full max-w-3xl px-4 pt-2 pb-16 md:px-8 md:pt-8">
+		<div className="@container mx-auto w-full max-w-3xl px-4 pt-2 pb-16 md:px-8 md:pt-8">
 			<div className="flex flex-wrap items-center gap-x-3 gap-y-4">
 				<h1 className="mr-auto font-heading text-3xl font-normal tracking-tight md:text-title">
 					Issues
@@ -307,7 +308,7 @@ export function IssuesPage() {
 						<div key={index} className="flex h-12 items-center gap-3">
 							<Skeleton className="size-4 rounded-full" />
 							<Skeleton className={cn("h-3.5 rounded-full", width)} />
-							<Skeleton className="ml-auto h-3 w-16 rounded-full max-md:hidden" />
+							<Skeleton className="ml-auto h-3 w-16 rounded-full @max-xl:hidden" />
 						</div>
 					))}
 				</div>
