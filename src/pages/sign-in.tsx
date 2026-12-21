@@ -75,8 +75,9 @@ export function SignInPage() {
 
 	return (
 		<main className="flex min-h-dvh flex-col items-center justify-center bg-background px-6 py-10">
-			<div className="w-full max-w-sm">
-				<FrameMark className="mb-6 size-9 text-primary-active" />
+			{/* Keyed, so switching between sign-in and setup settles into place again. */}
+			<div key={setup ? "setup" : "sign-in"} className="w-full max-w-sm *:rise">
+				<FrameMark className="mb-6 size-10 text-primary-active [&_*]:animate-draw" />
 				<h1 className="font-heading text-3xl font-normal tracking-tight text-balance">
 					{setup ? "Set up Frame" : "Sign in to Frame"}
 				</h1>

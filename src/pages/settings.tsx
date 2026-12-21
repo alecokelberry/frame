@@ -1,12 +1,13 @@
-// Settings, laid out like claude.ai's. Desktop: a section list on the left and the chosen section
-// on the right. Phone: /settings is the list on its own, and each section opens as a page with a
-// back arrow. Sections come in groups, divided by a hairline.
+// Settings. Desktop: a section list on the left and the chosen section on the right.
+// Phone: /settings is the list on its own, and each section opens as a page with a back arrow.
 import { useQuery } from "@tanstack/react-query";
 import { Link, Navigate, Outlet, useRouterState } from "@tanstack/react-router";
 import {
 	CheckIcon,
 	ChevronLeftIcon,
+	ChevronRightIcon,
 	CopyIcon,
+	LogOutIcon,
 	MonitorIcon,
 	MoonIcon,
 	PaletteIcon,
@@ -27,40 +28,52 @@ import { useIsMobile } from "@/hooks/use-mobile";
 import { meQuery } from "@/lib/api";
 import { initials } from "@/lib/initials";
 import { useSignOut } from "@/lib/sign-out";
+import { cn } from "@/lib/utils";
 import { setPreference, useThemePreference } from "@/theme/theme";
 import type { ThemePreference } from "@/theme/theme";
 
-const groups = [
-	[{ label: "Account", to: "/settings/account", icon: UserIcon }],
-	[{ label: "Appearance", to: "/settings/appearance", icon: PaletteIcon }],
-	[{ label: "Connect", to: "/settings/connect", icon: PlugIcon }],
+const sections = [
+	{ label: "Account", to: "/settings/account", icon: UserIcon },
+	{ label: "Appearance", to: "/settings/appearance", icon: PaletteIcon },
+	{ label: "Connect", to: "/settings/connect", icon: PlugIcon },
 ] as const;
 
-// The section list: icon rows on a phone, a quieter list beside the page on desktop.
+// A card's action fills its row, edge to edge.
+const cardAction =
+	"-mx-4 h-13 w-[calc(100%+2rem)] justify-start gap-3 rounded-none px-4 focus-visible:-outline-offset-2 md:h-12";
+
+// The surface a group of settings sits on.
+const card = "divide-y divide-border overflow-hidden rounded-2xl border border-border bg-card px-4";
+
+// The section list: a grouped card with chevrons on a phone, quiet rows beside the page on desktop.
 function SectionList({ phone }: { phone: boolean }) {
 	return (
 		<nav aria-label="Settings sections">
-			{groups.map((group, index) => (
-				<ul
-					key={group[0].to}
-					className={`flex flex-col gap-0.5 py-2 ${index > 0 ? "border-t border-border" : ""}`}
-				>
-					{group.map((section) => (
-						<li key={section.to}>
-							<Link
-								to={section.to}
-								activeProps={phone ? undefined : { "aria-current": "page", "data-active": "" }}
-								className={`flex items-center gap-3 rounded-lg px-3 outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring data-active:bg-accent ${
-									phone ? "h-12 text-base" : "h-9 text-sm font-medium text-muted-foreground"
-								} data-active:text-foreground`}
-							>
-								<section.icon aria-hidden="true" className="size-4.5 text-muted-foreground" />
-								{section.label}
-							</Link>
-						</li>
-					))}
-				</ul>
-			))}
+			<ul className={phone ? cn(card, "mt-2 px-0") : "flex flex-col gap-0.5"}>
+				{sections.map((section) => (
+					<li key={section.to}>
+						<Link
+							to={section.to}
+							activeProps={phone ? undefined : { "aria-current": "page", "data-active": "" }}
+							className={cn(
+								"flex items-center gap-3 px-3 transition-[background-color,color,scale] duration-(--duration-fast) outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset data-active:bg-accent data-active:text-foreground",
+								phone
+									? "h-13 px-4 text-base active:bg-selected"
+									: "h-9 rounded-lg text-sm font-medium text-muted-foreground active:scale-[0.98]",
+							)}
+						>
+							<section.icon aria-hidden="true" className="size-4.5 text-muted-foreground" />
+							{section.label}
+							{phone && (
+								<ChevronRightIcon
+									aria-hidden="true"
+									className="ml-auto size-4 text-muted-foreground"
+								/>
+							)}
+						</Link>
+					</li>
+				))}
+			</ul>
 		</nav>
 	);
 }
@@ -91,7 +104,7 @@ export function SettingsLayout() {
 						<h1 className="font-heading text-xl font-normal">{title}</h1>
 					</div>
 				) : (
-					<h1 className="pt-4 pb-2 text-center font-heading text-xl font-normal">Settings</h1>
+					<h1 className="pt-2 pb-2 font-heading text-3xl font-normal tracking-tight">Settings</h1>
 				)}
 				<Outlet />
 			</div>
@@ -99,10 +112,10 @@ export function SettingsLayout() {
 	}
 
 	return (
-		<div className="mx-auto w-full max-w-4xl px-8 pt-10 pb-16">
+		<div className="mx-auto w-full max-w-3xl px-8 pt-8 pb-16">
 			<h1 className="font-heading text-title font-normal tracking-tight">Settings</h1>
 			<div className="mt-8 flex gap-10">
-				<div className="w-48 shrink-0">
+				<div className="w-44 shrink-0">
 					<SectionList phone={false} />
 				</div>
 				<div className="min-w-0 flex-1">
@@ -123,10 +136,10 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 	const headingId = useId();
 	return (
 		<section aria-labelledby={headingId} className="mb-8 last:mb-0">
-			<h2 id={headingId} className="pb-2 text-base font-medium">
+			<h2 id={headingId} className="px-1 pb-2 text-xs font-medium text-muted-foreground">
 				{title}
 			</h2>
-			<div className="divide-y divide-border">{children}</div>
+			<div className={card}>{children}</div>
 		</section>
 	);
 }
@@ -154,7 +167,7 @@ function isPreference(value: unknown): value is ThemePreference {
 export function AppearanceSettings() {
 	const preference = useThemePreference();
 	return (
-		<div className="divide-y divide-border">
+		<div className={card}>
 			<Row label="Color mode">
 				<RadioGroup
 					aria-label="Color mode"
@@ -164,15 +177,15 @@ export function AppearanceSettings() {
 							setPreference(value);
 						}
 					}}
-					className="flex gap-2"
+					className="grid grid-cols-3 gap-0.5 rounded-xl bg-muted p-1 md:flex"
 				>
 					{modes.map((mode) => (
 						<Radio
 							key={mode.value}
 							value={mode.value}
-							className="flex h-10 items-center gap-2 rounded-lg border border-border px-3 text-sm outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring data-checked:border-primary data-checked:bg-accent md:h-9"
+							className="flex h-(--control-sm) items-center justify-center gap-2 rounded-lg px-3 text-sm text-muted-foreground transition-[background-color,color,box-shadow,scale] duration-(--duration-base) ease-out outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring active:scale-[0.97] data-checked:bg-tab-active data-checked:text-foreground data-checked:shadow-sm forced-colors:data-checked:outline-2 forced-colors:data-checked:outline-[Highlight] forced-colors:data-checked:outline-solid"
 						>
-							<mode.icon className="size-4 text-muted-foreground" aria-hidden="true" />
+							<mode.icon className="size-4" aria-hidden="true" />
 							{mode.label}
 						</Radio>
 					))}
@@ -210,11 +223,10 @@ export function AccountSettings() {
 				<Passkeys />
 			</Section>
 			<Section title="Where you’re logged in">
-				<div className="py-3">
-					<Button variant="secondary" onClick={() => void signOut()}>
-						Log out
-					</Button>
-				</div>
+				<Button variant="ghost" className={cardAction} onClick={() => void signOut()}>
+					<LogOutIcon aria-hidden="true" />
+					Log out
+				</Button>
 			</Section>
 		</>
 	);
@@ -249,11 +261,18 @@ function CopyUrl({ url }: { url: string }) {
 	};
 	return (
 		<div className="flex min-w-0 items-center gap-2">
-			<code className="min-w-0 flex-1 rounded-lg border border-border px-3 py-2 text-sm break-all md:flex-none">
+			<code className="min-w-0 flex-1 rounded-lg bg-muted px-3 py-2 text-[0.8125rem] break-all md:flex-none">
 				{url}
 			</code>
 			<Button variant="secondary" onClick={copy}>
-				{state === "copied" ? <CheckIcon aria-hidden="true" /> : <CopyIcon aria-hidden="true" />}
+				{/* Both icons share one cell, so one turns into the other. */}
+				<span className="grid *:col-start-1 *:row-start-1 *:transition-spin">
+					<CopyIcon aria-hidden="true" className={cn(state === "copied" && "scale-50 opacity-0")} />
+					<CheckIcon
+						aria-hidden="true"
+						className={cn(state !== "copied" && "scale-50 -rotate-45 opacity-0")}
+					/>
+				</span>
 				{state === "copied" ? "Copied" : "Copy"}
 			</Button>
 			<span role="status" className="sr-only">

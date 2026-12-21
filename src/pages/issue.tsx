@@ -1,13 +1,21 @@
-// One issue: its description, a status you can change, and an Edit form for the text and priority.
+// One issue: its title, status and priority, the description, and an Edit form that takes their place.
 import { Link, useParams } from "@tanstack/react-router";
-import { ArrowLeftIcon, PencilIcon, PinIcon, PinOffIcon } from "lucide-react";
-import { useId, useRef, useState } from "react";
+import {
+	ArrowLeftIcon,
+	CloudOffIcon,
+	FileQuestionIcon,
+	PencilIcon,
+	PinIcon,
+	PinOffIcon,
+} from "lucide-react";
+import { useRef, useState } from "react";
 
 import { IssueEditor } from "@/components/issue-editor";
-import { Badge } from "@/components/ui/badge";
+import { PriorityIcon } from "@/components/priority-icon";
+import { StateScreen } from "@/components/state-screen";
+import { StatusIcon } from "@/components/status-icon";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Label } from "@/components/ui/label";
 import {
 	Select,
 	SelectContent,
@@ -28,7 +36,6 @@ export function IssuePage() {
 	const query = useIssuesQuery();
 	const issue = query.data?.find((item) => item.id === issueId);
 	const { setStatus, setPinned, edit, failed } = useIssueActions();
-	const statusId = useId();
 	const [editing, setEditing] = useState(false);
 	const editButton = useRef<HTMLButtonElement>(null);
 	const stopEditing = () => {
@@ -38,73 +45,43 @@ export function IssuePage() {
 	};
 
 	return (
-		<div className="mx-auto w-full max-w-3xl px-4 pt-6 pb-16 md:px-8 md:pt-10">
-			<Link
-				to="/issues"
-				search={(previous) => previous}
-				className="inline-flex min-h-8 items-center gap-1.5 rounded-md text-sm text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
-			>
-				<ArrowLeftIcon className="size-4" />
-				All issues
-			</Link>
+		<div className="mx-auto w-full max-w-3xl px-4 pt-2 pb-16 md:px-8 md:pt-8">
+			<div className="flex min-h-(--control) items-center gap-2">
+				<Link
+					to="/issues"
+					search={(previous) => previous}
+					className="group/back -ml-2 inline-flex h-(--control-sm) items-center gap-1.5 rounded-lg px-2 text-sm text-muted-foreground transition-colors outline-none hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+				>
+					<ArrowLeftIcon className="size-4 transition-transform duration-(--duration-base) ease-out group-hover/back:-translate-x-0.5" />
+					All issues
+				</Link>
+				{issue && (
+					<div className="ml-auto flex gap-1">
+						<Button
+							ref={editButton}
+							variant="ghost"
+							size="sm"
+							disabled={editing}
+							onClick={() => setEditing(true)}
+						>
+							<PencilIcon data-icon="inline-start" />
+							Edit
+						</Button>
+						<Button variant="ghost" size="sm" onClick={() => setPinned(issue.id, !issue.pinned)}>
+							{issue.pinned ? (
+								<PinOffIcon data-icon="inline-start" />
+							) : (
+								<PinIcon data-icon="inline-start" />
+							)}
+							{issue.pinned ? "Unpin" : "Pin"}
+						</Button>
+					</div>
+				)}
+			</div>
 
 			{issue ? (
-				<article className="mt-4">
+				<article className="mt-6">
 					<p className="text-xs text-muted-foreground tabular-nums">{issue.id}</p>
-					{!editing && (
-						<h1
-							dir="auto"
-							className="mt-1 font-heading text-3xl font-normal tracking-tight wrap-anywhere"
-						>
-							{issue.title}
-						</h1>
-					)}
-					<div className="mt-4 flex flex-wrap items-center gap-3">
-						<Label htmlFor={statusId}>Status</Label>
-						<Select
-							value={issue.status}
-							onValueChange={(value) => value && setStatus(issue.id, value)}
-							items={statuses}
-						>
-							<SelectTrigger id={statusId} size="sm">
-								<SelectValue />
-							</SelectTrigger>
-							<SelectContent>
-								{statuses.map((item) => (
-									<SelectItem key={item.value} value={item.value}>
-										{item.label}
-									</SelectItem>
-								))}
-							</SelectContent>
-						</Select>
-						<Badge variant={issuePriorities[issue.priority].variant}>
-							{issuePriorities[issue.priority].label} priority
-						</Badge>
-						<div className="flex gap-2 sm:ml-auto">
-							<Button
-								ref={editButton}
-								variant="outline"
-								size="sm"
-								disabled={editing}
-								onClick={() => setEditing(true)}
-							>
-								<PencilIcon data-icon="inline-start" />
-								Edit
-							</Button>
-							<Button
-								variant="outline"
-								size="sm"
-								onClick={() => setPinned(issue.id, !issue.pinned)}
-							>
-								{issue.pinned ? (
-									<PinOffIcon data-icon="inline-start" />
-								) : (
-									<PinIcon data-icon="inline-start" />
-								)}
-								{issue.pinned ? "Unpin" : "Pin"}
-							</Button>
-						</div>
-					</div>
 					{failed && (
 						<p role="alert" className="mt-2 text-sm text-destructive">
 							Couldn’t save that change. It has been put back.
@@ -120,15 +97,48 @@ export function IssuePage() {
 							onCancel={stopEditing}
 						/>
 					) : (
-						<div className="mt-6 rounded-2xl bg-card p-5 shadow-xs ring-1 ring-border">
-							<p dir="auto" className="wrap-anywhere whitespace-pre-wrap">
+						<>
+							<h1
+								dir="auto"
+								className="mt-2 font-heading text-3xl font-normal tracking-tight text-balance wrap-anywhere"
+							>
+								{issue.title}
+							</h1>
+							<div className="mt-4 flex flex-wrap items-center gap-2">
+								<Select
+									value={issue.status}
+									onValueChange={(value) => value && setStatus(issue.id, value)}
+									items={statuses}
+								>
+									<SelectTrigger size="sm" aria-label="Status" className="gap-2 rounded-full">
+										<StatusIcon status={issue.status} />
+										<SelectValue />
+									</SelectTrigger>
+									<SelectContent className="min-w-40" align="start" alignItemWithTrigger={false}>
+										{statuses.map((item) => (
+											<SelectItem key={item.value} value={item.value}>
+												<StatusIcon status={item.value} />
+												{item.label}
+											</SelectItem>
+										))}
+									</SelectContent>
+								</Select>
+								<span className="inline-flex h-(--control-sm) items-center gap-2 px-2 text-[0.8125rem] text-muted-foreground">
+									<PriorityIcon priority={issue.priority} labelled={false} />
+									{issuePriorities[issue.priority].label} priority
+								</span>
+							</div>
+							<p
+								dir="auto"
+								className="mt-6 border-t border-border pt-6 text-[0.9375rem] leading-7 wrap-anywhere whitespace-pre-wrap"
+							>
 								{issue.description || (
 									<span className="text-muted-foreground">No description.</span>
 								)}
 							</p>
-						</div>
+						</>
 					)}
-					<p className="mt-3 text-xs text-muted-foreground">
+					<p className="mt-8 text-xs text-muted-foreground">
 						Created{" "}
 						<time dateTime={issue.createdAt} title={fullDay.format(new Date(issue.createdAt))}>
 							{relativeTime(issue.createdAt)}
@@ -140,32 +150,34 @@ export function IssuePage() {
 					</p>
 				</article>
 			) : query.isPending ? (
-				<div aria-hidden="true" className="mt-4 grid gap-3">
-					<Skeleton className="h-3 w-16" />
+				<div
+					aria-hidden="true"
+					className="mt-6 grid animate-in gap-4 delay-150 fill-mode-both fade-in-0"
+				>
+					<Skeleton className="h-3 w-14 rounded-full" />
 					<Skeleton className="h-9 w-2/3" />
-					<Skeleton className="h-24 w-full rounded-2xl" />
+					<Skeleton className="h-(--control-sm) w-56 rounded-full" />
+					<Skeleton className="mt-4 h-4 w-full rounded-full" />
+					<Skeleton className="h-4 w-4/5 rounded-full" />
 				</div>
 			) : query.isError ? (
-				<div className="mt-6">
-					<h1 className="font-heading text-2xl">Couldn’t load this issue</h1>
-					<p className="mt-1 text-sm text-muted-foreground">Try again in a moment.</p>
-					<Button
-						variant="outline"
-						size="sm"
-						className="mt-4"
-						onClick={() => void query.refetch()}
-						loading={query.isFetching}
-					>
+				<StateScreen
+					icon={CloudOffIcon}
+					heading="h1"
+					title="Couldn’t load this issue"
+					description="Try again in a moment."
+				>
+					<Button variant="outline" onClick={() => void query.refetch()} loading={query.isFetching}>
 						Retry
 					</Button>
-				</div>
+				</StateScreen>
 			) : (
-				<div className="mt-6">
-					<h1 className="font-heading text-2xl">Issue not found</h1>
-					<p className="mt-1 text-sm text-muted-foreground">
-						No issue has this number. It may have been mistyped.
-					</p>
-				</div>
+				<StateScreen
+					icon={FileQuestionIcon}
+					heading="h1"
+					title="Issue not found"
+					description="No issue has this number. It may have been mistyped."
+				/>
 			)}
 		</div>
 	);

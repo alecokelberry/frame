@@ -3,8 +3,8 @@
 import { useEffect, useId, useRef, useState } from "react";
 import type { KeyboardEvent } from "react";
 
+import { PriorityIcon } from "@/components/priority-icon";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
 	Select,
@@ -36,8 +36,7 @@ export function IssueEditor({
 	const [priority, setPriority] = useState(issue.priority);
 	const titleId = useId();
 	const descriptionId = useId();
-	const priorityId = useId();
-	const titleField = useRef<HTMLInputElement>(null);
+	const titleField = useRef<HTMLTextAreaElement>(null);
 
 	useEffect(() => titleField.current?.focus(), []);
 
@@ -62,6 +61,10 @@ export function IssueEditor({
 	// Escape cancels and Cmd/Ctrl+Enter saves, from the two text boxes. (Not from the whole form:
 	// Escape in the priority menu should only close the menu.)
 	const keys = (event: KeyboardEvent<HTMLElement>) => {
+		// Enter and Escape that only confirm or cancel an input method's candidate are not ours.
+		if (event.nativeEvent.isComposing) {
+			return;
+		}
 		if (event.key === "Escape") {
 			onCancel();
 		} else if ((event.metaKey || event.ctrlKey) && event.key === "Enter") {
@@ -70,52 +73,60 @@ export function IssueEditor({
 	};
 
 	return (
-		<form aria-label="Edit issue" onSubmit={save} className="mt-4 grid gap-4">
-			<div className="grid gap-1.5">
-				<Label htmlFor={titleId}>Title</Label>
-				<Input
-					ref={titleField}
-					id={titleId}
-					value={title}
-					onChange={(event) => setTitle(event.target.value)}
-					onKeyDown={keys}
-					required
-					maxLength={120}
-					autoComplete="off"
-				/>
-			</div>
-			<div className="grid gap-1.5">
-				<Label htmlFor={descriptionId}>Description</Label>
-				<Textarea
-					id={descriptionId}
-					value={description}
-					onChange={(event) => setDescription(event.target.value)}
-					onKeyDown={keys}
-					maxLength={2000}
-					className="max-h-64"
-				/>
-			</div>
-			<div className="grid gap-1.5">
-				<Label htmlFor={priorityId}>Priority</Label>
-				<Select
-					value={priority}
-					onValueChange={(value) => value && setPriority(value)}
-					items={priorities}
-				>
-					<SelectTrigger id={priorityId} className="w-full sm:w-48">
-						<SelectValue />
-					</SelectTrigger>
-					<SelectContent>
-						{priorities.map((item) => (
-							<SelectItem key={item.value} value={item.value}>
-								{item.label}
-							</SelectItem>
-						))}
-					</SelectContent>
-				</Select>
-			</div>
-			<div className="flex justify-end gap-2">
-				<Button type="button" variant="outline" onClick={onCancel}>
+		<form aria-label="Edit issue" onSubmit={save} className="enter mt-2 grid gap-3">
+			<Label htmlFor={titleId} className="sr-only">
+				Title
+			</Label>
+			<Textarea
+				ref={titleField}
+				id={titleId}
+				rows={1}
+				value={title}
+				// A title is one line of text that wraps: Enter saves, and pasted newlines become spaces.
+				onChange={(event) => setTitle(event.target.value.replaceAll("\n", " "))}
+				onKeyDown={(event) =>
+					event.key === "Enter" && !event.nativeEvent.isComposing ? save(event) : keys(event)
+				}
+				required
+				maxLength={120}
+				autoComplete="off"
+				placeholder="Issue title"
+				className="min-h-0 resize-none rounded-xl font-heading text-2xl md:text-2xl md:pointer-coarse:text-2xl"
+			/>
+			<Select
+				value={priority}
+				onValueChange={(value) => value && setPriority(value)}
+				items={priorities}
+			>
+				<SelectTrigger size="sm" aria-label="Priority" className="gap-2 rounded-full">
+					<PriorityIcon priority={priority} labelled={false} />
+					<SelectValue />
+				</SelectTrigger>
+				<SelectContent className="min-w-40" align="start" alignItemWithTrigger={false}>
+					{priorities.map((item) => (
+						<SelectItem key={item.value} value={item.value}>
+							{item.label}
+						</SelectItem>
+					))}
+				</SelectContent>
+			</Select>
+			<Label htmlFor={descriptionId} className="sr-only">
+				Description
+			</Label>
+			<Textarea
+				id={descriptionId}
+				value={description}
+				onChange={(event) => setDescription(event.target.value)}
+				onKeyDown={keys}
+				maxLength={2000}
+				placeholder="Add a description"
+				className="max-h-96 min-h-40 rounded-xl text-[0.9375rem] leading-7 md:text-[0.9375rem]"
+			/>
+			<div className="flex items-center justify-end gap-2">
+				<p className="mr-auto text-xs text-muted-foreground pointer-coarse:hidden">
+					Ctrl or ⌘ + Enter saves, Esc cancels
+				</p>
+				<Button type="button" variant="ghost" onClick={onCancel}>
 					Cancel
 				</Button>
 				<Button type="submit" disabled={!title.trim()}>

@@ -4,6 +4,7 @@ import { useNavigate } from "@tanstack/react-router";
 import { createContext, use, useId, useState } from "react";
 import type { ReactNode } from "react";
 
+import { PriorityIcon } from "@/components/priority-icon";
 import { Button } from "@/components/ui/button";
 import {
 	Dialog,
@@ -26,11 +27,16 @@ import {
 import { Textarea } from "@/components/ui/textarea";
 import { issuePriorities, useIssueActions } from "@/lib/issues";
 import type { IssuePriority } from "@/lib/issues";
+import { cn } from "@/lib/utils";
 
 const priorities = (["low", "medium", "high"] as const).map((value) => ({
 	value,
 	label: issuePriorities[value].label,
 }));
+
+// Title and description read as one page to write on; the caret shows where you are.
+const bare =
+	"rounded-none border-0 bg-transparent px-0 shadow-none focus-visible:ring-0 dark:bg-transparent";
 
 const NewIssueContext = createContext<() => void>(() => {});
 
@@ -44,7 +50,6 @@ function NewIssueForm({ onDone, onCancel }: { onDone: () => void; onCancel: () =
 	const [priority, setPriority] = useState<IssuePriority>("medium");
 	const titleId = useId();
 	const descriptionId = useId();
-	const priorityId = useId();
 	const [failed, setFailed] = useState(false);
 
 	async function submit(event: { preventDefault: () => void }) {
@@ -77,8 +82,10 @@ function NewIssueForm({ onDone, onCancel }: { onDone: () => void; onCancel: () =
 			}}
 			className="grid gap-4"
 		>
-			<div className="grid gap-1.5">
-				<Label htmlFor={titleId}>Title</Label>
+			<div className="grid gap-1">
+				<Label htmlFor={titleId} className="sr-only">
+					Title
+				</Label>
 				<Input
 					id={titleId}
 					value={title}
@@ -86,29 +93,40 @@ function NewIssueForm({ onDone, onCancel }: { onDone: () => void; onCancel: () =
 					required
 					maxLength={120}
 					autoComplete="off"
+					placeholder="Issue title"
+					className={cn(
+						bare,
+						"h-auto py-1 text-lg font-medium md:text-lg md:pointer-coarse:text-lg",
+					)}
 				/>
-			</div>
-			<div className="grid gap-1.5">
-				<Label htmlFor={descriptionId}>Description</Label>
+				<Label htmlFor={descriptionId} className="sr-only">
+					Description
+				</Label>
 				<Textarea
 					id={descriptionId}
 					value={description}
 					onChange={(event) => setDescription(event.target.value)}
 					maxLength={2000}
-					className="max-h-48"
+					placeholder="Add a description"
+					className={cn(bare, "max-h-48 min-h-24 resize-none py-1")}
 				/>
 			</div>
-			<div className="grid gap-1.5">
-				<Label htmlFor={priorityId}>Priority</Label>
+			{failed && (
+				<p role="alert" className="text-sm text-destructive">
+					Couldn’t create the issue. Try again in a moment.
+				</p>
+			)}
+			<DialogFooter className="flex-row items-center justify-end">
 				<Select
 					value={priority}
 					onValueChange={(value) => value && setPriority(value)}
 					items={priorities}
 				>
-					<SelectTrigger id={priorityId} className="w-full">
+					<SelectTrigger size="sm" aria-label="Priority" className="mr-auto gap-2 rounded-full">
+						<PriorityIcon priority={priority} labelled={false} />
 						<SelectValue />
 					</SelectTrigger>
-					<SelectContent>
+					<SelectContent className="min-w-40" align="start" alignItemWithTrigger={false}>
 						{priorities.map((item) => (
 							<SelectItem key={item.value} value={item.value}>
 								{item.label}
@@ -116,17 +134,10 @@ function NewIssueForm({ onDone, onCancel }: { onDone: () => void; onCancel: () =
 						))}
 					</SelectContent>
 				</Select>
-			</div>
-			{failed && (
-				<p role="alert" className="text-sm text-destructive">
-					Couldn’t create the issue. Try again in a moment.
-				</p>
-			)}
-			<DialogFooter>
-				<DialogClose render={<Button type="button" variant="outline" onClick={onCancel} />}>
+				<DialogClose render={<Button type="button" variant="ghost" size="sm" onClick={onCancel} />}>
 					Cancel
 				</DialogClose>
-				<Button type="submit" disabled={!title.trim()} loading={creating}>
+				<Button type="submit" size="sm" disabled={!title.trim()} loading={creating}>
 					Create issue
 				</Button>
 			</DialogFooter>
@@ -143,10 +154,12 @@ export function NewIssueProvider({ children }: { children: ReactNode }) {
 			{children}
 			<Dialog open={open} onOpenChange={setOpen}>
 				{/* Anchored near the top so a phone keyboard never covers the fields. */}
-				<DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto max-sm:top-4 max-sm:translate-y-0">
+				<DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto max-sm:top-4 max-sm:translate-y-0 sm:max-w-lg">
 					<DialogHeader>
-						<DialogTitle>New issue</DialogTitle>
-						<DialogDescription>
+						<DialogTitle className="text-sm font-medium text-muted-foreground">
+							New issue
+						</DialogTitle>
+						<DialogDescription className="sr-only">
 							It starts open. You can change its status afterwards.
 						</DialogDescription>
 					</DialogHeader>

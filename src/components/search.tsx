@@ -84,11 +84,29 @@ function SearchPanel({ onDone }: { onDone: () => void }) {
 									<StatusIcon status={issue.status} />
 								</CommandItemIcon>
 								<CommandItemText className="min-w-0 flex-1 truncate" />
+								<span aria-hidden="true" className="text-xs text-muted-foreground tabular-nums">
+									{issue.id}
+								</span>
 							</CommandItem>
 						))}
 					</CommandGroup>
 				)}
 			</CommandList>
+			<div
+				aria-hidden="true"
+				className="flex gap-4 border-t border-border px-4 py-2.5 text-xs text-muted-foreground pointer-coarse:hidden"
+			>
+				{[
+					["↑↓", "Move"],
+					["↵", "Open"],
+					["esc", "Close"],
+				].map(([key, does]) => (
+					<span key={key} className="flex items-center gap-1.5">
+						<kbd className="rounded-sm bg-muted px-1.5 py-0.5 font-sans">{key}</kbd>
+						{does}
+					</span>
+				))}
+			</div>
 		</Command>
 	);
 }
