@@ -1,7 +1,7 @@
 import * as fc from "fast-check";
 import { expect, it } from "vite-plus/test";
 
-import { fullDay, relativeTime, shortDay } from "./time";
+import { dayGroup, fullDay, relativeTime, shortDay } from "./time";
 
 const now = Date.parse("2026-12-20T12:00:00Z");
 const ago = (ms: number) => new Date(now - ms).toISOString();
@@ -64,4 +64,26 @@ it("formats a full date with the time, and a short one without", () => {
 	const date = new Date(2026, 11, 20, 15, 30);
 	expect(fullDay.format(date)).toMatch(/Dec 20, 2026.*3:30\sPM/);
 	expect(shortDay.format(date)).toBe("Dec 20");
+});
+
+it("sorts a date under Today, Yesterday, Previous 7 days, Previous 30 days or Older, exactly at midnight", () => {
+	const day = 86_400_000;
+	const midnight = new Date(2026, 11, 20).getTime();
+	const now = midnight + 12 * 3_600_000;
+	const group = (offset: number) => dayGroup(new Date(midnight + offset).toISOString(), now);
+
+	expect(group(11 * 3_600_000)).toBe("Today");
+	expect(group(0)).toBe("Today");
+	expect(group(-1)).toBe("Yesterday");
+	expect(group(-day)).toBe("Yesterday");
+	expect(group(-day - 1)).toBe("Previous 7 days");
+	expect(group(-7 * day)).toBe("Previous 7 days");
+	expect(group(-7 * day - 1)).toBe("Previous 30 days");
+	expect(group(-30 * day)).toBe("Previous 30 days");
+	expect(group(-30 * day - 1)).toBe("Older");
+});
+
+it("defaults to the current time", () => {
+	expect(dayGroup(new Date().toISOString())).toBe("Today");
+	expect(dayGroup(new Date(Date.now() - 400 * 86_400_000).toISOString())).toBe("Older");
 });

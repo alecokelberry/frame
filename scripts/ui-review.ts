@@ -113,6 +113,30 @@ const flows: Array<Flow> = [
 		},
 	},
 	{
+		// The Issues list: filter by status, search, then clear the search.
+		name: "issues-list",
+		run: async (page) => {
+			await page.goto("/issues");
+			await page.getByRole("heading", { level: 1 }).waitFor();
+			await page.waitForTimeout(700);
+			// A tab in the library layout, a toggle button in the old card layout.
+			const done = page
+				.getByRole("tab", { name: "Done" })
+				.or(page.getByRole("button", { name: "Done", exact: true }));
+			await done.click();
+			await page.waitForTimeout(900);
+			const all = page
+				.getByRole("tab", { name: "All" })
+				.or(page.getByRole("button", { name: "All", exact: true }));
+			await all.click();
+			await page.waitForTimeout(700);
+			await page
+				.getByRole("searchbox", { name: "Search issues" })
+				.pressSequentially("monitor", { delay: 70 });
+			await page.waitForTimeout(900);
+		},
+	},
+	{
 		// The account menu, then Settings: the list on a phone, Account on desktop, then Appearance.
 		name: "account-and-settings",
 		run: async (page, mobile) => {

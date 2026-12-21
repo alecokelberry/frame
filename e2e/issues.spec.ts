@@ -4,7 +4,7 @@ import { expect, test } from "./fixtures";
 test("the list fits the screen", async ({ page }) => {
 	await page.goto("/issues");
 	await expect(
-		page.getByRole("list", { name: "Issues", exact: true }).getByRole("listitem"),
+		page.getByRole("region", { name: "Issues", exact: true }).getByRole("listitem"),
 	).toHaveCount(8);
 	const width = await page.evaluate<number>("document.documentElement.scrollWidth");
 	expect(width).toBeLessThanOrEqual(page.viewportSize()?.width ?? 0);
@@ -81,8 +81,8 @@ test("creates an issue from the sidebar and finds it in the list", async ({ page
 	await page.getByRole("option", { name: "Done" }).click();
 
 	await page.getByRole("link", { name: "All issues" }).click();
-	await page.getByRole("button", { name: "Done", exact: true }).click();
-	const list = page.getByRole("list", { name: "Issues", exact: true });
+	await page.getByRole("tab", { name: "Done" }).click();
+	const list = page.getByRole("region", { name: "Issues", exact: true });
 	await expect(list.getByRole("listitem")).toHaveCount(4);
 	await page.getByRole("searchbox", { name: "Search issues" }).fill("printer");
 	await expect(list.getByRole("listitem")).toHaveCount(1);

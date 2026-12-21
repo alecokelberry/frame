@@ -10,7 +10,7 @@ beforeEach(() => {
 	return () => vi.unstubAllGlobals();
 });
 
-const cards = () => within(screen.getByRole("list", { name: "Issues" })).getAllByRole("listitem");
+const cards = () => within(screen.getByRole("region", { name: "Issues" })).getAllByRole("listitem");
 
 it("searches and filters the list", async () => {
 	const user = userEvent.setup();
@@ -18,7 +18,7 @@ it("searches and filters the list", async () => {
 	await screen.findByRole("heading", { level: 1, name: "Issues" });
 	expect(cards()).toHaveLength(8);
 
-	await user.click(screen.getByRole("button", { name: "Done" }));
+	await user.click(screen.getByRole("tab", { name: "Done" }));
 	expect(cards()).toHaveLength(3);
 
 	await user.type(screen.getByRole("searchbox", { name: "Search issues" }), "DESK");
@@ -103,14 +103,14 @@ it("opens search with Ctrl+K, and not on top of another dialog", async () => {
 it("keeps the list's filters in the URL, so coming back from an issue shows the same view", async () => {
 	const user = userEvent.setup();
 	renderApp("/issues");
-	await user.click(await screen.findByRole("button", { name: "Done" }));
+	await user.click(await screen.findByRole("tab", { name: "Done" }));
 	await user.click(
-		nth(within(screen.getByRole("list", { name: "Issues" })).getAllByRole("link"), 0),
+		nth(within(screen.getByRole("region", { name: "Issues" })).getAllByRole("link"), 0),
 	);
 	await screen.findByRole("heading", { level: 1 });
 	await user.click(screen.getByRole("link", { name: "All issues" }));
-	await screen.findByRole("list", { name: "Issues" });
-	expect(screen.getByRole("button", { name: "Done" }).getAttribute("aria-pressed")).toBe("true");
+	await screen.findByRole("region", { name: "Issues" });
+	expect(screen.getByRole("tab", { name: "Done" }).getAttribute("aria-selected")).toBe("true");
 	expect(cards()).toHaveLength(3);
 });
 
@@ -141,6 +141,31 @@ it("filters Recents from the menu and remembers it after a reload", async () => 
 	await screen.findByRole("list", { name: "Recent issues" });
 	expect(recentTitles()).toHaveLength(3);
 	expect(screen.getByRole("button", { name: "Filter recents (filters on)" })).toBeTruthy();
+});
+
+it("groups rows under time headings and filters by priority", async () => {
+	const user = userEvent.setup();
+	renderApp("/issues");
+	const region = await screen.findByRole("region", { name: "Issues" });
+	expect(within(region).getAllByRole("heading", { level: 2 }).length).toBeGreaterThan(1);
+
+	await user.click(screen.getByRole("combobox", { name: "Filter by priority" }));
+	await user.click(await screen.findByRole("option", { name: "High" }));
+	expect(cards().length).toBeLessThan(8);
+	expect(within(region).getAllByText(/High priority/)).toHaveLength(cards().length);
+});
+
+it("pins and closes an issue from its row menu", async () => {
+	const user = userEvent.setup();
+	renderApp("/issues");
+	const region = await screen.findByRole("region", { name: "Issues" });
+	const before = cards().length;
+	await user.click(nth(within(region).getAllByRole("button", { name: /^Actions for / }), 0));
+	await user.click(await screen.findByRole("menuitem", { name: /^(Un)?pin$/i }));
+	expect(cards()).toHaveLength(before);
+	await user.click(nth(within(region).getAllByRole("button", { name: /^Actions for / }), 0));
+	await user.click(await screen.findByRole("menuitem", { name: "Mark as done" }));
+	expect(screen.getAllByRole("link", { name: /Done/ }).length).toBeGreaterThan(0);
 });
 
 it("shows a pin at once and puts it back if the server refuses", async () => {
@@ -214,7 +239,7 @@ it("says when the issues can't be loaded, and tries again", async () => {
 	vi.unstubAllGlobals();
 	stubIssuesApi();
 	await user.click(screen.getByRole("button", { name: "Retry" }));
-	expect(await screen.findByRole("list", { name: "Issues" })).toBeTruthy();
+	expect(await screen.findByRole("region", { name: "Issues" })).toBeTruthy();
 });
 
 it("doesn't call a loading issue missing", async () => {
