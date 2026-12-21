@@ -39,6 +39,27 @@ test("filters Recents and searches from the sidebar", async ({ page, isMobile })
 	await expect(dialog).toBeHidden();
 });
 
+test("edits an issue in place and keeps the edit after a reload", async ({ page }) => {
+	await page.goto("/issues/FRM-7");
+	await page.getByRole("button", { name: "Edit", exact: true }).click();
+	const title = page.getByRole("textbox", { name: "Title" });
+	await expect(title).toBeFocused();
+	await title.fill("Meeting room display fixed");
+	await page.getByRole("combobox", { name: "Priority" }).click();
+	await page.getByRole("option", { name: "Low" }).click();
+	await page.getByRole("button", { name: "Save" }).click();
+	await expect(
+		page.getByRole("heading", { level: 1, name: "Meeting room display fixed" }),
+	).toBeVisible();
+	await expect(page.getByText("Low priority")).toBeVisible();
+
+	await page.reload();
+	await expect(
+		page.getByRole("heading", { level: 1, name: "Meeting room display fixed" }),
+	).toBeVisible();
+	await expect(page.getByText("Low priority")).toBeVisible();
+});
+
 // Last, because it files an issue and the tests above count the sample ones.
 test("creates an issue from the sidebar and finds it in the list", async ({ page, isMobile }) => {
 	await page.goto("/");

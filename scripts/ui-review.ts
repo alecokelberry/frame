@@ -73,6 +73,30 @@ const flows: Array<Flow> = [
 		},
 	},
 	{
+		// Edit an issue's text and priority in place. The base build has no Edit button, so it has no
+		// "before" video.
+		name: "edit-issue",
+		run: async (page) => {
+			await page.goto("/issues/FRM-4");
+			await page.getByRole("heading", { level: 1 }).waitFor();
+			await page.waitForTimeout(700);
+			await page.getByRole("button", { name: "Edit", exact: true }).click({ timeout: 3000 });
+			await page.waitForTimeout(500);
+			const title = page.getByRole("textbox", { name: "Title" });
+			await title.fill("");
+			await title.pressSequentially("Order wall-mount monitor arms", { delay: 40 });
+			await page.getByRole("combobox", { name: "Priority" }).click();
+			await page.waitForTimeout(500);
+			await page.getByRole("option", { name: "High" }).click();
+			await page.waitForTimeout(600);
+			await page.getByRole("button", { name: "Save" }).click();
+			await page
+				.getByRole("heading", { level: 1, name: "Order wall-mount monitor arms" })
+				.waitFor();
+			await page.waitForTimeout(900);
+		},
+	},
+	{
 		name: "search-and-theme",
 		run: async (page) => {
 			await page.goto("/issues");

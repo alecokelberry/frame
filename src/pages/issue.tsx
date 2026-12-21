@@ -1,8 +1,9 @@
-// One issue: its description and a status you can change.
+// One issue: its description, a status you can change, and an Edit form for the text and priority.
 import { Link, useParams } from "@tanstack/react-router";
-import { ArrowLeftIcon, PinIcon, PinOffIcon } from "lucide-react";
-import { useId } from "react";
+import { ArrowLeftIcon, PencilIcon, PinIcon, PinOffIcon } from "lucide-react";
+import { useId, useRef, useState } from "react";
 
+import { IssueEditor } from "@/components/issue-editor";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -26,8 +27,15 @@ export function IssuePage() {
 	const { issueId } = useParams({ from: "/issues/$issueId" });
 	const query = useIssuesQuery();
 	const issue = query.data?.find((item) => item.id === issueId);
-	const { setStatus, setPinned, failed } = useIssueActions();
+	const { setStatus, setPinned, edit, failed } = useIssueActions();
 	const statusId = useId();
+	const [editing, setEditing] = useState(false);
+	const editButton = useRef<HTMLButtonElement>(null);
+	const stopEditing = () => {
+		setEditing(false);
+		// The form is gone, so put the keyboard back where it started.
+		requestAnimationFrame(() => editButton.current?.focus());
+	};
 
 	return (
 		<div className="mx-auto w-full max-w-3xl px-4 pt-6 pb-16 md:px-8 md:pt-10">
@@ -43,12 +51,14 @@ export function IssuePage() {
 			{issue ? (
 				<article className="mt-4">
 					<p className="text-xs text-muted-foreground tabular-nums">{issue.id}</p>
-					<h1
-						dir="auto"
-						className="mt-1 font-heading text-3xl font-normal tracking-tight wrap-anywhere"
-					>
-						{issue.title}
-					</h1>
+					{!editing && (
+						<h1
+							dir="auto"
+							className="mt-1 font-heading text-3xl font-normal tracking-tight wrap-anywhere"
+						>
+							{issue.title}
+						</h1>
+					)}
 					<div className="mt-4 flex flex-wrap items-center gap-3">
 						<Label htmlFor={statusId}>Status</Label>
 						<Select
@@ -70,30 +80,54 @@ export function IssuePage() {
 						<Badge variant={issuePriorities[issue.priority].variant}>
 							{issuePriorities[issue.priority].label} priority
 						</Badge>
-						<Button
-							variant="outline"
-							size="sm"
-							className="sm:ml-auto"
-							onClick={() => setPinned(issue.id, !issue.pinned)}
-						>
-							{issue.pinned ? (
-								<PinOffIcon data-icon="inline-start" />
-							) : (
-								<PinIcon data-icon="inline-start" />
-							)}
-							{issue.pinned ? "Unpin" : "Pin"}
-						</Button>
+						<div className="flex gap-2 sm:ml-auto">
+							<Button
+								ref={editButton}
+								variant="outline"
+								size="sm"
+								disabled={editing}
+								onClick={() => setEditing(true)}
+							>
+								<PencilIcon data-icon="inline-start" />
+								Edit
+							</Button>
+							<Button
+								variant="outline"
+								size="sm"
+								onClick={() => setPinned(issue.id, !issue.pinned)}
+							>
+								{issue.pinned ? (
+									<PinOffIcon data-icon="inline-start" />
+								) : (
+									<PinIcon data-icon="inline-start" />
+								)}
+								{issue.pinned ? "Unpin" : "Pin"}
+							</Button>
+						</div>
 					</div>
 					{failed && (
 						<p role="alert" className="mt-2 text-sm text-destructive">
 							Couldn’t save that change. It has been put back.
 						</p>
 					)}
-					<div className="mt-6 rounded-2xl bg-card p-5 shadow-xs ring-1 ring-border">
-						<p dir="auto" className="wrap-anywhere whitespace-pre-wrap">
-							{issue.description || <span className="text-muted-foreground">No description.</span>}
-						</p>
-					</div>
+					{editing ? (
+						<IssueEditor
+							issue={issue}
+							onSave={(change) => {
+								edit(issue.id, change);
+								stopEditing();
+							}}
+							onCancel={stopEditing}
+						/>
+					) : (
+						<div className="mt-6 rounded-2xl bg-card p-5 shadow-xs ring-1 ring-border">
+							<p dir="auto" className="wrap-anywhere whitespace-pre-wrap">
+								{issue.description || (
+									<span className="text-muted-foreground">No description.</span>
+								)}
+							</p>
+						</div>
+					)}
 					<p className="mt-3 text-xs text-muted-foreground">
 						Created{" "}
 						<time dateTime={issue.createdAt} title={fullDay.format(new Date(issue.createdAt))}>

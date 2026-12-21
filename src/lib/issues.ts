@@ -15,6 +15,9 @@ import {
 import type { Issue, IssueChange } from "../../worker/db/issue-schema";
 
 export type { Issue };
+
+// What the edit form can change on an issue.
+export type IssueEdit = Pick<IssueChange, "title" | "description" | "priority">;
 export const issueStatuses = {
 	open: { label: "Open", variant: "info" },
 	in_progress: { label: "In progress", variant: "warning" },
@@ -100,6 +103,7 @@ export function useIssueActions() {
 		creating: create.isPending,
 		setStatus: (id: string, status: IssueStatus) => change.mutate({ id, status }),
 		setPinned: (id: string, pinned: boolean) => change.mutate({ id, pinned }),
+		edit: (id: string, edit: IssueEdit) => change.mutate({ id, ...edit }),
 		// True while the last change this component made was refused.
 		failed: change.isError,
 	};
