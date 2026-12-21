@@ -19,6 +19,22 @@ function setSystemDark(dark: boolean) {
 }
 
 const theme = () => document.documentElement.dataset.theme;
+const recoloring = () => document.documentElement.dataset.recoloring;
+let reducedMotion = false;
+
+// jsdom has no view transitions, so this stands in for one that the test finishes by hand.
+function stubViewTransitions() {
+	const transition = { finish: () => {} };
+	const finished = new Promise<void>((resolve) => {
+		transition.finish = resolve;
+	});
+	const start = vi.fn((update: () => void) => {
+		update();
+		return { finished };
+	});
+	Object.defineProperty(document, "startViewTransition", { configurable: true, value: start });
+	return { start, finish: () => transition.finish() };
+}
 
 function otherTabSaves(key: string, value: string) {
 	localStorage.setItem(key, value);
@@ -29,13 +45,18 @@ beforeEach(() => {
 	localStorage.clear();
 	system.matches = false;
 	delete document.documentElement.dataset.theme;
+	reducedMotion = false;
 	const media = vi.fn((query: string) => {
+		if (query === "(prefers-reduced-motion: reduce)") {
+			return { matches: reducedMotion };
+		}
 		expect(query).toBe("(prefers-color-scheme: dark)");
 		return system;
 	});
 	vi.stubGlobal("matchMedia", media);
 });
 afterEach(() => {
+	Reflect.deleteProperty(document, "startViewTransition");
 	vi.restoreAllMocks();
 	vi.unstubAllGlobals();
 });
@@ -155,5 +176,26 @@ describe("useTheme", () => {
 		expect(result.current).toBe("light");
 		act(() => setPreference("dark"));
 		expect(result.current).toBe("dark");
+	});
+});
+
+describe("changing the theme with view transitions", () => {
+	it("crossfades, marking the page until the fade ends", async () => {
+		const transition = stubViewTransitions();
+		setPreference("dark");
+		expect(transition.start).toHaveBeenCalledTimes(1);
+		expect(theme()).toBe("dark");
+		expect(recoloring()).toBe("");
+		transition.finish();
+		await vi.waitFor(() => expect(recoloring()).toBeUndefined());
+	});
+
+	it("switches at once when motion is reduced", () => {
+		const transition = stubViewTransitions();
+		reducedMotion = true;
+		setPreference("dark");
+		expect(transition.start).not.toHaveBeenCalled();
+		expect(theme()).toBe("dark");
+		expect(recoloring()).toBeUndefined();
 	});
 });
