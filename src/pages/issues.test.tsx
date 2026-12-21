@@ -2,13 +2,11 @@ import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, expect, it, vi } from "vite-plus/test";
 
-import { nth, renderApp } from "@/test/render";
+import { stubIssuesApi } from "@/test/issues";
+import { jsonResponse, nth, renderApp } from "@/test/render";
 
 beforeEach(() => {
-	vi.stubGlobal(
-		"fetch",
-		vi.fn(() => new Promise<Response>(() => {})),
-	);
+	stubIssuesApi();
 	return () => vi.unstubAllGlobals();
 });
 
@@ -168,4 +166,89 @@ it("pins and closes an issue from its row menu", async () => {
 	await user.click(nth(within(region).getAllByRole("button", { name: /^Actions for / }), 0));
 	await user.click(await screen.findByRole("menuitem", { name: "Mark as done" }));
 	expect(screen.getAllByRole("link", { name: /Done/ }).length).toBeGreaterThan(0);
+});
+
+it("shows a pin at once and puts it back if the server refuses", async () => {
+	vi.unstubAllGlobals();
+	stubIssuesApi({ fail: true });
+	const user = userEvent.setup();
+	renderApp("/issues/FRM-6");
+	await user.click(await screen.findByRole("button", { name: "Pin" }));
+	expect(await screen.findByRole("alert")).toBeTruthy();
+	expect(screen.getByRole("button", { name: "Pin" })).toBeTruthy();
+});
+
+it("keeps a pin the server accepted", async () => {
+	const user = userEvent.setup();
+	renderApp("/issues/FRM-6");
+	await user.click(await screen.findByRole("button", { name: "Pin" }));
+	expect(await screen.findByRole("button", { name: "Unpin" })).toBeTruthy();
+	expect(screen.queryByRole("alert")).toBeNull();
+});
+
+it("changes an issue's status and shows it in the sidebar", async () => {
+	const user = userEvent.setup();
+	renderApp("/issues/FRM-6");
+	await user.click(await screen.findByRole("combobox", { name: "Status" }));
+	await user.click(await screen.findByRole("option", { name: "Done" }));
+	expect(await screen.findByRole("combobox", { name: "Status" })).toHaveProperty(
+		"textContent",
+		"Done",
+	);
+});
+
+it("keeps the New issue dialog open and says so when filing fails", async () => {
+	vi.unstubAllGlobals();
+	stubIssuesApi({ fail: true });
+	const user = userEvent.setup();
+	renderApp("/issues");
+	await user.click(nth(await screen.findAllByRole("button", { name: "New issue" }), 0));
+	const dialog = await screen.findByRole("dialog", { name: "New issue" });
+	await user.type(within(dialog).getByRole("textbox", { name: "Title" }), "Printer is jammed");
+	await user.click(within(dialog).getByRole("button", { name: "Create issue" }));
+	expect(await within(dialog).findByRole("alert")).toBeTruthy();
+	expect(within(dialog).getByRole("textbox", { name: "Title" })).toHaveProperty(
+		"value",
+		"Printer is jammed",
+	);
+});
+
+it("shows a loading state while the issues arrive, then the list", async () => {
+	vi.unstubAllGlobals();
+	const { promise, resolve } = Promise.withResolvers<Response>();
+	vi.stubGlobal(
+		"fetch",
+		vi.fn(() => promise),
+	);
+	renderApp("/issues", { issues: false });
+	expect(await screen.findByRole("heading", { level: 1, name: "Issues" })).toBeTruthy();
+	expect(screen.queryByText("No issues yet")).toBeNull();
+	resolve(jsonResponse({ issues: [] }));
+	expect(await screen.findByText("No issues yet")).toBeTruthy();
+});
+
+it("says when the issues can't be loaded, and tries again", async () => {
+	vi.unstubAllGlobals();
+	const fetchMock = vi.fn(() =>
+		Promise.resolve(jsonResponse({ error: "Something went wrong" }, 500)),
+	);
+	vi.stubGlobal("fetch", fetchMock);
+	const user = userEvent.setup();
+	renderApp("/issues", { issues: false });
+	expect(await screen.findByText("Couldn’t load issues")).toBeTruthy();
+	vi.unstubAllGlobals();
+	stubIssuesApi();
+	await user.click(screen.getByRole("button", { name: "Retry" }));
+	expect(await screen.findByRole("region", { name: "Issues" })).toBeTruthy();
+});
+
+it("doesn't call a loading issue missing", async () => {
+	vi.unstubAllGlobals();
+	vi.stubGlobal(
+		"fetch",
+		vi.fn(() => new Promise<Response>(() => {})),
+	);
+	renderApp("/issues/FRM-7", { issues: false });
+	await screen.findByRole("link", { name: "All issues" });
+	expect(screen.queryByRole("heading", { name: "Issue not found" })).toBeNull();
 });

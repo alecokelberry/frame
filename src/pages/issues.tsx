@@ -23,6 +23,7 @@ import {
 	EmptyTitle,
 } from "@/components/ui/empty";
 import { Input } from "@/components/ui/input";
+import { Skeleton } from "@/components/ui/skeleton";
 import {
 	Select,
 	SelectContent,
@@ -37,7 +38,7 @@ import {
 	issueSorts,
 	issueStatuses,
 	useIssueActions,
-	useIssues,
+	useIssuesQuery,
 } from "@/lib/issues";
 import type { Issue, IssuePriority, IssueSort, IssueStatus } from "@/lib/issues";
 import { fullDay, relativeTime } from "@/lib/time";
@@ -84,7 +85,7 @@ function RowMenu({ issue }: { issue: Issue }) {
 				<EllipsisIcon />
 			</DropdownMenuTrigger>
 			<DropdownMenuContent align="end" className="w-44">
-				<DropdownMenuItem onClick={() => actions.togglePin(issue.id)}>
+				<DropdownMenuItem onClick={() => actions.setPinned(issue.id, !issue.pinned)}>
 					{issue.pinned ? "Unpin" : "Pin"}
 				</DropdownMenuItem>
 				<DropdownMenuSeparator />
@@ -132,7 +133,7 @@ function IssueRow({ issue }: { issue: Issue }) {
 }
 
 export function IssuesPage() {
-	const issues = useIssues();
+	const query = useIssuesQuery();
 	const newIssue = useNewIssue();
 	const { q = "", status, priority, sort = "updated" } = route.useSearch();
 	const navigate = route.useNavigate();
@@ -152,7 +153,7 @@ export function IssuesPage() {
 		});
 
 	const needle = q.trim().toLowerCase();
-	const shown = issues.filter(
+	const shown = (query.data ?? []).filter(
 		(issue) =>
 			(!status || issue.status === status) &&
 			(!priority || issue.priority === priority) &&
@@ -252,10 +253,32 @@ export function IssuesPage() {
 			</div>
 
 			<p className="sr-only" role="status">
-				{shown.length} {shown.length === 1 ? "issue" : "issues"}
+				{query.isSuccess && `${shown.length} ${shown.length === 1 ? "issue" : "issues"}`}
 			</p>
 
-			{shown.length > 0 ? (
+			{query.isPending ? (
+				<div aria-hidden="true" className="mt-6 space-y-3">
+					{["s1", "s2", "s3", "s4", "s5"].map((key) => (
+						<Skeleton key={key} className="h-14 w-full rounded-lg" />
+					))}
+				</div>
+			) : query.isError ? (
+				<Empty className="mt-10 border-0">
+					<EmptyHeader>
+						<EmptyTitle className="font-heading text-xl">Couldn’t load issues</EmptyTitle>
+						<EmptyDescription>Try again in a moment.</EmptyDescription>
+					</EmptyHeader>
+					<EmptyContent>
+						<Button
+							variant="outline"
+							onClick={() => void query.refetch()}
+							loading={query.isFetching}
+						>
+							Retry
+						</Button>
+					</EmptyContent>
+				</Empty>
+			) : shown.length > 0 ? (
 				<div role="region" aria-label="Issues" className="mt-6 space-y-8">
 					{groups.map((group) => (
 						<section key={group.label} aria-label={group.label}>

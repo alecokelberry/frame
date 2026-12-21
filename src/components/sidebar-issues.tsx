@@ -4,6 +4,8 @@ import { ChevronDownIcon, PinIcon, PinOffIcon } from "lucide-react";
 
 import { StatusIcon } from "@/components/status-icon";
 import { RecentsFilter } from "@/components/recents-filter";
+import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
 import {
 	SidebarGroup,
 	SidebarGroupContent,
@@ -14,13 +16,19 @@ import {
 	SidebarMenuItem,
 	useSidebar,
 } from "@/components/ui/sidebar";
-import { byUpdated, issueStatuses, recentGroups, useIssueActions, useIssues } from "@/lib/issues";
+import {
+	byUpdated,
+	issueStatuses,
+	recentGroups,
+	useIssueActions,
+	useIssuesQuery,
+} from "@/lib/issues";
 import type { Issue, RecentsView } from "@/lib/issues";
 
 function IssueRow({ issue }: { issue: Issue }) {
 	const pathname = useRouterState({ select: (state) => state.location.pathname });
 	const { setOpenMobile } = useSidebar();
-	const { togglePin } = useIssueActions();
+	const { setPinned } = useIssueActions();
 	const active = pathname === `/issues/${issue.id}`;
 	return (
 		<SidebarMenuItem>
@@ -46,7 +54,7 @@ function IssueRow({ issue }: { issue: Issue }) {
 				showOnHover
 				className="max-md:hidden"
 				aria-label={`${issue.pinned ? "Unpin" : "Pin"} ${issue.title}`}
-				onClick={() => togglePin(issue.id)}
+				onClick={() => setPinned(issue.id, !issue.pinned)}
 			>
 				{issue.pinned ? <PinOffIcon /> : <PinIcon />}
 			</SidebarMenuAction>
@@ -89,7 +97,8 @@ export function SidebarIssues({
 	collapsed: Collapsed;
 	onCollapsedChange: (collapsed: Collapsed) => void;
 }) {
-	const issues = useIssues();
+	const query = useIssuesQuery();
+	const issues = query.data ?? [];
 	const pinned = issues.filter((issue) => issue.pinned).sort(byUpdated);
 	const groups = recentGroups(issues, view);
 	const { setOpenMobile } = useSidebar();
@@ -151,7 +160,27 @@ export function SidebarIssues({
 								</SidebarMenuItem>
 							</SidebarMenu>
 						)}
-						{groups.length === 0 && (
+						{query.isPending && (
+							<div aria-hidden="true" className="grid gap-2 px-2 py-1.5">
+								{["s1", "s2", "s3", "s4"].map((key) => (
+									<Skeleton key={key} className="h-4 w-full" />
+								))}
+							</div>
+						)}
+						{query.isError && (
+							<div className="px-2 py-1.5 text-xs text-muted-foreground">
+								<p role="alert">Couldn’t load issues.</p>
+								<Button
+									variant="link"
+									size="sm"
+									className="h-auto p-0 text-xs"
+									onClick={() => void query.refetch()}
+								>
+									Try again
+								</Button>
+							</div>
+						)}
+						{query.isSuccess && groups.length === 0 && (
 							<p className="px-2 py-1.5 text-xs text-muted-foreground">Nothing matches.</p>
 						)}
 					</SidebarGroupContent>

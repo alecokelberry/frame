@@ -4,6 +4,8 @@ import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import "./index.css";
 import { startAgent } from "./agent";
+import { meQuery } from "./lib/api";
+import { issuesQuery } from "./lib/issues";
 import { createAppRouter } from "./router";
 import { watchTheme } from "./theme/theme";
 
@@ -18,6 +20,12 @@ startAgent();
 
 const queryClient = new QueryClient({ defaultOptions: { queries: { retry: 1 } } });
 const router = createAppRouter();
+
+// Ask for who is signed in and for their issues at the same moment, so the list doesn't wait
+// for the sign-in check. If nobody is signed in the issues answer 401 and are asked again
+// once someone is.
+void queryClient.prefetchQuery(meQuery);
+void queryClient.prefetchQuery({ ...issuesQuery, retry: false });
 
 createRoot(root).render(
 	<StrictMode>

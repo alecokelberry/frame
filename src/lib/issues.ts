@@ -1,185 +1,108 @@
-// Issues are a front-end prototype: made-up data held in the TanStack Query cache, so a
-// reload resets it. A real API would only replace these hooks.
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+// Issues come from the API (/api/issues, stored in D1 per person) through TanStack Query.
+// Changing a status or a pin shows at once and is undone if the server refuses; filing an
+// issue waits for the server, which chooses its number. The Recents view below only reshapes
+// the list the app already holds.
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 // zod/mini: the same checks as zod in a fraction of the download.
 import { z } from "zod/mini";
 
+import { createIssue, getIssues, patchIssue } from "./api";
 import { dayGroup } from "./time";
+import {
+	issuePriorities as priorityNames,
+	issueSorts as sortNames,
+	issueStatuses as statusNames,
+} from "../../worker/db/issue-values";
+import type { Issue, IssueChange } from "../../worker/db/issue-schema";
 
+export type { Issue };
 export const issueStatuses = {
 	open: { label: "Open", variant: "info" },
 	in_progress: { label: "In progress", variant: "warning" },
 	done: { label: "Done", variant: "success" },
-} as const;
-export type IssueStatus = keyof typeof issueStatuses;
+} as const satisfies Record<Issue["status"], { label: string; variant: string }>;
+export type IssueStatus = Issue["status"];
 
 export const issuePriorities = {
 	high: { label: "High", variant: "destructive", rank: 3 },
 	medium: { label: "Medium", variant: "secondary", rank: 2 },
 	low: { label: "Low", variant: "outline", rank: 1 },
-} as const;
-export type IssuePriority = keyof typeof issuePriorities;
+} as const satisfies Record<Issue["priority"], { label: string; variant: string; rank: number }>;
+export type IssuePriority = Issue["priority"];
 
-export type Issue = {
-	id: string;
-	title: string;
-	description: string;
-	status: IssueStatus;
-	priority: IssuePriority;
-	pinned: boolean;
-	createdAt: string;
-	updatedAt: string;
-};
-
-// Sample dates count back from now, so the "last activity" filter always has something to show.
 const dayMs = 24 * 60 * 60 * 1000;
 const daysAgo = (days: number) => new Date(Date.now() - days * dayMs).toISOString();
 
-function sample({
-	number,
-	created,
-	updated,
-	pinned = false,
-	...rest
-}: Pick<Issue, "title" | "description" | "status" | "priority"> & {
-	number: number;
-	created: number;
-	updated: number;
-	pinned?: boolean;
-}): Issue {
-	return {
-		...rest,
-		id: `FRM-${number}`,
-		pinned,
-		createdAt: daysAgo(created),
-		updatedAt: daysAgo(updated),
-	};
-}
+const issuesKey = ["issues"] as const;
+const mutationKey = ["issues", "change"] as const;
 
-const seed: Array<Issue> = [
-	sample({
-		number: 8,
-		title: "Badge scanner rejects new hires",
-		description: "The front door reader turns away badges printed this week.",
-		status: "open",
-		priority: "high",
-		created: 3,
-		updated: 0.1,
-		pinned: true,
-	}),
-	sample({
-		number: 7,
-		title: "Meeting room display stays dark",
-		description: "The screen in the small room does not wake when a laptop is plugged in.",
-		status: "in_progress",
-		priority: "medium",
-		created: 4,
-		updated: 0.5,
-	}),
-	sample({
-		number: 6,
-		title: "Add a dark roast to the coffee order",
-		description: "Three people asked. Check the price before the January order.",
-		status: "open",
-		priority: "low",
-		created: 5,
-		updated: 2,
-	}),
-	sample({
-		number: 5,
-		title: "Expense form loses the receipt photo",
-		description: "Attaching a photo and then changing the date clears the attachment.",
-		status: "in_progress",
-		priority: "high",
-		created: 9,
-		updated: 4,
-		pinned: true,
-	}),
-	sample({
-		number: 4,
-		title: "Order more monitor arms",
-		description: "The supply shelf has none left.",
-		status: "open",
-		priority: "medium",
-		created: 10,
-		updated: 6,
-	}),
-	sample({
-		number: 3,
-		title: "Fix the flickering hallway light",
-		description: "Third floor, outside the kitchen.",
-		status: "done",
-		priority: "low",
-		created: 14,
-		updated: 11,
-	}),
-	sample({
-		number: 2,
-		title: "Update the holiday calendar",
-		description: "Next year's office closures are missing.",
-		status: "done",
-		priority: "medium",
-		created: 26,
-		updated: 20,
-	}),
-	sample({
-		number: 1,
-		title: "Replace the wobbly standing desk",
-		description: "Desk 14 shakes when raised.",
-		status: "done",
-		priority: "low",
-		created: 50,
-		updated: 42,
-	}),
-];
+export const issuesQuery = {
+	queryKey: issuesKey,
+	queryFn: getIssues,
+	// Fresh for half a minute, then checked again when the tab regains focus, so an issue filed
+	// somewhere else (the MCP server) shows up.
+	staleTime: 30_000,
+} as const;
 
-const queryKey = ["issues"];
+export const useIssuesQuery = () => useQuery(issuesQuery);
 
-export function useIssues() {
-	return useQuery({
-		queryKey,
-		queryFn: () => seed,
-		initialData: seed,
-		staleTime: Infinity,
-		gcTime: Infinity,
-	}).data;
-}
+const noIssues: Array<Issue> = [];
+
+// The list, empty until it has loaded. Use useIssuesQuery to tell empty from loading.
+export const useIssues = () => useIssuesQuery().data ?? noIssues;
 
 export function useIssueActions() {
 	const client = useQueryClient();
-	const change = (next: (issues: Array<Issue>) => Array<Issue>) =>
-		client.setQueryData<Array<Issue>>(queryKey, (issues = seed) => next(issues));
+	// Refresh from the server once the last change in flight has settled, not between two.
+	const settle = () => {
+		if (client.isMutating({ mutationKey }) === 1) {
+			void client.invalidateQueries({ queryKey: issuesKey });
+		}
+	};
+
+	const change = useMutation({
+		mutationKey,
+		mutationFn: ({ id, ...fields }: { id: string } & IssueChange) => patchIssue(id, fields),
+		onMutate: async ({ id, ...fields }) => {
+			await client.cancelQueries({ queryKey: issuesKey });
+			const previous = client.getQueryData<Array<Issue>>(issuesKey);
+			// Pinning isn't activity; anything else is, as on the server.
+			const updatedAt = Object.keys(fields).some((field) => field !== "pinned")
+				? new Date().toISOString()
+				: undefined;
+			client.setQueryData<Array<Issue>>(issuesKey, (issues) =>
+				issues?.map((issue) =>
+					issue.id === id ? { ...issue, ...fields, ...(updatedAt && { updatedAt }) } : issue,
+				),
+			);
+			return { previous };
+		},
+		// Put the list back at once when this was the only change in flight. With others in
+		// flight, their snapshots would be wrong to restore; the refresh after the last one
+		// settles shows what the server really has.
+		onError: (_error, _change, context) => {
+			if (client.isMutating({ mutationKey }) === 1) {
+				client.setQueryData(issuesKey, context?.previous);
+			}
+		},
+		onSettled: settle,
+	});
+
+	const create = useMutation({
+		mutationKey,
+		mutationFn: createIssue,
+		onSuccess: (issue) =>
+			client.setQueryData<Array<Issue>>(issuesKey, (issues) => issues && [issue, ...issues]),
+		onSettled: settle,
+	});
 
 	return {
-		create: (input: Pick<Issue, "title" | "description" | "priority">) => {
-			const now = new Date().toISOString();
-			let id = "";
-			change((issues) => {
-				const number = Math.max(0, ...issues.map((issue) => Number(issue.id.slice(4)))) + 1;
-				id = `FRM-${number}`;
-				const issue: Issue = {
-					...input,
-					id,
-					status: "open",
-					pinned: false,
-					createdAt: now,
-					updatedAt: now,
-				};
-				return [issue, ...issues];
-			});
-			return id;
-		},
-		setStatus: (id: string, status: IssueStatus) => {
-			const updatedAt = new Date().toISOString();
-			change((issues) =>
-				issues.map((issue) => (issue.id === id ? { ...issue, status, updatedAt } : issue)),
-			);
-		},
-		togglePin: (id: string) => {
-			change((issues) =>
-				issues.map((issue) => (issue.id === id ? { ...issue, pinned: !issue.pinned } : issue)),
-			);
-		},
+		create: create.mutateAsync,
+		creating: create.isPending,
+		setStatus: (id: string, status: IssueStatus) => change.mutate({ id, status }),
+		setPinned: (id: string, pinned: boolean) => change.mutate({ id, pinned }),
+		// True while the last change this component made was refused.
+		failed: change.isError,
 	};
 }
 
@@ -199,11 +122,11 @@ export type IssueSort = keyof typeof issueSorts;
 export const activityWindows = { all: null, "1d": 1, "3d": 3, "7d": 7, "30d": 30 } as const;
 
 export const recentsViewSchema = z.object({
-	status: z.enum(["all", "open", "in_progress", "done"]),
-	priority: z.enum(["all", "high", "medium", "low"]),
+	status: z.enum(["all", ...statusNames]),
+	priority: z.enum(["all", ...priorityNames]),
 	activity: z.enum(["all", "1d", "3d", "7d", "30d"]),
 	groupBy: z.enum(["none", "status", "priority"]),
-	sort: z.enum(["updated", "created", "priority"]),
+	sort: z.enum(sortNames),
 });
 export type RecentsView = z.infer<typeof recentsViewSchema>;
 
