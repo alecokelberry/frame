@@ -20,6 +20,7 @@ import { Radio, RadioGroup } from "@ui-sdk/react/radio";
 
 import { ProfileName } from "@/components/profile-name";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Passkeys } from "@/components/passkeys";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useIsMobile } from "@/hooks/use-mobile";
@@ -204,6 +205,9 @@ export function AccountSettings() {
 						<Skeleton className="h-4 w-40" />
 					)}
 				</Row>
+			</Section>
+			<Section title="Passkeys">
+				<Passkeys />
 			</Section>
 			<Section title="Where you’re logged in">
 				<div className="py-3">
