@@ -6,7 +6,6 @@ import { expect, test } from "./fixtures";
 
 const routes = [
 	"/issues",
-	"/projects",
 	"/settings",
 	"/settings/appearance",
 	"/settings/account",

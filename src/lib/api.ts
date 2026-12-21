@@ -7,10 +7,6 @@ import type { AppType } from "../../worker/index.ts";
 export const api = hc<AppType>("/");
 
 // parseResponse hands back the typed body, and throws for any answer that isn't a success.
-export async function getProjects() {
-	return (await parseResponse(api.api.projects.$get())).projects;
-}
-
 // Every issue of the signed-in person, most recently updated first.
 export async function getIssues(): Promise<Array<Issue>> {
 	return (await parseResponse(api.api.issues.$get())).issues;

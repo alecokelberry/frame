@@ -2,12 +2,7 @@ import { Client, StreamableHTTPClientTransport } from "@modelcontextprotocol/cli
 import { exports } from "cloudflare:workers";
 import { afterEach, beforeAll, expect, it } from "vite-plus/test";
 
-import {
-	createIssueOutput,
-	getProjectOutput,
-	listIssuesOutput,
-	listProjectsOutput,
-} from "../worker/mcp.ts";
+import { createIssueOutput, listIssuesOutput } from "../worker/mcp.ts";
 import { signIn } from "./sign-in.ts";
 
 // The dev bypass signs /mcp in as dev@frame.test, so the issue tools need that account to exist.
@@ -37,14 +32,9 @@ afterEach(async () => {
 	await Promise.all(clients.splice(0).map((client) => client.close()));
 });
 
-it("offers the project tools, which only read, and the issue tools", async () => {
+it("offers the two issue tools, and only filing writes", async () => {
 	const { tools } = await (await connect()).listTools();
-	expect(tools.map((tool) => tool.name).sort()).toEqual([
-		"create_issue",
-		"get_project",
-		"list_issues",
-		"list_projects",
-	]);
+	expect(tools.map((tool) => tool.name).sort()).toEqual(["create_issue", "list_issues"]);
 	for (const tool of tools) {
 		expect(tool.annotations?.readOnlyHint).toBe(tool.name !== "create_issue");
 		expect(tool.inputSchema.type).toBe("object");
@@ -87,37 +77,6 @@ it("refuses an issue with no title", async () => {
 		.callTool({ name: "create_issue", arguments: { title: "  " } })
 		.catch((error: unknown) => ({ isError: true, error }));
 	expect(result.isError).toBe(true);
-});
-
-it("lists projects, and filters them by status", async () => {
-	const client = await connect();
-	const all = await client.callTool({ name: "list_projects", arguments: {} });
-	expect(listProjectsOutput.parse(all.structuredContent).projects).toHaveLength(8);
-
-	const blocked = await client.callTool({
-		name: "list_projects",
-		arguments: { status: "blocked" },
-	});
-	expect(listProjectsOutput.parse(blocked.structuredContent).projects.map((p) => p.name)).toEqual([
-		"Laptop refresh",
-	]);
-});
-
-it("refuses a status that doesn't exist", async () => {
-	const client = await connect();
-	const result = await client
-		.callTool({ name: "list_projects", arguments: { status: "lost" } })
-		.catch((error: unknown) => ({ isError: true, error }));
-	expect(result.isError).toBe(true);
-});
-
-it("gets one project, and says so when there is none", async () => {
-	const client = await connect();
-	const found = await client.callTool({ name: "get_project", arguments: { id: "p03" } });
-	expect(getProjectOutput.parse(found.structuredContent).project.name).toBe("Office move plan");
-
-	const missing = await client.callTool({ name: "get_project", arguments: { id: "nope" } });
-	expect(missing.isError).toBe(true);
 });
 
 it("needs the same sign-in as the app", async () => {

@@ -1,6 +1,5 @@
 // Frame's routes, defined in code (two pages don't need file-based generation): the shell
-// is the root layout and each page renders in its Outlet. Projects has no nav link; it is
-// reached by URL, like /design.
+// is the root layout and each page renders in its Outlet.
 import {
 	createRootRoute,
 	createRoute,
@@ -21,7 +20,6 @@ import { NotFound } from "@/pages/not-found";
 // Issues is where Frame opens, so it ships with the app. The other pages download when a link to
 // them is hovered, focused or opened ("intent" preloading below), so the first load stays small.
 const IssuePage = lazyRouteComponent(() => import("@/pages/issue"), "IssuePage");
-const ProjectsPage = lazyRouteComponent(() => import("@/pages/projects"), "ProjectsPage");
 const settingsPage = (
 	name:
 		| "SettingsLayout"
@@ -55,13 +53,6 @@ const homeRoute = createRoute({
 		// oxlint-disable-next-line typescript/only-throw-error
 		throw redirect({ to: "/issues", replace: true });
 	},
-});
-
-const projectsRoute = createRoute({
-	getParentRoute: () => rootRoute,
-	path: "/projects",
-	component: ProjectsPage,
-	staticData: { title: "Projects" },
 });
 
 // The list's search, status filter and sort live in the URL, so Back and shared links keep them.
@@ -128,7 +119,6 @@ const settingsConnectRoute = createRoute({
 const routeTree = rootRoute.addChildren([
 	homeRoute,
 	issuesRoute.addChildren([issuesIndexRoute, issueRoute]),
-	projectsRoute,
 	settingsRoute.addChildren([
 		settingsIndexRoute,
 		settingsAppearanceRoute,

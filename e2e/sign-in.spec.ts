@@ -28,10 +28,10 @@ test("asks anyone who isn't signed in to sign in, and keeps the API closed", asy
 	page,
 	request,
 }) => {
-	await page.goto("/projects");
+	await page.goto("/issues");
 	await expect(page.getByRole("heading", { level: 1, name: "Sign in to Frame" })).toBeVisible();
-	await expect(page.getByRole("link", { name: "Projects" })).toHaveCount(0);
-	expect((await request.get("/api/projects")).status()).toBe(401);
+	await expect(page.getByRole("link", { name: "Issues" })).toHaveCount(0);
+	expect((await request.get("/api/issues")).status()).toBe(401);
 	expect((await request.get("/api/me")).status()).toBe(401);
 });
 
