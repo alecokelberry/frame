@@ -55,6 +55,21 @@ const attempt = (guess: string) =>
 		body: JSON.stringify({ code: guess, email: "ada@example.com", name: "Ada" }),
 	});
 
+async function addPasskeys(email: string, ids: Array<string>) {
+	const row = await env.DB.prepare("SELECT id FROM user WHERE email = ?")
+		.bind(email)
+		.first<{ id: string }>();
+	for (const id of ids) {
+		await env.DB.prepare(
+			"INSERT INTO passkey (id, name, public_key, user_id, credential_id, counter, device_type, backed_up) VALUES (?, 'Laptop', 'pk', ?, ?, 0, 'singleDevice', 0)",
+		)
+			.bind(id, row?.id ?? "", `c-${id}`)
+			.run();
+	}
+}
+const count = async () =>
+	(await env.DB.prepare("SELECT count(*) AS n FROM passkey").first<{ n: number }>())?.n;
+
 describe("the setup code", () => {
 	it("signs in whoever has it, as that email in lower case", async () => {
 		const response = await claim();
@@ -220,5 +235,32 @@ describe("a signed-in user", () => {
 		}
 		const me = await get("/api/me", cookie);
 		expect(await me.json()).toMatchObject({ name: "Ada Lovelace" });
+	});
+
+	describe("with passkeys", () => {
+		it("lists them", async () => {
+			const cookie = sessionCookie(await claim());
+			await addPasskeys("ada@example.com", ["k1", "k2"]);
+			const response = await get("/api/auth/passkey/list-user-passkeys", cookie);
+			expect(response.status).toBe(200);
+			expect(await response.json()).toHaveLength(2);
+		});
+
+		it("can remove one while another is left", async () => {
+			const cookie = sessionCookie(await claim());
+			await addPasskeys("ada@example.com", ["k1", "k2"]);
+			const response = await post("/api/auth/passkey/delete-passkey", { id: "k1" }, cookie);
+			expect(response.status).toBe(200);
+			expect(await count()).toBe(1);
+		});
+
+		it("can't remove the only one", async () => {
+			const cookie = sessionCookie(await claim());
+			await addPasskeys("ada@example.com", ["k1"]);
+			const response = await post("/api/auth/passkey/delete-passkey", { id: "k1" }, cookie);
+			expect(response.status).toBe(400);
+			expect(await response.json()).toMatchObject({ code: "LAST_PASSKEY" });
+			expect(await count()).toBe(1);
+		});
 	});
 });
