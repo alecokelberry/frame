@@ -7,7 +7,7 @@
 		"test/**/*.test.ts",
 		"e2e/**/*.spec.ts",
 		"e2e/auth.setup.ts",
-		// Run by pnpm review and the UI preview workflow; the folder isn't in `project`, so list the files.
+		// Used by pnpm review; the folder isn't in `project`, so list the files.
 		"scripts/ui-shots.ts",
 	],
 	"project": ["worker/**/*.ts", "src/**/*.{ts,tsx,css}", "e2e/**/*.ts", "test/**/*.ts"],
