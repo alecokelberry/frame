@@ -338,6 +338,7 @@ it("puts the old text back, with a message, if the server refuses an edit", asyn
 	await user.click(screen.getByRole("button", { name: "Save" }));
 	expect(await screen.findByRole("alert")).toBeTruthy();
 	expect(screen.getByRole("heading", { level: 1, name: "Order more monitor arms" })).toBeTruthy();
+});
 
 it("shows a way back on an address that matches no screen", async () => {
 	const user = userEvent.setup();
