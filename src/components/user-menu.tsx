@@ -20,6 +20,7 @@ import {
 import { SidebarMenuButton, useSidebar } from "@/components/ui/sidebar";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useIsMobile } from "@/hooks/use-mobile";
+import { cn } from "@/lib/utils";
 import { meQuery, passkeysKey } from "@/lib/api";
 import { getAuthClient, warmAuthClient } from "@/lib/auth-client";
 import { initials } from "@/lib/initials";
@@ -61,6 +62,7 @@ function AccountButton(props: ComponentProps<typeof SidebarMenuButton>) {
 			onFocus={warmAuthClient}
 			onPointerEnter={warmAuthClient}
 			{...props}
+			className={cn("group-data-[collapsible=icon]:p-0!", props.className)}
 		>
 			<span
 				aria-hidden="true"

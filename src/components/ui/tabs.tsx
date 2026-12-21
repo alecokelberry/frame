@@ -27,6 +27,8 @@ const tabsListVariants = cva(
 			variant: {
 				default: "bg-muted",
 				line: "gap-1 bg-transparent",
+				// A track whose one marker (TabsIndicator) slides to the selected tab.
+				segmented: "relative gap-0.5 rounded-xl bg-muted",
 			},
 		},
 		defaultVariants: {
@@ -56,7 +58,24 @@ function TabsTrigger({ className, ...props }: React.ComponentProps<typeof TabsPr
 				"relative inline-flex h-full flex-1 items-center justify-center gap-1.5 rounded-md px-3 text-sm font-medium whitespace-nowrap text-muted-foreground transition-[color,background-color,box-shadow] duration-(--duration-fast) ease-out outline-hidden group-data-vertical/tabs:w-full group-data-vertical/tabs:justify-start hover:text-foreground focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-1 focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
 				"group-data-[variant=default]/tabs-list:data-[selected]:bg-tab-active group-data-[variant=default]/tabs-list:data-[selected]:text-foreground group-data-[variant=default]/tabs-list:data-[selected]:shadow-sm",
 				"group-data-[variant=line]/tabs-list:data-[selected]:text-foreground",
+				"group-data-[variant=segmented]/tabs-list:z-1 group-data-[variant=segmented]/tabs-list:rounded-lg group-data-[variant=segmented]/tabs-list:data-[selected]:text-foreground",
 				"after:absolute after:rounded-full after:bg-primary after:opacity-0 after:transition-opacity group-data-horizontal/tabs:after:inset-x-2 group-data-horizontal/tabs:after:-bottom-1 group-data-horizontal/tabs:after:h-0.5 group-data-vertical/tabs:after:inset-y-1 group-data-vertical/tabs:after:-right-1 group-data-vertical/tabs:after:w-0.5 group-data-[variant=line]/tabs-list:data-[selected]:after:opacity-100",
+				className,
+			)}
+			{...props}
+		/>
+	);
+}
+
+function TabsIndicator({
+	className,
+	...props
+}: React.ComponentProps<typeof TabsPrimitive.TabsIndicator>) {
+	return (
+		<TabsPrimitive.TabsIndicator
+			data-slot="tabs-indicator"
+			className={cn(
+				"absolute top-(--active-tab-top) left-(--active-tab-left) h-(--active-tab-height) w-(--active-tab-width) rounded-lg bg-tab-active shadow-sm transition-[left,width] duration-(--duration-slow) ease-in-out not-data-visible:hidden data-[activation-direction=none]:transition-none",
 				className,
 			)}
 			{...props}
@@ -76,4 +95,4 @@ function TabsContent({
 	);
 }
 
-export { Tabs, TabsList, TabsTrigger, TabsContent, tabsListVariants };
+export { Tabs, TabsIndicator, TabsList, TabsTrigger, TabsContent, tabsListVariants };

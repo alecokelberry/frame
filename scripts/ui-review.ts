@@ -138,6 +138,24 @@ const flows: Array<Flow> = [
 		},
 	},
 	{
+		// A row's menu: mark an issue in progress, then done, and watch its status ring fill.
+		name: "row-status",
+		run: async (page) => {
+			await page.goto("/issues");
+			await page.getByRole("heading", { level: 1 }).waitFor();
+			await page.waitForTimeout(700);
+			const trigger = page.getByRole("button", {
+				name: "Actions for Add a dark roast to the coffee order",
+			});
+			for (const item of ["Mark as in progress", "Mark as done", "Mark as open"]) {
+				await trigger.click({ force: true });
+				await page.waitForTimeout(500);
+				await page.getByRole("menuitem", { name: item }).click();
+				await page.waitForTimeout(1000);
+			}
+		},
+	},
+	{
 		// Search: type, then one Escape. The old build clears the text first and needs a second press.
 		name: "search-escape",
 		run: async (page, mobile) => {

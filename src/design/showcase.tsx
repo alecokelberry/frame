@@ -11,6 +11,8 @@ import {
 } from "lucide-react";
 
 import { Avatar, AvatarFallback, AvatarGroup, AvatarGroupCount } from "@/components/ui/avatar";
+import { PriorityIcon } from "@/components/priority-icon";
+import { StatusIcon } from "@/components/status-icon";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -54,7 +56,7 @@ import {
 } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Switch } from "@/components/ui/switch";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Tabs, TabsContent, TabsIndicator, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
 import { toast, Toaster } from "@/components/ui/toast";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
@@ -332,6 +334,46 @@ function TabsSpecimen() {
 					<p className="text-muted-foreground">Five projects.</p>
 				</TabsContent>
 			</Tabs>
+			<Tabs defaultValue="open" className="mt-6">
+				<TabsList variant="segmented" aria-label="Segmented">
+					<TabsTrigger value="open">Open</TabsTrigger>
+					<TabsTrigger value="closed">Closed</TabsTrigger>
+					<TabsIndicator />
+				</TabsList>
+				<TabsContent value="open">
+					<p className="text-muted-foreground">One marker slides to the selected tab.</p>
+				</TabsContent>
+				<TabsContent value="closed">
+					<p className="text-muted-foreground">Nothing closed yet.</p>
+				</TabsContent>
+			</Tabs>
+		</Specimen>
+	);
+}
+
+function IssueMarks() {
+	return (
+		<Specimen title="Issue status and priority">
+			<div className="flex flex-wrap items-center gap-4">
+				{(
+					[
+						["open", "Open"],
+						["in_progress", "In progress"],
+						["done", "Done"],
+					] as const
+				).map(([status, label]) => (
+					<span key={status} className="flex items-center gap-1.5">
+						<StatusIcon status={status} />
+						<StateLabel>{label}</StateLabel>
+					</span>
+				))}
+				{(["low", "medium", "high"] as const).map((priority) => (
+					<span key={priority} className="flex items-center gap-1.5">
+						<PriorityIcon priority={priority} />
+						<StateLabel>{priority}</StateLabel>
+					</span>
+				))}
+			</div>
 		</Specimen>
 	);
 }
@@ -498,6 +540,7 @@ export function Showcase() {
 				<Selects />
 				<Toggles />
 				<TabsSpecimen />
+				<IssueMarks />
 				<Badges />
 				<CardSpecimen />
 				<Avatars />

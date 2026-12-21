@@ -1,5 +1,5 @@
-// The Issues list, laid out like claude.ai's "Your library": a serif title with the search beside
-// it, underlined status tabs, a row of filters with the New button, then rows under headings.
+// The Issues list: the title with search and New issue, a status switch with quiet filters,
+// then one line per issue (two on a phone) under time headings.
 // Search, status, priority and sort live in the URL (see router.tsx), so Back from an issue
 // returns to the same view.
 import { getRouteApi, Link } from "@tanstack/react-router";
@@ -7,6 +7,8 @@ import { ArrowUpDownIcon, EllipsisIcon, PlusIcon, SearchIcon } from "lucide-reac
 import { useState } from "react";
 
 import { useNewIssue } from "@/components/new-issue";
+import { PriorityIcon } from "@/components/priority-icon";
+import { StatusIcon } from "@/components/status-icon";
 import { Button } from "@/components/ui/button";
 import {
 	DropdownMenu,
@@ -31,7 +33,7 @@ import {
 	SelectTrigger,
 	SelectValue,
 } from "@/components/ui/select";
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Tabs, TabsIndicator, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
 	issueGroups,
 	issuePriorities,
@@ -42,6 +44,7 @@ import {
 } from "@/lib/issues";
 import type { Issue, IssuePriority, IssueSort, IssueStatus } from "@/lib/issues";
 import { fullDay, relativeTime } from "@/lib/time";
+import { cn } from "@/lib/utils";
 
 const route = getRouteApi("/issues/");
 
@@ -64,6 +67,10 @@ const sorts = (["updated", "created", "priority"] as const).map((value) => ({
 	label: issueSorts[value].label,
 }));
 
+// The filters look like text until touched; their words name them.
+const filterClass =
+	"shrink-0 border-transparent bg-transparent text-muted-foreground shadow-none hover:border-transparent hover:bg-accent hover:text-foreground aria-expanded:bg-accent";
+
 const statusOrder = ["open", "in_progress", "done"] as const;
 const isStatus = (value: string): value is IssueStatus => value in issueStatuses;
 const isPriority = (value: string): value is IssuePriority => value in issuePriorities;
@@ -76,9 +83,10 @@ function RowMenu({ issue }: { issue: Issue }) {
 				render={
 					<Button
 						variant="ghost"
-						size="icon"
+						size="icon-sm"
 						aria-label={`Actions for ${issue.title}`}
-						className="shrink-0 text-muted-foreground"
+						// Out of the way until the row is pointed at; always there on touch and keyboard.
+						className="mr-1.5 shrink-0 text-muted-foreground transition-opacity pointer-fine:absolute pointer-fine:right-0 pointer-fine:opacity-0 pointer-fine:group-focus-within/row:opacity-100 pointer-fine:group-hover/row:opacity-100 pointer-fine:aria-expanded:opacity-100"
 					/>
 				}
 			>
@@ -103,28 +111,41 @@ function RowMenu({ issue }: { issue: Issue }) {
 	);
 }
 
-function IssueRow({ issue }: { issue: Issue }) {
-	const urgent = issue.priority === "high";
+function IssueRow({ issue, entering }: { issue: Issue; entering: boolean }) {
 	return (
-		<li className="flex items-center gap-2 border-b border-border last:border-b-0">
+		<li
+			className={cn(
+				"group/row relative -mx-3 flex items-center rounded-xl transition-colors duration-(--duration-fast) hover:bg-muted has-[a:active]:bg-selected",
+				entering && "enter",
+			)}
+		>
 			<Link
 				to="/issues/$issueId"
 				params={{ issueId: issue.id }}
 				search={(previous) => previous}
-				className="-mx-2 flex min-w-0 flex-1 flex-col gap-0.5 rounded-lg px-2 py-3 outline-none transition-colors duration-(--duration-fast) hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring active:bg-muted"
+				className="flex min-h-12 min-w-0 flex-1 items-start gap-3 rounded-xl py-2.5 pr-2 pl-3 outline-none pointer-fine:pr-3 focus-visible:ring-2 focus-visible:ring-ring md:items-center"
 			>
-				<span dir="auto" className="truncate text-base">
-					{issue.title}
-				</span>
-				<span className="line-clamp-2 text-sm text-muted-foreground">
-					<span className="tabular-nums">{issue.id}</span>
-					{" · "}
-					{issueStatuses[issue.status].label}
-					{urgent && <span className="text-destructive-text"> · High priority</span>}
-					{" · Updated "}
-					<time dateTime={issue.updatedAt} title={fullDay.format(new Date(issue.updatedAt))}>
-						{relativeTime(issue.updatedAt)}
-					</time>
+				<StatusIcon status={issue.status} className="mt-1 md:mt-0" />
+				<span className="sr-only">{issueStatuses[issue.status].label}</span>
+				<span className="flex min-w-0 flex-1 flex-col gap-1 md:flex-row md:items-center md:gap-4">
+					<span
+						dir="auto"
+						className="line-clamp-2 text-[0.9375rem] wrap-anywhere md:line-clamp-1 md:flex-1"
+					>
+						{issue.title}
+					</span>
+					<span className="flex shrink-0 items-center gap-2.5 text-xs text-muted-foreground tabular-nums md:gap-4">
+						<PriorityIcon priority={issue.priority} />
+						<span className="md:w-14">{issue.id}</span>
+						<time
+							dateTime={issue.updatedAt}
+							title={`Updated ${fullDay.format(new Date(issue.updatedAt))}`}
+							// On a mouse the row's menu takes the time's place while the row is pointed at.
+							className="transition-opacity md:w-24 md:text-right pointer-fine:group-focus-within/row:opacity-0 pointer-fine:group-hover/row:opacity-0 pointer-fine:group-has-aria-expanded/row:opacity-0"
+						>
+							{relativeTime(issue.updatedAt)}
+						</time>
+					</span>
 				</span>
 			</Link>
 			<RowMenu issue={issue} />
@@ -140,33 +161,43 @@ export function IssuesPage() {
 	// The box keeps its own text so typing never waits on the URL; the URL follows.
 	const [typed, setTyped] = useState(q);
 
+	// Rows fade in when a filter brings them in, not every time the page opens.
+	const [changed, setChanged] = useState(false);
+
 	const update = (change: {
 		q?: string;
 		status?: IssueStatus;
 		priority?: IssuePriority;
 		sort?: IssueSort;
-	}) =>
+	}) => {
+		setChanged(true);
 		void navigate({
 			search: (previous) => ({ ...previous, ...change }),
 			replace: true,
 			resetScroll: false,
 		});
+	};
 
 	const needle = q.trim().toLowerCase();
-	const shown = (query.data ?? []).filter(
+	// Everything but the status filter, so each status tab can say how many it would show.
+	const matching = (query.data ?? []).filter(
 		(issue) =>
-			(!status || issue.status === status) &&
 			(!priority || issue.priority === priority) &&
 			`${issue.id} ${issue.title} ${issue.description}`.toLowerCase().includes(needle),
 	);
+	const shown = status ? matching.filter((issue) => issue.status === status) : matching;
 	const groups = issueGroups(shown, sort);
 	const filtered = Boolean(needle || status || priority);
+	const count = (tab: (typeof tabs)[number]["value"]) =>
+		tab === "all" ? matching.length : matching.filter((issue) => issue.status === tab).length;
 
 	return (
-		<div className="mx-auto w-full max-w-3xl px-4 pt-4 pb-16 md:px-8 md:pt-10">
-			<div className="flex items-center gap-4">
-				<h1 className="font-heading text-3xl font-normal tracking-tight md:text-title">Issues</h1>
-				<div className="relative min-w-0 flex-1">
+		<div className="mx-auto w-full max-w-3xl px-4 pt-2 pb-16 md:px-8 md:pt-8">
+			<div className="flex flex-wrap items-center gap-x-3 gap-y-4">
+				<h1 className="mr-auto font-heading text-3xl font-normal tracking-tight md:text-title">
+					Issues
+				</h1>
+				<div className="relative order-last w-full sm:order-none sm:w-60">
 					<SearchIcon
 						aria-hidden="true"
 						className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
@@ -174,7 +205,7 @@ export function IssuesPage() {
 					<Input
 						type="search"
 						aria-label="Search issues"
-						placeholder="Search"
+						placeholder="Search issues"
 						autoComplete="off"
 						value={typed}
 						onChange={(event) => {
@@ -184,72 +215,79 @@ export function IssuesPage() {
 						className="pl-9"
 					/>
 				</div>
-			</div>
-
-			<Tabs
-				value={status ?? "all"}
-				onValueChange={(value) =>
-					update({ status: typeof value === "string" && isStatus(value) ? value : undefined })
-				}
-				className="mt-6"
-			>
-				<TabsList
-					variant="line"
-					aria-label="Filter by status"
-					className="h-auto w-full justify-start gap-4 overflow-x-auto p-0 [scrollbar-width:none]"
-				>
-					{tabs.map((tab) => (
-						<TabsTrigger
-							key={tab.value}
-							value={tab.value}
-							className="h-10 flex-none rounded-none px-0 text-base after:inset-x-0 after:-bottom-px after:bg-foreground"
-						>
-							{tab.label}
-						</TabsTrigger>
-					))}
-				</TabsList>
-			</Tabs>
-
-			<div className="mt-4 flex items-center justify-end gap-1 sm:gap-2">
-				<Select
-					value={priority ?? "all"}
-					onValueChange={(value) =>
-						update({ priority: typeof value === "string" && isPriority(value) ? value : undefined })
-					}
-					items={priorityItems}
-				>
-					<SelectTrigger size="sm" aria-label="Filter by priority" className="shrink-0">
-						<SelectValue />
-					</SelectTrigger>
-					<SelectContent className="min-w-40">
-						{priorityItems.map((item) => (
-							<SelectItem key={item.value} value={item.value}>
-								{item.label}
-							</SelectItem>
-						))}
-					</SelectContent>
-				</Select>
-				<Select
-					value={sort}
-					onValueChange={(value) => value && update({ sort: value })}
-					items={sorts}
-				>
-					<SelectTrigger size="sm" aria-label="Sort by" className="shrink-0">
-						<ArrowUpDownIcon aria-hidden="true" className="text-muted-foreground sm:hidden" />
-						<SelectValue className="max-sm:sr-only" />
-					</SelectTrigger>
-					<SelectContent className="min-w-40">
-						{sorts.map((item) => (
-							<SelectItem key={item.value} value={item.value}>
-								{item.label}
-							</SelectItem>
-						))}
-					</SelectContent>
-				</Select>
-				<Button size="sm" onClick={newIssue}>
+				<Button onClick={newIssue}>
 					<PlusIcon data-icon="inline-start" />
 					New issue
 				</Button>
+			</div>
+
+			<div className="mt-5 flex flex-wrap items-center justify-between gap-2">
+				<Tabs
+					value={status ?? "all"}
+					onValueChange={(value) =>
+						update({ status: typeof value === "string" && isStatus(value) ? value : undefined })
+					}
+					className="w-full sm:w-auto"
+				>
+					<TabsList variant="segmented" aria-label="Filter by status" className="w-full sm:w-fit">
+						{tabs.map((tab) => (
+							<TabsTrigger
+								key={tab.value}
+								value={tab.value}
+								className="whitespace-nowrap max-sm:px-1.5"
+							>
+								{tab.label}
+								<span
+									aria-hidden="true"
+									className="text-xs font-normal text-muted-foreground tabular-nums max-[22.5rem]:hidden"
+								>
+									{query.isSuccess && count(tab.value)}
+								</span>
+							</TabsTrigger>
+						))}
+						<TabsIndicator />
+					</TabsList>
+				</Tabs>
+
+				<div className="flex items-center gap-1 max-sm:-ml-2">
+					<Select
+						value={priority ?? "all"}
+						onValueChange={(value) =>
+							update({
+								priority: typeof value === "string" && isPriority(value) ? value : undefined,
+							})
+						}
+						items={priorityItems}
+					>
+						<SelectTrigger size="sm" aria-label="Filter by priority" className={filterClass}>
+							<SelectValue />
+						</SelectTrigger>
+						<SelectContent className="min-w-40">
+							{priorityItems.map((item) => (
+								<SelectItem key={item.value} value={item.value}>
+									{item.label}
+								</SelectItem>
+							))}
+						</SelectContent>
+					</Select>
+					<Select
+						value={sort}
+						onValueChange={(value) => value && update({ sort: value })}
+						items={sorts}
+					>
+						<SelectTrigger size="sm" aria-label="Sort by" className={filterClass}>
+							<ArrowUpDownIcon aria-hidden="true" />
+							<SelectValue />
+						</SelectTrigger>
+						<SelectContent className="min-w-40">
+							{sorts.map((item) => (
+								<SelectItem key={item.value} value={item.value}>
+									{item.label}
+								</SelectItem>
+							))}
+						</SelectContent>
+					</Select>
+				</div>
 			</div>
 
 			<p className="sr-only" role="status">
@@ -257,9 +295,9 @@ export function IssuesPage() {
 			</p>
 
 			{query.isPending ? (
-				<div aria-hidden="true" className="mt-6 space-y-3">
+				<div aria-hidden="true" className="mt-8 space-y-2">
 					{["s1", "s2", "s3", "s4", "s5"].map((key) => (
-						<Skeleton key={key} className="h-14 w-full rounded-lg" />
+						<Skeleton key={key} className="h-11 w-full rounded-xl" />
 					))}
 				</div>
 			) : query.isError ? (
@@ -279,13 +317,13 @@ export function IssuesPage() {
 					</EmptyContent>
 				</Empty>
 			) : shown.length > 0 ? (
-				<div role="region" aria-label="Issues" className="mt-6 space-y-8">
+				<div role="region" aria-label="Issues" className="mt-6 space-y-6">
 					{groups.map((group) => (
 						<section key={group.label} aria-label={group.label}>
-							<h2 className="font-medium text-base">{group.label}</h2>
-							<ul className="mt-1">
+							<h2 className="text-xs font-medium text-muted-foreground">{group.label}</h2>
+							<ul className="mt-1.5 flex flex-col gap-0.5">
 								{group.issues.map((issue) => (
-									<IssueRow key={issue.id} issue={issue} />
+									<IssueRow key={issue.id} issue={issue} entering={changed} />
 								))}
 							</ul>
 						</section>

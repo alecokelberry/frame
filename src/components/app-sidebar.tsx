@@ -30,7 +30,8 @@ import { useStoredState } from "@/lib/use-stored-state";
 const collapsedSchema = z.object({ pinned: z.boolean(), recents: z.boolean() });
 
 // Rows are 44px tall with 15px text on a phone (the touch minimum), 36px with 14px on desktop.
-const rowClass = "h-11 text-[0.9375rem] md:h-9 md:text-sm";
+const rowClass =
+	"h-11 gap-2.5 rounded-lg text-[0.9375rem] md:h-9 md:text-sm transition-[background-color,color,scale] duration-(--duration-fast) active:scale-[0.98]";
 
 export function AppSidebar() {
 	const pathname = useRouterState({ select: (state) => state.location.pathname });
@@ -78,11 +79,11 @@ export function AppSidebar() {
 			<SidebarContent className="overscroll-contain px-1">
 				<SidebarGroup>
 					<SidebarMenu>
-						<SidebarMenuItem className="mb-1">
+						<SidebarMenuItem>
 							<SidebarMenuButton
 								tooltip="Search"
 								aria-keyshortcuts={searchHint.ariaKeyshortcuts}
-								className={`${rowClass} gap-2.5 bg-sidebar-accent text-muted-foreground`}
+								className={rowClass}
 								onClick={() => {
 									setOpenMobile(false);
 									search();
@@ -98,16 +99,16 @@ export function AppSidebar() {
 								</kbd>
 							</SidebarMenuButton>
 						</SidebarMenuItem>
-						<SidebarMenuItem className="mb-1">
+						<SidebarMenuItem>
 							<SidebarMenuButton
 								tooltip="New issue"
-								className={`${rowClass} gap-2.5 font-medium`}
+								className={`${rowClass} font-medium`}
 								onClick={() => {
 									setOpenMobile(false);
 									newIssue();
 								}}
 							>
-								<span className="-ml-0.5 flex size-5 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground">
+								<span className="-mx-0.5 flex size-5 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground transition-[rotate] duration-(--duration-slow) ease-out group-hover/menu-button:rotate-90">
 									<PlusIcon className="size-3.5!" strokeWidth={2.5} />
 								</span>
 								<span>New issue</span>
@@ -136,7 +137,7 @@ export function AppSidebar() {
 				/>
 			</SidebarContent>
 
-			<SidebarFooter className="border-t border-sidebar-border px-3 py-2 pb-[max(0.5rem,env(safe-area-inset-bottom))]">
+			<SidebarFooter className="border-t border-sidebar-border px-3 group-data-[collapsible=icon]:px-2 py-2 pb-[max(0.5rem,env(safe-area-inset-bottom))]">
 				<SidebarMenu>
 					<SidebarMenuItem>
 						<UserMenu />
