@@ -88,7 +88,7 @@ function RowMenu({ issue }: { issue: Issue }) {
 						size="icon-sm"
 						aria-label={`Actions for ${issue.title}`}
 						// Out of the way until the row is pointed at; always there on touch and keyboard.
-						className="mr-1.5 shrink-0 text-muted-foreground transition-opacity pointer-fine:absolute pointer-fine:right-0 pointer-fine:opacity-0 pointer-fine:group-focus-within/row:opacity-100 pointer-fine:group-hover/row:opacity-100 pointer-fine:aria-expanded:opacity-100"
+						className="mr-1.5 shrink-0 text-muted-foreground transition-opacity md:pointer-fine:absolute md:pointer-fine:right-0 pointer-fine:opacity-0 pointer-fine:group-focus-within/row:opacity-100 pointer-fine:group-hover/row:opacity-100 pointer-fine:aria-expanded:opacity-100"
 					/>
 				}
 			>
@@ -117,15 +117,15 @@ function IssueRow({ issue, entering }: { issue: Issue; entering: boolean }) {
 	return (
 		<li
 			className={cn(
-				"group/row relative -mx-3 flex items-center rounded-xl transition-colors duration-(--duration-fast) hover:bg-muted has-[a:active]:bg-selected",
-				entering && "enter",
+				"group/row relative -mx-3 flex items-center rounded-xl hover:bg-muted has-[a:active]:bg-selected",
+				entering ? "enter" : "transition-colors duration-(--duration-fast)",
 			)}
 		>
 			<Link
 				to="/issues/$issueId"
 				params={{ issueId: issue.id }}
 				search={(previous) => previous}
-				className="flex min-h-12 min-w-0 flex-1 items-start gap-3 rounded-xl py-2.5 pr-2 pl-3 outline-none pointer-fine:pr-3 focus-visible:ring-2 focus-visible:ring-ring md:items-center"
+				className="flex min-h-12 min-w-0 flex-1 items-start gap-3 rounded-xl py-2.5 pr-2 pl-3 outline-none md:pointer-fine:pr-3 focus-visible:ring-2 focus-visible:ring-ring md:items-center"
 			>
 				<StatusIcon status={issue.status} className="mt-1 md:mt-0" />
 				<span className="sr-only">{issueStatuses[issue.status].label}</span>
@@ -143,8 +143,9 @@ function IssueRow({ issue, entering }: { issue: Issue; entering: boolean }) {
 							dateTime={issue.updatedAt}
 							title={`Updated ${fullDay.format(new Date(issue.updatedAt))}`}
 							// On a mouse the row's menu takes the time's place while the row is pointed at.
-							className="transition-opacity md:w-24 md:text-right pointer-fine:group-focus-within/row:opacity-0 pointer-fine:group-hover/row:opacity-0 pointer-fine:group-has-aria-expanded/row:opacity-0"
+							className="transition-opacity md:w-24 md:text-right md:pointer-fine:group-focus-within/row:opacity-0 md:pointer-fine:group-hover/row:opacity-0 md:pointer-fine:group-has-aria-expanded/row:opacity-0"
 						>
+							<span className="sr-only">Updated </span>
 							{relativeTime(issue.updatedAt)}
 						</time>
 					</span>

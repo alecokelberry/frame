@@ -61,6 +61,10 @@ export function IssueEditor({
 	// Escape cancels and Cmd/Ctrl+Enter saves, from the two text boxes. (Not from the whole form:
 	// Escape in the priority menu should only close the menu.)
 	const keys = (event: KeyboardEvent<HTMLElement>) => {
+		// Enter and Escape that only confirm or cancel an input method's candidate are not ours.
+		if (event.nativeEvent.isComposing) {
+			return;
+		}
 		if (event.key === "Escape") {
 			onCancel();
 		} else if ((event.metaKey || event.ctrlKey) && event.key === "Enter") {
@@ -80,7 +84,9 @@ export function IssueEditor({
 				value={title}
 				// A title is one line of text that wraps: Enter saves, and pasted newlines become spaces.
 				onChange={(event) => setTitle(event.target.value.replaceAll("\n", " "))}
-				onKeyDown={(event) => (event.key === "Enter" ? save(event) : keys(event))}
+				onKeyDown={(event) =>
+					event.key === "Enter" && !event.nativeEvent.isComposing ? save(event) : keys(event)
+				}
 				required
 				maxLength={120}
 				autoComplete="off"

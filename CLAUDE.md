@@ -112,7 +112,7 @@ How to connect:
 
 ## Design system
 
-Layered tokens in `src/index.css` (primitives, semantic per `data-theme`, component); `/design` documents every token (`src/design/token-docs.ts`, a test fails if one is missing), layers, breakpoints and every component. `src/design/contrast.test.ts` checks every color pair against WCAG AA in light, dark and the higher-contrast preference; forced-colors mode is handled in CSS. Tests also fail on raw colors in components and on a stale `tokens/frame.tokens.json` (DTCG 2025.10, regenerate with `pnpm tokens`). Components come from `shadcn add` on the `ui-sdk` base; keep unused ones (Alec's rule).
+Layered tokens in `src/index.css` (primitives, semantic per `data-theme`, component); `/design` documents every token (`src/design/token-docs.ts`, a test fails if one is missing), layers, breakpoints and every component. `src/design/contrast.test.ts` checks every color pair against WCAG AA in light, dark and the higher-contrast preference; forced-colors mode is handled in CSS. Tests also fail on raw colors in components and on a stale `tokens/frame.tokens.json` (DTCG 2025.10, regenerate with `pnpm tokens`). Components come from `shadcn add` on the `ui-sdk` base; keep unused ones (Alec's rule). Motion is CSS only: `enter` (content appearing after a user action), `rise` (sign-in) and `animate-draw` utilities in `src/index.css`; empty, error and not-found screens use `StateScreen`.
 
 ## Status
 

@@ -183,7 +183,7 @@ export function AppearanceSettings() {
 						<Radio
 							key={mode.value}
 							value={mode.value}
-							className="flex h-(--control-sm) items-center justify-center gap-2 rounded-lg px-3 text-sm text-muted-foreground transition-[background-color,color,box-shadow,scale] duration-(--duration-base) ease-out outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring active:scale-[0.97] data-checked:bg-tab-active data-checked:text-foreground data-checked:shadow-sm"
+							className="flex h-(--control-sm) items-center justify-center gap-2 rounded-lg px-3 text-sm text-muted-foreground transition-[background-color,color,box-shadow,scale] duration-(--duration-base) ease-out outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring active:scale-[0.97] data-checked:bg-tab-active data-checked:text-foreground data-checked:shadow-sm forced-colors:data-checked:outline-2 forced-colors:data-checked:outline-[Highlight] forced-colors:data-checked:outline-solid"
 						>
 							<mode.icon className="size-4" aria-hidden="true" />
 							{mode.label}
