@@ -1,15 +1,17 @@
 // Frame's app shell: sidebar, a quiet top bar named after the page, and the page itself.
 import { Outlet, useMatches, useParams } from "@tanstack/react-router";
-import { useEffect } from "react";
+import { lazy, Suspense, useEffect } from "react";
 
 import { AppSidebar } from "@/components/app-sidebar";
 import { NewIssueProvider } from "@/components/new-issue";
 import { SearchProvider } from "@/components/search";
 import { ThemeToggle } from "@/components/theme-toggle";
-import { Toaster } from "@/components/ui/toast";
 import { SidebarInset, SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import { useScrolled } from "@/hooks/use-scrolled";
 import { useIssuesQuery } from "@/lib/issues";
+
+// Toasts only follow an action, so their code downloads after the page is up.
+const Toaster = lazy(async () => ({ default: (await import("@/components/ui/toast")).Toaster }));
 
 export function App() {
 	const title = useMatches({
@@ -53,7 +55,9 @@ export function App() {
 							<Outlet />
 						</div>
 					</SidebarInset>
-					<Toaster />
+					<Suspense>
+						<Toaster />
+					</Suspense>
 				</SearchProvider>
 			</NewIssueProvider>
 		</SidebarProvider>

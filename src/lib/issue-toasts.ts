@@ -1,18 +1,21 @@
 // Changing an issue from a list moves or hides its row, so a toast says what happened and
 // offers to undo it.
-import { toast } from "@/components/ui/toast";
 import { issueStatuses, useIssueActions } from "@/lib/issues";
 import type { Issue, IssueStatus } from "@/lib/issues";
 
 export function useAnnouncedActions() {
 	const { apply } = useIssueActions();
 
-	function change(
+	async function change(
 		message: string,
 		id: string,
 		next: Parameters<typeof apply>[1],
 		undo: Parameters<typeof apply>[1],
 	) {
+		const sent = apply(id, next);
+		// Watched from the start, so a quick refusal is never unhandled.
+		sent.catch(() => {});
+		const { toast } = await import("@/components/ui/toast");
 		// One toast per issue: a second change replaces the first.
 		const toastId = `issue-${id}`;
 		const failed = () =>
@@ -25,19 +28,19 @@ export function useAnnouncedActions() {
 			type: "default",
 			action: { label: "Undo", onAction: () => void apply(id, undo).catch(failed) },
 		});
-		apply(id, next).catch(failed);
+		await sent.catch(failed);
 	}
 
 	return {
 		setStatus: (issue: Issue, status: IssueStatus) =>
-			change(
+			void change(
 				`${issue.id} marked ${issueStatuses[status].label.toLowerCase()}`,
 				issue.id,
 				{ status },
 				{ status: issue.status },
 			),
 		setPinned: (issue: Issue, pinned: boolean) =>
-			change(
+			void change(
 				`${issue.id} ${pinned ? "pinned" : "unpinned"}`,
 				issue.id,
 				{ pinned },
