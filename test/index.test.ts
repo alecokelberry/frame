@@ -26,28 +26,10 @@ it("answers unknown /api paths with a JSON 404", async () => {
 	expect(await response.json()).toEqual({ error: "Not found" });
 });
 
-it("lists the seeded projects from D1, newest first", async () => {
-	const response = await client.api.projects.$get();
-	expect(response.status).toBe(200);
-	const { projects } = await response.json();
-	expect(projects).toHaveLength(8);
-	expect(projects[0]).toEqual({
-		id: "p06",
-		name: "Holiday coverage rota",
-		status: "on_track",
-		owner: "Ava Okafor",
-		updatedAt: "2026-12-19T17:55:00Z",
-	});
-	const times = projects.map((project) => Date.parse(project.updatedAt));
-	expect(times).toEqual([...times].sort((a, b) => b - a));
-});
-
 it("refuses a row that breaks the schema instead of sending it", async () => {
-	await env.DB.prepare(
-		"INSERT INTO projects (id, name, status, owner, updated_at) VALUES ('bad', 'Bad', 'lost', 'X', '2026-12-20T00:00:00Z')",
-	).run();
+	await env.DB.prepare("UPDATE issues SET status = 'lost' WHERE number = 1").run();
 	vi.spyOn(console, "error").mockImplementation(() => {});
-	const response = await client.api.projects.$get();
+	const response = await client.api.issues.$get();
 	expect(response.status).toBe(500);
 	expect(await response.json()).toEqual({ error: "Something went wrong" });
 });

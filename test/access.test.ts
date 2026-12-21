@@ -67,7 +67,7 @@ describe("Cloudflare Access on /mcp", () => {
 	});
 
 	it("no longer guards /api, which signs in with Better Auth instead", async () => {
-		const response = await exports.default.fetch(`${live}/api/projects`, {
+		const response = await exports.default.fetch(`${live}/api/me`, {
 			headers: { "cf-access-jwt-assertion": await token() },
 		});
 		expect(response.status).toBe(401);

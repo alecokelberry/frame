@@ -223,8 +223,8 @@ export function AccountSettings() {
 // Frame's MCP server (worker/mcp.ts), for AI clients such as Claude. The address is this page's
 // own origin, so it is right on localhost and in production alike.
 const mcpTools = [
-	{ name: "list_projects", about: "Lists the projects, optionally by status." },
-	{ name: "get_project", about: "Gets one project by its id." },
+	{ name: "list_issues", about: "Lists your issues, filtered and sorted as you ask." },
+	{ name: "create_issue", about: "Files a new open issue." },
 ] as const;
 
 function CopyUrl({ url }: { url: string }) {

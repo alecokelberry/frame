@@ -1,4 +1,4 @@
-// Applies the real migrations (schema and made-up seed) to each test run's local D1.
+// Applies the real migrations to each test run's local D1.
 import { applyD1Migrations } from "cloudflare:test";
 import type { D1Migration } from "cloudflare:test";
 import { env } from "cloudflare:workers";

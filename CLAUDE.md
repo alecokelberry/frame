@@ -59,7 +59,7 @@ My own small version of an internal company app, built to learn. I'm a junior en
 
 ## Database
 
-D1 database `frame-db`, id `6b6100e6-b11f-4478-be23-5d19fbd2fdad` (an identifier, not a secret), bound as `DB`. The tables live in `worker/db/schema.ts` (issue shapes shared with the app are in `worker/db/issue-schema.ts`, which has no database code so the app can import it); migrations in `migrations/` include a made-up seed.
+D1 database `frame-db`, id `6b6100e6-b11f-4478-be23-5d19fbd2fdad` (an identifier, not a secret), bound as `DB`. The tables live in `worker/db/schema.ts` (issue shapes shared with the app are in `worker/db/issue-schema.ts`, which has no database code so the app can import it); migrations are in `migrations/`.
 
 **Issues** (`issues` table, `worker/issues.ts`) belong to a person: the key is (`user_id`, `number`) and the id the app shows is `FRM-<number>`, numbered from 1 for each person. Every query takes the signed-in user's id, so nobody can reach another's rows. A new account starts with eight made-up sample issues, added when it is created (they are dated back from now, so they live in `worker/issues.ts`, not in a migration). API: `GET /api/issues` (the whole list; the filters are for the MCP tool), `POST /api/issues`, `PATCH /api/issues/:id` (title, description, status, priority, pinned; pinning isn't activity, so it keeps `updatedAt`). The app loads the whole list once (TanStack Query, `src/lib/issues.ts`) and filters Recents and search in the browser; status and pin changes are optimistic and rolled back on an error, filing waits for the server. If one person ever has thousands of issues, move the list to server-side filtering and paging.
 
@@ -86,7 +86,7 @@ Better Auth (`worker/auth.ts`, 1.7.x) signs the app in with passkeys. Users, ses
 
 ## MCP
 
-`/mcp` is an MCP server (Agents SDK `createMcpHandler`, `worker/mcp.ts`) with four tools: read-only `list_projects` (optional `status`) and `get_project` (`id`) over the made-up projects, and `list_issues` (same filters as the API) and `create_issue` (`title`, optional `description` and `priority`) for the issues of the Frame account that has the Access email. It sits behind the Cloudflare Access check (`requireAccessUser`); an Access email with no Frame account gets an error from the issue tools.
+`/mcp` is an MCP server (Agents SDK `createMcpHandler`, `worker/mcp.ts`) with two tools: `list_issues` (`q`, `status`, `priority`, `pinned`, `since`, `sort`, `limit`) and `create_issue` (`title`, optional `description` and `priority`) for the issues of the Frame account that has the Access email. It sits behind the Cloudflare Access check (`requireAccessUser`); an Access email with no Frame account gets an error from the issue tools.
 
 How to connect:
 
@@ -116,4 +116,8 @@ Layered tokens in `src/index.css` (primitives, semantic per `data-theme`, compon
 
 ## Status
 
-All seven slices are done and live at https://frame.alecokelberry.workers.dev; Alec confirmed on 2026-12-20 that the `/mcp` connector worked behind Cloudflare Access. Git history has the detail of each slice. The app is deliberately small: the sidebar has New issue, Search (Ctrl/Cmd+K, via ui-sdk `useShortcut`), Issues with Pinned and Recents, and the account menu; `/` redirects to `/issues`. `/design` and `/projects` are reachable by URL but not in the nav. Add a nav item only when its screen exists. Issues are stored in D1 per person and reached through the API above (live since 2026-12-20, migration 0004 applied). Settings (in progress, one slice at a time): `/settings` has Account (full name, email, passkeys, Log out), Appearance (color mode) and Connect (the `/mcp` address with a Copy button, and the two tools), reached from the account menu. Login moved from Cloudflare Access to Better Auth (passkeys) on 2026-12-20 and is live: Alec's account and first passkey exist, `SETUP_CODE` is deleted (only `BETTER_AUTH_SECRET` is set), and Access guards `/mcp` only (not yet re-checked with Claude's own connector), and Settings can build Passkeys on it (the account menu already has Add a passkey). Passkeys can be added and removed under Account, and the Worker refuses to remove the last one (`worker/auth.ts`), since there are no passwords. Team and roles and dev Sign in as are skipped for now (one-person app).
+All seven slices are done and live at https://frame.alecokelberry.workers.dev; git history has the detail of each.
+
+- **Screens:** the sidebar has New issue, Search (Ctrl/Cmd+K, via ui-sdk `useShortcut`), Issues with Pinned and Recents, and the account menu. `/` redirects to `/issues`. `/design` is reachable by URL but not in the nav. Add a nav item only when its screen exists.
+- **Settings** (one slice at a time): Account (full name, email, passkeys, Log out), Appearance (color mode) and Connect (the `/mcp` address and its tools). Team and roles and dev "Sign in as" are skipped (one-person app).
+- **Live setup:** login is Better Auth passkeys, `SETUP_CODE` is deleted (only `BETTER_AUTH_SECRET` is set), and Access guards `/mcp` only.
