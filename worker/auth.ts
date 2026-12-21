@@ -6,7 +6,12 @@
 import { drizzleAdapter } from "@better-auth/drizzle-adapter";
 import { passkey } from "@better-auth/passkey";
 import { betterAuth } from "better-auth";
-import { APIError, createAuthEndpoint } from "better-auth/api";
+import {
+	APIError,
+	createAuthEndpoint,
+	createAuthMiddleware,
+	getSessionFromCtx,
+} from "better-auth/api";
 import { setSessionCookie } from "better-auth/cookies";
 import { drizzle } from "drizzle-orm/d1";
 import type { AnyD1Database } from "drizzle-orm/d1";
@@ -125,6 +130,31 @@ function createAuth(env: AuthEnv, origin: string) {
 					},
 				},
 			},
+		},
+		// The last passkey can't be removed: there are no passwords and no sign-up, so that would lock
+		// the account out for good. (The count and the delete are two steps, so two deletes sent at
+		// the same instant by the signed-in owner could both pass; that takes a scripted client.)
+		hooks: {
+			before: createAuthMiddleware(async (ctx) => {
+				if (ctx.path !== "/passkey/delete-passkey") {
+					return;
+				}
+				const session = await getSessionFromCtx(ctx);
+				if (!session) {
+					return;
+				}
+				const passkeys = await ctx.context.adapter.findMany({
+					model: "passkey",
+					where: [{ field: "userId", value: session.user.id }],
+					limit: 2,
+				});
+				if (passkeys.length < 2) {
+					throw APIError.from("BAD_REQUEST", {
+						code: "LAST_PASSKEY",
+						message: "Add another passkey before removing your only one",
+					});
+				}
+			}),
 		},
 		plugins: [
 			passkey({ rpID: new URL(origin).hostname, rpName: "Frame", origin }),

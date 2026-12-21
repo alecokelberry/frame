@@ -14,7 +14,7 @@ export default defineConfig({
 		{ name: "setup", testMatch: /auth\.setup\.ts/ },
 		{
 			name: "desktop",
-			testIgnore: /auth\.setup\.ts/,
+			testIgnore: [/auth\.setup\.ts/, /passkeys\.spec\.ts/],
 			dependencies: ["setup"],
 			use: {
 				...devices["Desktop Chrome"],
@@ -24,7 +24,7 @@ export default defineConfig({
 		},
 		{
 			name: "phone",
-			testIgnore: /auth\.setup\.ts/,
+			testIgnore: [/auth\.setup\.ts/, /passkeys\.spec\.ts/],
 			dependencies: ["setup"],
 			use: {
 				...devices["Desktop Chrome"],
@@ -32,6 +32,17 @@ export default defineConfig({
 				isMobile: true,
 				hasTouch: true,
 				storageState: signedIn("phone"),
+			},
+		},
+		{
+			// Adds passkeys, which closes setup for everyone, so it waits for every other test.
+			name: "passkeys",
+			testMatch: /passkeys\.spec\.ts/,
+			dependencies: ["desktop", "phone"],
+			use: {
+				...devices["Desktop Chrome"],
+				viewport: { width: 1440, height: 900 },
+				storageState: signedIn("desktop"),
 			},
 		},
 	],
