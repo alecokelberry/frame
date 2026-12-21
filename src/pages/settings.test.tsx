@@ -84,7 +84,7 @@ it("moves between sections with the section list", async () => {
 	const user = userEvent.setup();
 	renderApp("/settings/account", { ask: true });
 	await user.click(await screen.findByRole("link", { name: "Appearance" }));
-	expect(await screen.findByRole("heading", { level: 2, name: "Theme" })).toBeTruthy();
+	expect(await screen.findByRole("radiogroup", { name: "Color mode" })).toBeTruthy();
 });
 
 it("Connect shows the MCP server address and copies it", async () => {
