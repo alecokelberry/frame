@@ -11,18 +11,15 @@ import { requireAccessUser } from "./access";
 import type { AccessEnv } from "./access";
 import { authFor, requireUser } from "./auth";
 import type { AuthEnv } from "./auth";
-import { issueChangeSchema, issueQuerySchema, newIssueSchema } from "./db/issue-schema";
+import { issueChangeSchema, issueFilterSchema, newIssueSchema } from "./db/issue-schema";
 import { createIssue, listIssues, updateIssue } from "./issues";
 import { mcpHandler } from "./mcp";
 import { listProjects } from "./projects";
 
-// Checks a request's JSON body or query string against a Zod schema and hands the route the
-// parsed result; anything else gets a 400 that says which fields are wrong.
-const parse = <Target extends "json" | "query", Schema extends z.ZodType>(
-	target: Target,
-	schema: Schema,
-) =>
-	validator(target, (value, c) => {
+// Checks a request's JSON body against a Zod schema and hands the route the parsed result;
+// anything else gets a 400 that says which fields are wrong.
+const parseBody = <Schema extends z.ZodType>(schema: Schema) =>
+	validator("json", (value, c) => {
 		const result = schema.safeParse(value);
 		if (!result.success) {
 			const problems = result.error.issues.map((issue) => ({
@@ -34,6 +31,9 @@ const parse = <Target extends "json" | "query", Schema extends z.ZodType>(
 		return result.data;
 	});
 
+// The app loads the whole list and filters it itself; the MCP server has the filters.
+const everything = issueFilterSchema.parse({});
+
 // Bindings are typed structurally so the app, which compiles without Workers types, can read AppType.
 const app = new Hono<{ Bindings: AuthEnv & AccessEnv & { DB: AnyD1Database } }>()
 	// Better Auth's own routes (sign in, sign out, passkeys, setup) come before the sign-in check.
@@ -43,16 +43,13 @@ const app = new Hono<{ Bindings: AuthEnv & AccessEnv & { DB: AnyD1Database } }>(
 	.all("/mcp", (c) => mcpHandler(c.env.DB, c.var.user.email).fetch(c.req.raw))
 	.get("/api/me", (c) => c.json(c.var.user, 200))
 	.get("/api/projects", async (c) => c.json({ projects: await listProjects(c.env.DB) }, 200))
-	.get("/api/issues", parse("query", issueQuerySchema), async (c) =>
-		c.json(
-			{ issues: await listIssues(c.env.DB, c.var.user.id, c.req.valid("query"), { seed: true }) },
-			200,
-		),
+	.get("/api/issues", async (c) =>
+		c.json({ issues: await listIssues(c.env.DB, c.var.user.id, everything) }, 200),
 	)
-	.post("/api/issues", parse("json", newIssueSchema), async (c) =>
+	.post("/api/issues", parseBody(newIssueSchema), async (c) =>
 		c.json({ issue: await createIssue(c.env.DB, c.var.user.id, c.req.valid("json")) }, 201),
 	)
-	.patch("/api/issues/:id", parse("json", issueChangeSchema), async (c) => {
+	.patch("/api/issues/:id", parseBody(issueChangeSchema), async (c) => {
 		const issue = await updateIssue(
 			c.env.DB,
 			c.var.user.id,

@@ -27,6 +27,7 @@ import {
 	user,
 	verification,
 } from "./db/auth-schema";
+import { addSample } from "./issues";
 
 export type AuthEnv = {
 	DB: AnyD1Database;
@@ -114,6 +115,8 @@ function createAuth(env: AuthEnv, origin: string) {
 		// A name changed from Settings must be 1 to 100 characters, like the one made at setup.
 		databaseHooks: {
 			user: {
+				// A new account starts with the made-up sample issues.
+				create: { after: async (created) => addSample(env.DB, created.id) },
 				update: {
 					before: async (data) => {
 						if (data.name === undefined) {

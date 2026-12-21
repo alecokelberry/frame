@@ -1,42 +1,28 @@
 // Typed client for Frame's API: hc reads the routes and response types from the Worker's AppType.
-import { hc } from "hono/client";
+import { hc, parseResponse } from "hono/client";
 
 import type { Issue, IssueChange, NewIssue } from "../../worker/db/issue-schema.ts";
 import type { AppType } from "../../worker/index.ts";
 
 export const api = hc<AppType>("/");
 
+// parseResponse hands back the typed body, and throws for any answer that isn't a success.
 export async function getProjects() {
-	const response = await api.api.projects.$get();
-	if (!response.ok) {
-		throw new Error(`The API answered ${response.status}`);
-	}
-	return (await response.json()).projects;
+	return (await parseResponse(api.api.projects.$get())).projects;
 }
 
 // Every issue of the signed-in person, most recently updated first.
 export async function getIssues(): Promise<Array<Issue>> {
-	const response = await api.api.issues.$get({ query: { sort: "updated" } });
-	if (!response.ok) {
-		throw new Error(`The API answered ${response.status}`);
-	}
-	return (await response.json()).issues;
+	return (await parseResponse(api.api.issues.$get())).issues;
 }
 
 export async function createIssue(input: NewIssue): Promise<Issue> {
-	const response = await api.api.issues.$post({ json: input });
-	if (!response.ok) {
-		throw new Error(`The API answered ${response.status}`);
-	}
-	return (await response.json()).issue;
+	return (await parseResponse(api.api.issues.$post({ json: input }))).issue;
 }
 
 export async function patchIssue(id: string, change: IssueChange): Promise<Issue> {
-	const response = await api.api.issues[":id"].$patch({ param: { id }, json: change });
-	if (!response.ok) {
-		throw new Error(`The API answered ${response.status}`);
-	}
-	return (await response.json()).issue;
+	const request = api.api.issues[":id"].$patch({ param: { id }, json: change });
+	return (await parseResponse(request)).issue;
 }
 
 // The signed-in user, or null when nobody is.
@@ -49,6 +35,7 @@ export async function getMe() {
 	if (!response.ok) {
 		throw new Error(`The API answered ${response.status}`);
 	}
+	// Not parseResponse: a page answered with 200 must be an error here, not a signed-in user.
 	return response.json();
 }
 
