@@ -48,7 +48,10 @@ export function App() {
 								</div>
 							</div>
 						</header>
-						<Outlet />
+						{/* Named for view transitions (index.css), so only the page changes and the shell holds still. */}
+						<div className="flex flex-1 flex-col [view-transition-name:page]">
+							<Outlet />
+						</div>
 					</SidebarInset>
 					<Toaster />
 				</SearchProvider>

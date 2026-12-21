@@ -49,6 +49,10 @@ export async function shots(baseUrl: string, outDir: string): Promise<void> {
 					await each.addInitScript((value) => localStorage.setItem("frame-theme", value), theme);
 				}
 				await signIn(context, baseUrl);
+				// The live site's state: an account with a passkey exists, so setup is closed.
+				await signedOutContext.route("**/api/auth/setup/status", (route) =>
+					route.fulfill({ json: { open: false } }),
+				);
 				for (const screen of screens) {
 					const page = await (screen.signedOut ? signedOutContext : context).newPage();
 					await page.goto(new URL(screen.path, baseUrl).href);

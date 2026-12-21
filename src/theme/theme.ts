@@ -54,7 +54,11 @@ export function setPreference(preference: ThemePreference) {
 		"startViewTransition" in document &&
 		!matchMedia("(prefers-reduced-motion: reduce)").matches
 	) {
-		document.startViewTransition(applyTheme);
+		const root = document.documentElement;
+		root.dataset.recoloring = "";
+		void document
+			.startViewTransition(applyTheme)
+			.finished.finally(() => delete root.dataset.recoloring);
 	} else {
 		applyTheme();
 	}
