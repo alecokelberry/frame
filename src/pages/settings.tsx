@@ -154,7 +154,7 @@ function isPreference(value: unknown): value is ThemePreference {
 export function AppearanceSettings() {
 	const preference = useThemePreference();
 	return (
-		<Section title="Theme">
+		<div className="divide-y divide-border">
 			<Row label="Color mode">
 				<RadioGroup
 					aria-label="Color mode"
@@ -178,7 +178,7 @@ export function AppearanceSettings() {
 					))}
 				</RadioGroup>
 			</Row>
-		</Section>
+		</div>
 	);
 }
 
