@@ -49,7 +49,15 @@ export function setPreference(preference: ThemePreference) {
 	} catch {
 		// Storage can be blocked (private mode); the choice still applies to this page.
 	}
-	applyTheme();
+	// A choice made here crossfades; browsers without view transitions switch at once.
+	if (
+		"startViewTransition" in document &&
+		!matchMedia("(prefers-reduced-motion: reduce)").matches
+	) {
+		document.startViewTransition(applyTheme);
+	} else {
+		applyTheme();
+	}
 }
 
 export function watchTheme(): () => void {

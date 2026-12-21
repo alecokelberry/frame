@@ -398,6 +398,9 @@
 		text-size-adjust: 100%;
 		/* No pull-to-refresh or page rubber band over the app; inner scrollers contain their own. */
 		overscroll-behavior-y: none;
+		/* A long page and a short one sit in the same place, with scrollbars that take room. */
+		scrollbar-gutter: stable;
+		caret-color: var(--primary-active);
 	}
 	/* Taps respond at once (no double-tap-zoom wait), and long-press doesn't select control text. */
 	a,
@@ -426,6 +429,22 @@
 	}
 }
 
+/* View transitions: a page change and a theme change crossfade, and an issue's title glides
+ * between the list and its page, each copy at its own size so the letters never stretch. */
+::view-transition-group(*) {
+	animation-duration: var(--duration-slow);
+	animation-timing-function: var(--ease-out);
+}
+::view-transition-old(issue-title),
+::view-transition-new(issue-title) {
+	width: auto;
+	height: auto;
+}
+::view-transition-old(*),
+::view-transition-new(*) {
+	animation-duration: var(--duration-slow);
+}
+
 /* Forced colors (Windows High Contrast) drops shadows, so give rings an outline and every
  * focused control a system-colored one. Colors then come from the user's palette. */
 @media (forced-colors: active) {
@@ -447,5 +466,10 @@
 		animation-iteration-count: 1 !important;
 		transition-duration: 0.01ms !important;
 		scroll-behavior: auto !important;
+	}
+	::view-transition-group(*),
+	::view-transition-old(*),
+	::view-transition-new(*) {
+		animation: none !important;
 	}
 }

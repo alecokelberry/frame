@@ -12,7 +12,7 @@ import {
 	SearchIcon,
 	SearchXIcon,
 } from "lucide-react";
-import { useState } from "react";
+import { useRef, useState } from "react";
 
 import { useNewIssue } from "@/components/new-issue";
 import { PriorityIcon } from "@/components/priority-icon";
@@ -27,6 +27,7 @@ import {
 	DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
+import { Kbd } from "@/components/ui/kbd";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
 	Select,
@@ -41,9 +42,11 @@ import {
 	issuePriorities,
 	issueSorts,
 	issueStatuses,
-	useIssueActions,
 	useIssuesQuery,
 } from "@/lib/issues";
+import { useAnnouncedActions } from "@/lib/issue-toasts";
+import { useKey, useSingleKeys } from "@/lib/keys";
+import { claimMorph, rowMorph } from "@/lib/title-morph";
 import type { Issue, IssuePriority, IssueSort, IssueStatus } from "@/lib/issues";
 import { fullDay, relativeTime } from "@/lib/time";
 import { cn } from "@/lib/utils";
@@ -78,7 +81,7 @@ const isStatus = (value: string): value is IssueStatus => value in issueStatuses
 const isPriority = (value: string): value is IssuePriority => value in issuePriorities;
 
 function RowMenu({ issue }: { issue: Issue }) {
-	const actions = useIssueActions();
+	const actions = useAnnouncedActions();
 	return (
 		<DropdownMenu>
 			<DropdownMenuTrigger
@@ -95,7 +98,7 @@ function RowMenu({ issue }: { issue: Issue }) {
 				<EllipsisIcon />
 			</DropdownMenuTrigger>
 			<DropdownMenuContent align="end" className="w-44">
-				<DropdownMenuItem onClick={() => actions.setPinned(issue.id, !issue.pinned)}>
+				<DropdownMenuItem onClick={() => actions.setPinned(issue, !issue.pinned)}>
 					{issue.pinned ? "Unpin" : "Pin"}
 				</DropdownMenuItem>
 				<DropdownMenuSeparator />
@@ -103,7 +106,7 @@ function RowMenu({ issue }: { issue: Issue }) {
 					status === issue.status
 						? []
 						: [
-								<DropdownMenuItem key={status} onClick={() => actions.setStatus(issue.id, status)}>
+								<DropdownMenuItem key={status} onClick={() => actions.setStatus(issue, status)}>
 									Mark as {issueStatuses[status].label.toLowerCase()}
 								</DropdownMenuItem>,
 							],
@@ -126,6 +129,9 @@ function IssueRow({ issue, entering }: { issue: Issue; entering: boolean }) {
 				to="/issues/$issueId"
 				params={{ issueId: issue.id }}
 				search={(previous) => previous}
+				viewTransition
+				onClick={(event) => claimMorph(event.currentTarget)}
+				data-issue-row=""
 				className="flex min-h-12 min-w-0 flex-1 items-start gap-3 rounded-xl py-2.5 pr-2 pl-3 outline-none @xl:pointer-fine:pr-3 focus-visible:ring-2 focus-visible:ring-ring @xl:items-center"
 			>
 				<StatusIcon status={issue.status} className="mt-1 @xl:mt-0" />
@@ -133,6 +139,8 @@ function IssueRow({ issue, entering }: { issue: Issue; entering: boolean }) {
 				<span className="flex min-w-0 flex-1 flex-col gap-1 @xl:flex-row @xl:items-center @xl:gap-4">
 					<span
 						dir="auto"
+						data-issue-title=""
+						style={rowMorph(issue.id)}
 						className="line-clamp-2 text-[0.9375rem] wrap-anywhere @xl:line-clamp-1 @xl:flex-1"
 					>
 						{issue.title}
@@ -157,6 +165,14 @@ function IssueRow({ issue, entering }: { issue: Issue; entering: boolean }) {
 	);
 }
 
+// Moves the keyboard to the next or previous row; from anywhere else, to the first.
+function moveRow(list: HTMLElement | null, step: 1 | -1) {
+	const rows = [...(list?.querySelectorAll<HTMLElement>("[data-issue-row]") ?? [])];
+	const at = rows.findIndex((row) => row.matches(":focus"));
+	const next = at === -1 ? 0 : Math.min(Math.max(at + step, 0), rows.length - 1);
+	rows[next]?.focus();
+}
+
 export function IssuesPage() {
 	const query = useIssuesQuery();
 	const newIssue = useNewIssue();
@@ -164,6 +180,13 @@ export function IssuesPage() {
 	const navigate = route.useNavigate();
 	// The box keeps its own text so typing never waits on the URL; the URL follows.
 	const [typed, setTyped] = useState(q);
+
+	const searchBox = useRef<HTMLInputElement>(null);
+	const list = useRef<HTMLDivElement>(null);
+	const singleKeys = useSingleKeys();
+	useKey("/", () => searchBox.current?.focus());
+	useKey("j", () => moveRow(list.current, 1), { repeat: true });
+	useKey("k", () => moveRow(list.current, -1), { repeat: true });
 
 	// Rows fade in when a filter brings them in, not every time the page opens.
 	const [changed, setChanged] = useState(false);
@@ -207,6 +230,8 @@ export function IssuesPage() {
 						className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
 					/>
 					<Input
+						ref={searchBox}
+						aria-keyshortcuts={singleKeys ? "/" : undefined}
 						type="search"
 						aria-label="Search issues"
 						placeholder="Search issues"
@@ -216,8 +241,16 @@ export function IssuesPage() {
 							setTyped(event.target.value);
 							update({ q: event.target.value || undefined });
 						}}
-						className="pl-9"
+						className="peer pl-9"
 					/>
+					{singleKeys && !typed && (
+						<Kbd
+							aria-hidden="true"
+							className="absolute top-1/2 right-2.5 -translate-y-1/2 peer-focus-visible:hidden pointer-coarse:hidden"
+						>
+							/
+						</Kbd>
+					)}
 				</div>
 				<Button onClick={newIssue}>
 					<PlusIcon data-icon="inline-start" />
@@ -323,7 +356,20 @@ export function IssuesPage() {
 					</Button>
 				</StateScreen>
 			) : shown.length > 0 ? (
-				<div role="region" aria-label="Issues" className="mt-6 space-y-6">
+				<div
+					ref={list}
+					role="region"
+					aria-label="Issues"
+					className="mt-6 space-y-6"
+					// Arrows walk the rows once one has the keyboard; elsewhere they still scroll.
+					onKeyDown={(event) => {
+						const onRow = list.current?.querySelector("[data-issue-row]:focus");
+						if (onRow && (event.key === "ArrowDown" || event.key === "ArrowUp")) {
+							event.preventDefault();
+							moveRow(list.current, event.key === "ArrowDown" ? 1 : -1);
+						}
+					}}
+				>
 					{groups.map((group) => (
 						<section key={group.label} aria-label={group.label}>
 							<h2 className="text-xs font-medium text-muted-foreground">{group.label}</h2>

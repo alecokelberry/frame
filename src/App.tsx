@@ -6,6 +6,7 @@ import { AppSidebar } from "@/components/app-sidebar";
 import { NewIssueProvider } from "@/components/new-issue";
 import { SearchProvider } from "@/components/search";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { Toaster } from "@/components/ui/toast";
 import { SidebarInset, SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import { useScrolled } from "@/hooks/use-scrolled";
 import { useIssuesQuery } from "@/lib/issues";
@@ -49,6 +50,7 @@ export function App() {
 						</header>
 						<Outlet />
 					</SidebarInset>
+					<Toaster />
 				</SearchProvider>
 			</NewIssueProvider>
 		</SidebarProvider>

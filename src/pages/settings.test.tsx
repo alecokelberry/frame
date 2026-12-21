@@ -105,7 +105,7 @@ it("Connect says so when the address can't be copied", async () => {
 	Object.defineProperty(navigator, "clipboard", { value: undefined, configurable: true });
 	renderApp("/settings/connect");
 	await user.click(await screen.findByRole("button", { name: "Copy" }));
-	expect((await screen.findByRole("status")).textContent).toContain("Couldn’t copy");
+	expect((await screen.findByText(/Couldn’t copy/)).getAttribute("role")).toBe("status");
 	expect(screen.getByRole("button", { name: "Copy" })).toBeTruthy();
 });
 

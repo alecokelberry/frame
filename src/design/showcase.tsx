@@ -13,6 +13,7 @@ import {
 
 import { Avatar, AvatarFallback, AvatarGroup, AvatarGroupCount } from "@/components/ui/avatar";
 import { PriorityIcon } from "@/components/priority-icon";
+import { CharactersLeft } from "@/components/characters-left";
 import { StateScreen } from "@/components/state-screen";
 import { StatusIcon } from "@/components/status-icon";
 import { Badge } from "@/components/ui/badge";
@@ -302,6 +303,16 @@ function Toggles() {
 	);
 }
 
+function FieldLimit() {
+	return (
+		<Specimen title="Nearly full field">
+			<CharactersLeft value={"a".repeat(108)} max={120} />
+			<CharactersLeft value={"a".repeat(119)} max={120} />
+			<CharactersLeft value={"a".repeat(120)} max={120} />
+		</Specimen>
+	);
+}
+
 function TabsSpecimen() {
 	return (
 		<Specimen title="Tabs">
@@ -556,6 +567,7 @@ export function Showcase() {
 				<Inputs />
 				<Selects />
 				<Toggles />
+				<FieldLimit />
 				<TabsSpecimen />
 				<IssueMarks />
 				<StateScreens />

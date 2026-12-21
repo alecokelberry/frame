@@ -1,8 +1,10 @@
 // The form that edits an issue's title, description and priority in place on its page.
 // Save closes it at once: the change shows straight away and is put back if the server refuses.
+import { useShortcutHint } from "@ui-sdk/react/shortcuts";
 import { useEffect, useId, useRef, useState } from "react";
 import type { KeyboardEvent } from "react";
 
+import { CharactersLeft } from "@/components/characters-left";
 import { PriorityIcon } from "@/components/priority-icon";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
@@ -37,6 +39,7 @@ export function IssueEditor({
 	const titleId = useId();
 	const descriptionId = useId();
 	const titleField = useRef<HTMLTextAreaElement>(null);
+	const saveKeys = useShortcutHint("mod+enter");
 
 	useEffect(() => titleField.current?.focus(), []);
 
@@ -93,6 +96,7 @@ export function IssueEditor({
 				placeholder="Issue title"
 				className="min-h-0 resize-none rounded-xl font-heading text-2xl md:text-2xl md:pointer-coarse:text-2xl"
 			/>
+			<CharactersLeft value={title} max={120} />
 			<Select
 				value={priority}
 				onValueChange={(value) => value && setPriority(value)}
@@ -124,7 +128,7 @@ export function IssueEditor({
 			/>
 			<div className="flex items-center justify-end gap-2">
 				<p className="mr-auto text-xs text-muted-foreground pointer-coarse:hidden">
-					Ctrl or ⌘ + Enter saves, Esc cancels
+					{saveKeys.text} saves, Esc cancels
 				</p>
 				<Button type="button" variant="ghost" onClick={onCancel}>
 					Cancel

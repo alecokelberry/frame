@@ -137,7 +137,7 @@ export function SignInPage() {
 							Sign in with a passkey
 						</Button>
 						{setupOpen.data && (
-							<Button variant="ghost" className="enter" onClick={() => setSetup(true)}>
+							<Button variant="ghost" onClick={() => setSetup(true)}>
 								First time here? Set up
 							</Button>
 						)}

@@ -23,7 +23,7 @@ it("searches and filters the list", async () => {
 
 	await user.type(screen.getByRole("searchbox", { name: "Search issues" }), "DESK");
 	expect(cards()).toHaveLength(1);
-	expect(screen.getByRole("status").textContent).toBe("1 issue");
+	expect(screen.getByText("1 issue").getAttribute("role")).toBe("status");
 
 	await user.type(screen.getByRole("searchbox", { name: "Search issues" }), "zzz");
 	expect(screen.getByText("No matching issues")).toBeTruthy();
@@ -174,7 +174,7 @@ it("shows a pin at once and puts it back if the server refuses", async () => {
 	const user = userEvent.setup();
 	renderApp("/issues/FRM-6");
 	await user.click(await screen.findByRole("button", { name: "Pin" }));
-	expect(await screen.findByRole("alert")).toBeTruthy();
+	expect(await screen.findByText(/Couldn’t save that change/)).toBeTruthy();
 	expect(screen.getByRole("button", { name: "Pin" })).toBeTruthy();
 });
 
@@ -183,7 +183,7 @@ it("keeps a pin the server accepted", async () => {
 	renderApp("/issues/FRM-6");
 	await user.click(await screen.findByRole("button", { name: "Pin" }));
 	expect(await screen.findByRole("button", { name: "Unpin" })).toBeTruthy();
-	expect(screen.queryByRole("alert")).toBeNull();
+	expect(screen.queryByText(/Couldn’t save that change/)).toBeNull();
 });
 
 it("changes an issue's status and shows it in the sidebar", async () => {

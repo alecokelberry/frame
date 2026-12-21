@@ -102,6 +102,8 @@ export function useIssueActions() {
 	return {
 		create: create.mutateAsync,
 		creating: create.isPending,
+		// For callers that act on a refusal themselves, even after their row is gone.
+		apply: (id: string, fields: IssueChange) => change.mutateAsync({ id, ...fields }),
 		setStatus: (id: string, status: IssueStatus) => change.mutate({ id, status }),
 		setPinned: (id: string, pinned: boolean) => change.mutate({ id, pinned }),
 		edit: (id: string, edit: IssueEdit) => change.mutate({ id, ...edit }),

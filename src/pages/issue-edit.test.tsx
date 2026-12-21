@@ -93,6 +93,6 @@ it("puts the old text back, with a message, if the server refuses an edit", asyn
 	await user.click(await screen.findByRole("button", { name: "Edit" }));
 	await user.type(screen.getByRole("textbox", { name: "Title" }), "!");
 	await user.click(screen.getByRole("button", { name: "Save" }));
-	expect(await screen.findByRole("alert")).toBeTruthy();
+	expect(await screen.findByText(/Couldn’t save that change/)).toBeTruthy();
 	expect(screen.getByRole("heading", { level: 1, name: "Order more monitor arms" })).toBeTruthy();
 });

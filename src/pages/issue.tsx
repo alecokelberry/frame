@@ -8,7 +8,7 @@ import {
 	PinIcon,
 	PinOffIcon,
 } from "lucide-react";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { IssueEditor } from "@/components/issue-editor";
 import { PriorityIcon } from "@/components/priority-icon";
@@ -24,7 +24,9 @@ import {
 	SelectValue,
 } from "@/components/ui/select";
 import { issuePriorities, issueStatuses, useIssueActions, useIssuesQuery } from "@/lib/issues";
+import { useKey } from "@/lib/keys";
 import { fullDay, relativeTime } from "@/lib/time";
+import { headingMorph, rememberOpened } from "@/lib/title-morph";
 
 const statuses = (["open", "in_progress", "done"] as const).map((value) => ({
 	value,
@@ -38,6 +40,8 @@ export function IssuePage() {
 	const { setStatus, setPinned, edit, failed } = useIssueActions();
 	const [editing, setEditing] = useState(false);
 	const editButton = useRef<HTMLButtonElement>(null);
+	useKey("e", () => setEditing(Boolean(issue)));
+	useEffect(() => rememberOpened(issueId), [issueId]);
 	const stopEditing = () => {
 		setEditing(false);
 		// The form is gone, so put the keyboard back where it started.
@@ -50,6 +54,7 @@ export function IssuePage() {
 				<Link
 					to="/issues"
 					search={(previous) => previous}
+					viewTransition
 					className="group/back -ml-2 inline-flex h-(--control-sm) items-center gap-1.5 rounded-lg px-2 text-sm text-muted-foreground transition-colors outline-none hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
 				>
 					<ArrowLeftIcon className="size-4 transition-transform duration-(--duration-base) ease-out group-hover/back:-translate-x-0.5" />
@@ -100,6 +105,7 @@ export function IssuePage() {
 						<>
 							<h1
 								dir="auto"
+								style={headingMorph()}
 								className="mt-2 font-heading text-3xl font-normal tracking-tight text-balance wrap-anywhere"
 							>
 								{issue.title}
