@@ -94,7 +94,7 @@ it("Connect shows the MCP server address and copies it", async () => {
 	renderApp("/settings/connect");
 	const url = `${window.location.origin}/mcp`;
 	expect(await screen.findByText(url)).toBeTruthy();
-	expect(screen.getByText("list_projects")).toBeTruthy();
+	expect(screen.getByText("list_issues")).toBeTruthy();
 	await user.click(screen.getByRole("button", { name: "Copy" }));
 	expect(writeText).toHaveBeenCalledWith(url);
 	expect(await screen.findByRole("button", { name: "Copied" })).toBeTruthy();

@@ -10,7 +10,7 @@ export default defineConfig({
 				plugins: [
 					cloudflareTest(async () => ({
 						config: true,
-						// Tests get a fresh local D1 with the real migrations (schema and seed) applied.
+						// Tests get a fresh local D1 with the real migrations applied.
 						miniflare: {
 							bindings: {
 								TEST_MIGRATIONS: await readD1Migrations(

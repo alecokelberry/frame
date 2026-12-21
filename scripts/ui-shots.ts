@@ -11,7 +11,6 @@ import { PNG } from "pngjs";
 // signedOut screens are shot in a browser with no session; the rest are signed in first.
 export const screens: Array<{ name: string; path: string; signedOut?: boolean }> = [
 	{ name: "issues", path: "/issues" },
-	{ name: "projects", path: "/projects" },
 	{ name: "settings-list", path: "/settings" },
 	{ name: "settings-appearance", path: "/settings/appearance" },
 	{ name: "settings-account", path: "/settings/account" },

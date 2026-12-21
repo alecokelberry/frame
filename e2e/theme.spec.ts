@@ -32,8 +32,8 @@ test("fits a phone without sideways scrolling, with touch-sized controls", async
 	isMobile,
 }) => {
 	test.skip(!isMobile, "Phone layout only");
-	await page.goto("/projects");
-	await expect(page.getByRole("heading", { level: 1, name: "Projects" })).toBeVisible();
+	await page.goto("/issues");
+	await expect(page.getByRole("heading", { level: 1, name: "Issues" })).toBeVisible();
 	expect(await page.evaluate("document.documentElement.scrollWidth")).toBe(390);
 	const box = await page.getByRole("button", { name: "Dark theme", exact: true }).boundingBox();
 	expect(box?.height).toBeGreaterThanOrEqual(40);

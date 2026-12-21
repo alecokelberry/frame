@@ -14,7 +14,6 @@ import type { AuthEnv } from "./auth";
 import { issueChangeSchema, issueFilterSchema, newIssueSchema } from "./db/issue-schema";
 import { createIssue, listIssues, updateIssue } from "./issues";
 import { mcpHandler } from "./mcp";
-import { listProjects } from "./projects";
 
 // Checks a request's JSON body against a Zod schema and hands the route the parsed result;
 // anything else gets a 400 that says which fields are wrong.
@@ -42,7 +41,6 @@ const app = new Hono<{ Bindings: AuthEnv & AccessEnv & { DB: AnyD1Database } }>(
 	.use("/mcp", requireAccessUser)
 	.all("/mcp", (c) => mcpHandler(c.env.DB, c.var.user.email).fetch(c.req.raw))
 	.get("/api/me", (c) => c.json(c.var.user, 200))
-	.get("/api/projects", async (c) => c.json({ projects: await listProjects(c.env.DB) }, 200))
 	.get("/api/issues", async (c) =>
 		c.json({ issues: await listIssues(c.env.DB, c.var.user.id, everything) }, 200),
 	)
