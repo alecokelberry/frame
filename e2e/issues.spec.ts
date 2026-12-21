@@ -66,3 +66,28 @@ test("creates an issue from the sidebar and finds it in the list", async ({ page
 	await page.getByRole("searchbox", { name: "Search issues" }).fill("printer");
 	await expect(list.getByRole("listitem")).toHaveCount(1);
 });
+
+test("a very long title stays inside the search dialog", async ({ page, isMobile }) => {
+	await page.goto("/");
+	if (isMobile) {
+		await page.getByRole("button", { name: "Toggle Sidebar" }).first().click();
+	}
+	const sidebar = isMobile
+		? page.getByRole("dialog", { name: "Sidebar" })
+		: page.locator("[data-slot=sidebar]");
+	await sidebar.getByRole("button", { name: "New issue" }).click();
+	const form = page.getByRole("dialog", { name: "New issue" });
+	await form.getByRole("textbox", { name: "Title" }).fill(`Long title ${"words ".repeat(40)}`);
+	await form.getByRole("button", { name: "Create issue" }).click();
+	await expect(page).toHaveURL(/\/issues\/FRM-\d+$/);
+
+	if (isMobile) {
+		await page.getByRole("button", { name: "Toggle Sidebar" }).first().click();
+	}
+	await page.getByRole("button", { name: "Search", exact: true }).first().click();
+	const dialog = page.getByRole("dialog", { name: "Search" });
+	await expect(dialog.getByRole("option").first()).toBeVisible();
+	const dialogBox = await dialog.boundingBox();
+	const rowBox = await dialog.getByRole("option").first().boundingBox();
+	expect(rowBox?.width ?? Infinity).toBeLessThanOrEqual(dialogBox?.width ?? 0);
+});

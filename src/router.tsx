@@ -16,6 +16,7 @@ import { AuthGate } from "@/components/auth-gate";
 import { z } from "zod/mini";
 
 import { IssuesPage } from "@/pages/issues";
+import { NotFound } from "@/pages/not-found";
 
 // Issues is where Frame opens, so it ships with the app. The other pages download when a link to
 // them is hovered, focused or opened ("intent" preloading below), so the first load stays small.
@@ -137,7 +138,13 @@ const routeTree = rootRoute.addChildren([
 ]);
 
 export function createAppRouter(history?: RouterHistory) {
-	return createRouter({ routeTree, history, defaultPreload: "intent", scrollRestoration: true });
+	return createRouter({
+		routeTree,
+		history,
+		defaultPreload: "intent",
+		defaultNotFoundComponent: NotFound,
+		scrollRestoration: true,
+	});
 }
 
 declare module "@tanstack/react-router" {

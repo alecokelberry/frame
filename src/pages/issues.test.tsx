@@ -262,3 +262,11 @@ it("closes search on one Escape, even with text typed", async () => {
 	await user.keyboard("{Escape}");
 	await waitFor(() => expect(screen.queryByRole("dialog", { name: "Search" })).toBeNull());
 });
+
+it("shows a way back on an address that matches no screen", async () => {
+	const user = userEvent.setup();
+	renderApp("/nope");
+	expect(await screen.findByRole("heading", { level: 1, name: "Page not found" })).toBeTruthy();
+	await user.click(screen.getByRole("link", { name: "Go to Issues" }));
+	expect(await screen.findByRole("heading", { level: 1, name: "Issues" })).toBeTruthy();
+});
