@@ -45,7 +45,7 @@ function SearchPanel({ onDone }: { onDone: () => void }) {
 	}
 
 	return (
-		<Command query={query} onQueryChange={setQuery} onAction={open}>
+		<Command query={query} onQueryChange={setQuery} onAction={open} className="min-w-0">
 			<div className="flex items-center gap-2.5 border-b border-border px-4">
 				<SearchIcon aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
 				<CommandInput
@@ -75,7 +75,7 @@ function SearchPanel({ onDone }: { onDone: () => void }) {
 								<CommandItemIcon>
 									<StatusIcon status={issue.status} />
 								</CommandItemIcon>
-								<CommandItemText className="truncate" />
+								<CommandItemText className="min-w-0 flex-1 truncate" />
 							</CommandItem>
 						))}
 					</CommandGroup>
