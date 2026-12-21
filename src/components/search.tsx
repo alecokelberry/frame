@@ -52,6 +52,14 @@ function SearchPanel({ onDone }: { onDone: () => void }) {
 					aria-label="Search issues"
 					placeholder="Search"
 					autoComplete="off"
+					// Escape closes the dialog at once, instead of first clearing what was typed.
+					onKeyDown={(event) => {
+						if (event.key === "Escape") {
+							event.preventDefault();
+							event.stopPropagation();
+							onDone();
+						}
+					}}
 					className="h-12 min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-subtle-foreground md:text-sm"
 				/>
 			</div>

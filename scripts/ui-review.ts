@@ -114,6 +114,27 @@ const flows: Array<Flow> = [
 		},
 	},
 	{
+		// Search: type, then one Escape. The old build clears the text first and needs a second press.
+		name: "search-escape",
+		run: async (page, mobile) => {
+			await page.goto("/issues");
+			await page.getByRole("heading", { level: 1 }).waitFor();
+			await page.waitForTimeout(600);
+			if (mobile) {
+				await page.getByRole("button", { name: "Toggle Sidebar" }).first().click();
+				await page.waitForTimeout(500);
+			}
+			await page.getByRole("button", { name: "Search", exact: true }).first().click();
+			const box = page.getByRole("dialog", { name: "Search" }).getByRole("combobox");
+			await box.waitFor();
+			await page.waitForTimeout(500);
+			await box.pressSequentially("monitor", { delay: 80 });
+			await page.waitForTimeout(700);
+			await page.keyboard.press("Escape");
+			await page.waitForTimeout(1500);
+		},
+	},
+	{
 		// The account menu, then Settings: the list on a phone, Account on desktop, then Appearance.
 		name: "account-and-settings",
 		run: async (page, mobile) => {
