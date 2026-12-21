@@ -32,7 +32,11 @@ export async function getMe() {
 	if ((response.status as number) === 401) {
 		return null;
 	}
-	return parseResponse(response);
+	if (!response.ok) {
+		throw new Error(`The API answered ${response.status}`);
+	}
+	// Not parseResponse: a page answered with 200 must be an error here, not a signed-in user.
+	return response.json();
 }
 
 // Who is signed in. Checked again when the tab regains focus after a few minutes, so an
