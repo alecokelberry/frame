@@ -7,10 +7,11 @@ import { NewIssueProvider } from "@/components/new-issue";
 import { SearchProvider } from "@/components/search";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { SidebarInset, SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
+import { useFirstInput } from "@/hooks/use-first-input";
 import { useScrolled } from "@/hooks/use-scrolled";
 import { useIssuesQuery } from "@/lib/issues";
 
-// Toasts only follow an action, so their code downloads after the page is up.
+// Toasts only follow an action, so their code downloads at the first one.
 const Toaster = lazy(async () => ({ default: (await import("@/components/ui/toast")).Toaster }));
 
 export function App() {
@@ -20,6 +21,8 @@ export function App() {
 
 	// The page has its own heading; the top bar repeats it only once that has scrolled away.
 	const scrolled = useScrolled(56);
+
+	const used = useFirstInput();
 
 	const issueId = useParams({ strict: false }).issueId;
 	const { data: issues, isPending } = useIssuesQuery();
@@ -55,9 +58,11 @@ export function App() {
 							<Outlet />
 						</div>
 					</SidebarInset>
-					<Suspense>
-						<Toaster />
-					</Suspense>
+					{used && (
+						<Suspense>
+							<Toaster />
+						</Suspense>
+					)}
 				</SearchProvider>
 			</NewIssueProvider>
 		</SidebarProvider>

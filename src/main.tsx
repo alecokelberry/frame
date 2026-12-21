@@ -14,12 +14,6 @@ if (!root) {
 }
 
 watchTheme();
-// The agent bridge is only for AI agents, so it loads after the page has. ui-sdk hands a late
-// bridge the components that are already on screen.
-addEventListener("load", () => void import("./agent").then(({ startAgent }) => startAgent()), {
-	once: true,
-});
-
 const queryClient = new QueryClient({ defaultOptions: { queries: { retry: 1 } } });
 const router = createAppRouter();
 
@@ -27,7 +21,13 @@ const router = createAppRouter();
 // for the sign-in check. If nobody is signed in the issues answer 401 and are asked again
 // once someone is.
 void queryClient.prefetchQuery(meQuery);
-void queryClient.prefetchQuery({ ...issuesQuery, retry: false });
+const issues = queryClient.prefetchQuery({ ...issuesQuery, retry: false });
+
+// The agent bridge is only for AI agents, so it downloads after the first screen has its data,
+// where it can't slow that down. ui-sdk hands a late bridge the components already on screen.
+void issues.then(() =>
+	setTimeout(() => void import("./agent").then(({ startAgent }) => startAgent()), 1000),
+);
 
 createRoot(root).render(
 	<StrictMode>
