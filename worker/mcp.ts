@@ -5,11 +5,10 @@
 // with the same email.
 import { McpServer } from "@modelcontextprotocol/server";
 import { createMcpHandler } from "agents/mcp/server";
-import type { AnyD1Database } from "drizzle-orm/d1";
-import { z } from "zod";
-
 import { eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/d1";
+import type { AnyD1Database } from "drizzle-orm/d1";
+import { z } from "zod";
 
 import { user } from "./db/auth-schema";
 import { issueFilterSchema, issueSchema, newIssueSchema } from "./db/issue-schema";

@@ -104,9 +104,8 @@ const sample = [
 	],
 ] as const;
 
-// Gives a person with no issues the sample set. Safe to run twice at once: the same numbers
-// collide on the primary key and the second insert does nothing.
-async function addSample(db: AnyD1Database, userId: string) {
+// Gives a new account the sample set (auth.ts calls this once, when the account is made).
+export async function addSample(db: AnyD1Database, userId: string) {
 	const now = Date.now();
 	const at = (days: number) => new Date(now - days * dayMs).toISOString();
 	await drizzle(db)
@@ -123,8 +122,7 @@ async function addSample(db: AnyD1Database, userId: string) {
 				createdAt: at(created),
 				updatedAt: at(updated),
 			})),
-		)
-		.onConflictDoNothing();
+		);
 }
 
 const priorityRank = sql`case ${issues.priority} when 'high' then 3 when 'medium' then 2 else 1 end`;
@@ -135,16 +133,10 @@ const order = {
 	priority: [desc(priorityRank), desc(issues.updatedAt), asc(issues.number)],
 } as const;
 
-const unfiltered = (filter: IssueFilter) =>
-	!filter.q && !filter.status && !filter.priority && filter.pinned === undefined && !filter.since;
-
-// With `seed`, a person who has no issues at all gets the sample set first. Only the app's own
-// list asks for that, so another client (the MCP server) never writes sample rows by reading.
 export async function listIssues(
 	db: AnyD1Database,
 	userId: string,
 	filter: IssueFilter,
-	{ seed = false } = {},
 ): Promise<Array<Issue>> {
 	// LIKE treats % and _ as wildcards, so a search for them is escaped to mean themselves.
 	const pattern = filter.q ? `%${filter.q.replaceAll(/[\\%_]/g, String.raw`\$&`)}%` : null;
@@ -163,22 +155,13 @@ export async function listIssues(
 				)
 			: undefined,
 	);
-	const read = async () => {
-		const query = drizzle(db)
-			.select()
-			.from(issues)
-			.where(where)
-			.orderBy(...order[filter.sort])
-			.$dynamic();
-		return (await (filter.limit ? query.limit(filter.limit) : query)).map(toIssue);
-	};
-
-	const rows = await read();
-	if (!seed || rows.length > 0 || !unfiltered(filter)) {
-		return rows;
-	}
-	await addSample(db, userId);
-	return read();
+	const query = drizzle(db)
+		.select()
+		.from(issues)
+		.where(where)
+		.orderBy(...order[filter.sort])
+		.$dynamic();
+	return (await (filter.limit ? query.limit(filter.limit) : query)).map(toIssue);
 }
 
 // The next number is worked out inside the INSERT itself, so two issues filed at once can't
