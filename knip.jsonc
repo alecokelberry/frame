@@ -10,15 +10,13 @@
 		// Run by pnpm review and the UI preview workflow; the folder isn't in `project`, so list the files.
 		"scripts/ui-shots.ts",
 	],
-	"project": ["worker/**/*.ts", "src/**/*.{ts,tsx}", "e2e/**/*.ts", "test/**/*.ts"],
+	"project": ["worker/**/*.ts", "src/**/*.{ts,tsx,css}", "e2e/**/*.ts", "test/**/*.ts"],
 	// An export used only inside its own file is fine.
 	"ignoreExportsUsedInFile": true,
 	// components/ui is the shadcn kit: whole components stay even when a screen doesn't use every part.
-	// utils.ts is the file components.json points `shadcn add` at; the highlighter and its hook come
-	// with the code-block component.
+	// The highlighter and its hook come with the code-block component.
 	"ignore": [
 		"src/components/ui/**",
-		"src/lib/utils.ts",
 		"src/lib/highlighter.tsx",
 		"src/hooks/use-highlighted-code.ts",
 	],
