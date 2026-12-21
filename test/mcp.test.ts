@@ -11,9 +11,8 @@ import {
 import { signIn } from "./sign-in.ts";
 
 // The dev bypass signs /mcp in as dev@frame.test, so the issue tools need that account to exist.
-let cookie = "";
 beforeAll(async () => {
-	({ cookie } = await signIn("dev@frame.test"));
+	await signIn("dev@frame.test");
 });
 
 const clients: Array<Client> = [];
@@ -55,11 +54,6 @@ it("offers the project tools, which only read, and the issue tools", async () =>
 
 it("lists your issues, narrowed by what you ask for", async () => {
 	const client = await connect();
-	// Reading over MCP never adds the sample issues; opening the app does.
-	const empty = await client.callTool({ name: "list_issues", arguments: {} });
-	expect(listIssuesOutput.parse(empty.structuredContent).issues).toEqual([]);
-	await exports.default.fetch(new Request("http://localhost/api/issues", { headers: { cookie } }));
-
 	const all = await client.callTool({ name: "list_issues", arguments: {} });
 	expect(listIssuesOutput.parse(all.structuredContent).issues).toHaveLength(8);
 

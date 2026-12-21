@@ -53,12 +53,3 @@ export const issueFilterSchema = z.object({
 	limit: z.number().int().min(1).max(500).optional(),
 });
 export type IssueFilter = z.infer<typeof issueFilterSchema>;
-
-// The same filter as it arrives in a query string, where everything is text.
-export const issueQuerySchema = issueFilterSchema.extend({
-	pinned: z
-		.enum(["true", "false"])
-		.transform((value) => value === "true")
-		.optional(),
-	limit: z.coerce.number().int().min(1).max(500).optional(),
-});

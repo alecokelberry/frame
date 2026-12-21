@@ -1,8 +1,9 @@
-import { exports } from "cloudflare:workers";
+import { env, exports } from "cloudflare:workers";
 import { beforeAll, expect, it } from "vite-plus/test";
 import { z } from "zod";
 
-import { issueSchema } from "../worker/db/issue-schema.ts";
+import { issueFilterSchema, issueSchema } from "../worker/db/issue-schema.ts";
+import { listIssues } from "../worker/issues.ts";
 import { signIn } from "./sign-in.ts";
 
 const origin = "http://localhost";
@@ -30,12 +31,20 @@ beforeAll(async () => {
 const issuesBody = z.object({ issues: z.array(issueSchema) });
 const issueBody = z.object({ issue: issueSchema });
 
-async function list(who: Person, query = "") {
-	const response = await who(`/api/issues${query && `?${query}`}`);
+async function list(who: Person) {
+	const response = await who("/api/issues");
 	expect(response.status).toBe(200);
 	return issuesBody.parse(await response.json()).issues;
 }
-const ids = async (who: Person, query = "") => (await list(who, query)).map((issue) => issue.id);
+const ids = async (who: Person) => (await list(who)).map((issue) => issue.id);
+
+// The filters belong to the MCP server's list_issues, so they are checked on listIssues itself.
+async function find(who: Person, filter: z.input<typeof issueFilterSchema>) {
+	const me = z.object({ id: z.string() }).parse(await (await who("/api/me")).json());
+	return listIssues(env.DB, me.id, issueFilterSchema.parse(filter));
+}
+const found = async (who: Person, filter: z.input<typeof issueFilterSchema>) =>
+	(await find(who, filter)).map((issue) => issue.id);
 
 async function issueOf(response: Response) {
 	return issueBody.parse(await response.json()).issue;
@@ -61,40 +70,36 @@ it("starts a new account with the made-up sample issues, newest activity first",
 		priority: "high",
 		pinned: true,
 	});
-	// A second look doesn't add the samples again.
+	// Signing in again doesn't add them twice.
+	await signIn("ada@frame.test");
 	expect(await list(ada)).toHaveLength(8);
 });
 
 it("filters by status, priority, pinned and last activity", async () => {
-	expect(await ids(ada, "status=done")).toEqual(["FRM-3", "FRM-2", "FRM-1"]);
-	expect(await ids(ada, "priority=high")).toEqual(["FRM-8", "FRM-5"]);
-	expect(await ids(ada, "pinned=true")).toEqual(["FRM-8", "FRM-5"]);
-	expect(await list(ada, "pinned=false")).toHaveLength(6);
-	const threeDaysAgo = new Date(Date.now() - 3 * 24 * 60 * 60 * 1000).toISOString();
-	expect(await ids(ada, `since=${encodeURIComponent(threeDaysAgo)}`)).toEqual([
-		"FRM-8",
-		"FRM-7",
-		"FRM-6",
-	]);
+	expect(await found(ada, { status: "done" })).toEqual(["FRM-3", "FRM-2", "FRM-1"]);
+	expect(await found(ada, { priority: "high" })).toEqual(["FRM-8", "FRM-5"]);
+	expect(await found(ada, { pinned: true })).toEqual(["FRM-8", "FRM-5"]);
+	expect(await find(ada, { pinned: false })).toHaveLength(6);
+	const since = new Date(Date.now() - 3 * 24 * 60 * 60 * 1000).toISOString();
+	expect(await found(ada, { since })).toEqual(["FRM-8", "FRM-7", "FRM-6"]);
 });
 
 it("searches the id, title and description without case, and treats % and _ as plain text", async () => {
-	expect(await ids(ada, "q=DESK")).toEqual(["FRM-1"]);
-	expect(await ids(ada, "q=front%20door")).toEqual(["FRM-8"]);
-	expect(await ids(ada, "q=frm-3")).toEqual(["FRM-3"]);
-	expect(await list(ada, "q=%25")).toEqual([]);
-	expect(await list(ada, "q=_")).toEqual([]);
+	expect(await found(ada, { q: "DESK" })).toEqual(["FRM-1"]);
+	expect(await found(ada, { q: "front door" })).toEqual(["FRM-8"]);
+	expect(await found(ada, { q: "frm-3" })).toEqual(["FRM-3"]);
+	expect(await find(ada, { q: "%" })).toEqual([]);
+	expect(await find(ada, { q: "_" })).toEqual([]);
 });
 
 it("sorts by activity, creation or priority, and can stop at a limit", async () => {
-	expect(await ids(ada, "sort=created")).toEqual(all);
-	expect(await ids(ada, "sort=priority&limit=4")).toEqual(["FRM-8", "FRM-5", "FRM-7", "FRM-4"]);
-});
-
-it("refuses a filter it doesn't know", async () => {
-	for (const query of ["status=lost", "limit=0", "since=yesterday", "pinned=yes", "sort=random"]) {
-		expect((await ada(`/api/issues?${query}`)).status).toBe(400);
-	}
+	expect(await found(ada, { sort: "created" })).toEqual(all);
+	expect(await found(ada, { sort: "priority", limit: 4 })).toEqual([
+		"FRM-8",
+		"FRM-5",
+		"FRM-7",
+		"FRM-4",
+	]);
 });
 
 it("files an issue as the next number, open and unpinned", async () => {

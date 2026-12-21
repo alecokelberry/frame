@@ -1,5 +1,4 @@
-// Shared by the CI comment (ui-preview.ts) and the local review (ui-review.ts):
-// every screen on a phone and a desktop, in light and dark, and a pixel diff of two sets.
+// The screenshots behind `pnpm review` (ui-review.ts): every screen on a phone and a desktop, in light and dark, and a pixel diff of two sets.
 // To cover a new screen, add it to `screens`.
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -122,39 +121,4 @@ export function compare(beforeDir: string, afterDir: string, diffDir: string): A
 		}
 	}
 	return results;
-}
-
-export function report(
-	beforeDir: string,
-	afterDir: string,
-	diffDir: string,
-	imageBase: string,
-): string {
-	const results = compare(beforeDir, afterDir, diffDir);
-	const total = readdirSync(afterDir).filter((file) => file.endsWith(".png")).length;
-	const lines = ["<!-- ui-preview -->", "## UI before and after", ""];
-	if (results.length === 0) {
-		lines.push(`No visual change in ${total} screenshots (phone and desktop, light and dark).`);
-		return lines.join("\n");
-	}
-	lines.push(`${results.length} of ${total} screenshots changed. Phone first.`, "");
-	const cell = (kind: string, name: string) =>
-		`<img src="${imageBase}/${kind}/${name}" width="${name.includes("-phone-") ? 240 : 420}" alt="${kind} ${name}">`;
-	for (const device of ["phone", "desktop"]) {
-		for (const result of results.filter((item) => item.name.includes(`-${device}-`))) {
-			const label = result.name.replace(".png", "").replaceAll("-", " ");
-			lines.push(
-				`<details${device === "phone" ? " open" : ""}><summary><b>${label}</b> (${result.status})</summary>`,
-				"",
-			);
-			const before = result.status === "new" ? "(none)" : cell("before", result.name);
-			const after = result.status === "removed" ? "(removed)" : cell("after", result.name);
-			lines.push("| Before | After |", "| --- | --- |", `| ${before} | ${after} |`, "");
-			if (result.status === "changed" && existsSync(join(diffDir, result.name))) {
-				lines.push(`Changed pixels, in red: ${cell("diff", result.name)}`, "");
-			}
-			lines.push("</details>", "");
-		}
-	}
-	return lines.join("\n");
 }
