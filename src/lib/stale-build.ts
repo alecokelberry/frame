@@ -12,6 +12,10 @@ const key = "frame-reloaded-at";
 
 // Once a minute at most, so a file that is really broken can't reload the page forever.
 export function reloadOnce(): void {
+	// Offline, a reload would swap the working app for the browser's error page.
+	if (!navigator.onLine) {
+		return;
+	}
 	try {
 		if (Date.now() - Number(sessionStorage.getItem(key)) < 60_000) {
 			return;

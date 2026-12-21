@@ -20,6 +20,10 @@ it("offers setup only while it can still be done", async () => {
 	const fetchMock = stubApi(false);
 	renderWithQuery(<SignInPage />);
 	await vi.waitFor(() => expect(fetchMock).toHaveBeenCalled());
+	// Long enough for the answer to reach the screen.
+	await new Promise<void>((resolve) => {
+		setTimeout(resolve, 50);
+	});
 	expect(screen.queryByRole("button", { name: "First time here? Set up" })).toBeNull();
 });
 

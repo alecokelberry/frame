@@ -35,6 +35,11 @@ const statuses = (["open", "in_progress", "done"] as const).map((value) => ({
 
 export function IssuePage() {
 	const { issueId } = useParams({ from: "/issues/$issueId" });
+	// Keyed, so an edit in progress never carries over to the next issue.
+	return <IssueView key={issueId} issueId={issueId} />;
+}
+
+function IssueView({ issueId }: { issueId: string }) {
 	const query = useIssuesQuery();
 	const issue = query.data?.find((item) => item.id === issueId);
 	const { setStatus, setPinned, edit, failed } = useIssueActions();

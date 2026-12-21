@@ -12,7 +12,14 @@ import { useScrolled } from "@/hooks/use-scrolled";
 import { useIssuesQuery } from "@/lib/issues";
 
 // Toasts only follow an action, so their code downloads at the first one.
-const Toaster = lazy(async () => ({ default: (await import("@/components/ui/toast")).Toaster }));
+// If it can't download (offline, or replaced by a deploy), the app carries on without toasts.
+const Toaster = lazy(async () => {
+	try {
+		return { default: (await import("@/components/ui/toast")).Toaster };
+	} catch {
+		return { default: () => <></> };
+	}
+});
 
 export function App() {
 	const title = useMatches({

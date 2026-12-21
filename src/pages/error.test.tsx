@@ -33,3 +33,9 @@ it("reloads by itself when a file from before a deploy is gone, but not again an
 	render(<ErrorScreen error={lostFile()} />);
 	expect(reload).toHaveBeenCalledOnce();
 });
+
+it("stays put when the file failed because the network is down", () => {
+	vi.stubGlobal("navigator", { onLine: false });
+	render(<ErrorScreen error={lostFile()} />);
+	expect(reload).not.toHaveBeenCalled();
+});

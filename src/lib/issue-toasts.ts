@@ -15,7 +15,12 @@ export function useAnnouncedActions() {
 		const sent = apply(id, next);
 		// Watched from the start, so a quick refusal is never unhandled.
 		sent.catch(() => {});
-		const { toast } = await import("@/components/ui/toast");
+		// Without the toast code the change still happens, or is put back.
+		const module = await import("@/components/ui/toast").catch(() => null);
+		if (!module) {
+			return;
+		}
+		const { toast } = module;
 		// One toast per issue: a second change replaces the first.
 		const toastId = `issue-${id}`;
 		const failed = () =>

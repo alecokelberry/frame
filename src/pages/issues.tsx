@@ -364,7 +364,8 @@ export function IssuesPage() {
 					// Arrows walk the rows once one has the keyboard; elsewhere they still scroll.
 					onKeyDown={(event) => {
 						const onRow = list.current?.querySelector("[data-issue-row]:focus");
-						if (onRow && (event.key === "ArrowDown" || event.key === "ArrowUp")) {
+						const plain = !event.metaKey && !event.ctrlKey && !event.altKey && !event.shiftKey;
+						if (plain && onRow && (event.key === "ArrowDown" || event.key === "ArrowUp")) {
 							event.preventDefault();
 							moveRow(list.current, event.key === "ArrowDown" ? 1 : -1);
 						}
