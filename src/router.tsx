@@ -68,6 +68,7 @@ const projectsRoute = createRoute({
 const issuesSearch = z.object({
 	q: z.catch(z.optional(z.string()), undefined),
 	status: z.catch(z.optional(z.enum(["open", "in_progress", "done"])), undefined),
+	priority: z.catch(z.optional(z.enum(["high", "medium", "low"])), undefined),
 	sort: z.catch(z.optional(z.enum(["updated", "created", "priority"])), undefined),
 });
 
