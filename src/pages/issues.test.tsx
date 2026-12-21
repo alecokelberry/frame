@@ -252,3 +252,11 @@ it("doesn't call a loading issue missing", async () => {
 	await screen.findByRole("link", { name: "All issues" });
 	expect(screen.queryByRole("heading", { name: "Issue not found" })).toBeNull();
 });
+
+it("shows a way back on an address that matches no screen", async () => {
+	const user = userEvent.setup();
+	renderApp("/nope");
+	expect(await screen.findByRole("heading", { level: 1, name: "Page not found" })).toBeTruthy();
+	await user.click(screen.getByRole("link", { name: "Go to Issues" }));
+	expect(await screen.findByRole("heading", { level: 1, name: "Issues" })).toBeTruthy();
+});
