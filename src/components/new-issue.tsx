@@ -116,7 +116,7 @@ function NewIssueForm({ onDone, onCancel }: { onDone: () => void; onCancel: () =
 					Couldn’t create the issue. Try again in a moment.
 				</p>
 			)}
-			<DialogFooter className="flex-row flex-wrap items-center justify-end">
+			<DialogFooter className="flex-row items-center justify-end">
 				<Select
 					value={priority}
 					onValueChange={(value) => value && setPriority(value)}
@@ -126,7 +126,7 @@ function NewIssueForm({ onDone, onCancel }: { onDone: () => void; onCancel: () =
 						<PriorityIcon priority={priority} labelled={false} />
 						<SelectValue />
 					</SelectTrigger>
-					<SelectContent className="min-w-40">
+					<SelectContent className="min-w-40" align="start" alignItemWithTrigger={false}>
 						{priorities.map((item) => (
 							<SelectItem key={item.value} value={item.value}>
 								{item.label}
@@ -134,10 +134,10 @@ function NewIssueForm({ onDone, onCancel }: { onDone: () => void; onCancel: () =
 						))}
 					</SelectContent>
 				</Select>
-				<DialogClose render={<Button type="button" variant="ghost" onClick={onCancel} />}>
+				<DialogClose render={<Button type="button" variant="ghost" size="sm" onClick={onCancel} />}>
 					Cancel
 				</DialogClose>
-				<Button type="submit" disabled={!title.trim()} loading={creating}>
+				<Button type="submit" size="sm" disabled={!title.trim()} loading={creating}>
 					Create issue
 				</Button>
 			</DialogFooter>

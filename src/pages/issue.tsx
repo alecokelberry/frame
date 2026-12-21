@@ -114,7 +114,7 @@ export function IssuePage() {
 										<StatusIcon status={issue.status} />
 										<SelectValue />
 									</SelectTrigger>
-									<SelectContent className="min-w-40">
+									<SelectContent className="min-w-40" align="start" alignItemWithTrigger={false}>
 										{statuses.map((item) => (
 											<SelectItem key={item.value} value={item.value}>
 												<StatusIcon status={item.value} />
@@ -123,7 +123,7 @@ export function IssuePage() {
 										))}
 									</SelectContent>
 								</Select>
-								<span className="inline-flex h-(--control-sm) items-center gap-2 rounded-full bg-muted px-3 text-[0.8125rem]">
+								<span className="inline-flex h-(--control-sm) items-center gap-2 px-2 text-[0.8125rem] text-muted-foreground">
 									<PriorityIcon priority={issue.priority} labelled={false} />
 									{issuePriorities[issue.priority].label} priority
 								</span>

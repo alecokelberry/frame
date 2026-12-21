@@ -2,6 +2,7 @@
 // passkey. The last one can't be removed (the Worker refuses too): there are no passwords, so
 // that would lock the account out.
 import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { PlusIcon } from "lucide-react";
 import { useState } from "react";
 
 import {
@@ -137,8 +138,14 @@ export function Passkeys() {
 					Add another passkey to be able to remove this one.
 				</p>
 			) : null}
-			<div className="flex items-center gap-3 py-3">
-				<Button variant="secondary" disabled={busy} onClick={() => void add()}>
+			<div className="flex items-center gap-3 border-t border-border first:border-t-0">
+				<Button
+					variant="ghost"
+					disabled={busy}
+					onClick={() => void add()}
+					className="-ml-4 h-13 flex-1 justify-start gap-3 rounded-none px-4 focus-visible:-outline-offset-2 md:h-12"
+				>
+					<PlusIcon aria-hidden="true" />
 					Add a passkey
 				</Button>
 				<p role="status" className="text-sm text-muted-foreground">

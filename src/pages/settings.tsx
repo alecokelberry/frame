@@ -7,6 +7,7 @@ import {
 	ChevronLeftIcon,
 	ChevronRightIcon,
 	CopyIcon,
+	LogOutIcon,
 	MonitorIcon,
 	MoonIcon,
 	PaletteIcon,
@@ -36,6 +37,10 @@ const sections = [
 	{ label: "Appearance", to: "/settings/appearance", icon: PaletteIcon },
 	{ label: "Connect", to: "/settings/connect", icon: PlugIcon },
 ] as const;
+
+// A card's action fills its row, edge to edge.
+const cardAction =
+	"-mx-4 h-13 w-[calc(100%+2rem)] justify-start gap-3 rounded-none px-4 focus-visible:-outline-offset-2 md:h-12";
 
 // The surface a group of settings sits on.
 const card = "divide-y divide-border overflow-hidden rounded-2xl border border-border bg-card px-4";
@@ -218,11 +223,10 @@ export function AccountSettings() {
 				<Passkeys />
 			</Section>
 			<Section title="Where you’re logged in">
-				<div className="py-3">
-					<Button variant="secondary" onClick={() => void signOut()}>
-						Log out
-					</Button>
-				</div>
+				<Button variant="ghost" className={cardAction} onClick={() => void signOut()}>
+					<LogOutIcon aria-hidden="true" />
+					Log out
+				</Button>
 			</Section>
 		</>
 	);

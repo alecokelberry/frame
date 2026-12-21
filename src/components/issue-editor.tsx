@@ -5,7 +5,6 @@ import type { KeyboardEvent } from "react";
 
 import { PriorityIcon } from "@/components/priority-icon";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
 	Select,
@@ -37,7 +36,7 @@ export function IssueEditor({
 	const [priority, setPriority] = useState(issue.priority);
 	const titleId = useId();
 	const descriptionId = useId();
-	const titleField = useRef<HTMLInputElement>(null);
+	const titleField = useRef<HTMLTextAreaElement>(null);
 
 	useEffect(() => titleField.current?.focus(), []);
 
@@ -74,17 +73,19 @@ export function IssueEditor({
 			<Label htmlFor={titleId} className="sr-only">
 				Title
 			</Label>
-			<Input
+			<Textarea
 				ref={titleField}
 				id={titleId}
+				rows={1}
 				value={title}
-				onChange={(event) => setTitle(event.target.value)}
-				onKeyDown={keys}
+				// A title is one line of text that wraps: Enter saves, and pasted newlines become spaces.
+				onChange={(event) => setTitle(event.target.value.replaceAll("\n", " "))}
+				onKeyDown={(event) => (event.key === "Enter" ? save(event) : keys(event))}
 				required
 				maxLength={120}
 				autoComplete="off"
 				placeholder="Issue title"
-				className="h-auto rounded-xl py-2 font-heading text-2xl md:text-2xl md:pointer-coarse:text-2xl"
+				className="min-h-0 resize-none rounded-xl font-heading text-2xl md:text-2xl md:pointer-coarse:text-2xl"
 			/>
 			<Select
 				value={priority}
@@ -95,7 +96,7 @@ export function IssueEditor({
 					<PriorityIcon priority={priority} labelled={false} />
 					<SelectValue />
 				</SelectTrigger>
-				<SelectContent className="min-w-40">
+				<SelectContent className="min-w-40" align="start" alignItemWithTrigger={false}>
 					{priorities.map((item) => (
 						<SelectItem key={item.value} value={item.value}>
 							{item.label}
