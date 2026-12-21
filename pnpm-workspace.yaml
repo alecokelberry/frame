@@ -1,10 +1,17 @@
 packages:
   - "."
 
+# The Vite+ toolchain is versioned here and nowhere else. These three move together: take the
+# `vite` and `vitest` versions from `pnpm view vite-plus@<version> dependencies`.
+catalog:
+  vite: "npm:@voidzero-dev/vite-plus-core@8.4.4001"
+  vite-plus: "1.11.1"
+  vitest: "5.1.2"
+
 # Share Vite+'s core and Vitest with plugins to avoid duplicate runtimes.
 overrides:
-  vite: "npm:@voidzero-dev/vite-plus-core@8.4.2000"
-  vitest: "5.1.2"
+  vite: "catalog:"
+  vitest: "catalog:"
 
 # Approve build scripts needed by the generated Worker's dependencies.
 allowBuilds:

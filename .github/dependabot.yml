@@ -9,6 +9,12 @@ updates:
       - dependency-name: "@ui-sdk/*"
       - dependency-name: shadcn
       - dependency-name: "@tanstack/react-router"
+      # Vite+ and its pinned core move together, by hand (see pnpm-workspace.yaml).
+      - dependency-name: vite
+      - dependency-name: vite-plus
+      - dependency-name: vitest
+      # `agents` pins an exact MCP SDK version; upgrade them with it.
+      - dependency-name: "@modelcontextprotocol/*"
     groups:
       minor-and-patch:
         update-types: [minor, patch]
