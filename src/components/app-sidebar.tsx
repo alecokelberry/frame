@@ -25,6 +25,7 @@ import {
 	useSidebar,
 } from "@/components/ui/sidebar";
 import { defaultRecentsView, recentsViewSchema } from "@/lib/issues";
+import { useSingleKeys } from "@/lib/keys";
 import { useStoredState } from "@/lib/use-stored-state";
 
 const collapsedSchema = z.object({ pinned: z.boolean(), recents: z.boolean() });
@@ -39,6 +40,7 @@ export function AppSidebar() {
 	const newIssue = useNewIssue();
 	const search = useSearch();
 	const searchHint = useShortcutHint("mod+k");
+	const singleKeys = useSingleKeys();
 	// Held here, not in the list (the phone sheet unmounts its contents when it closes),
 	// and saved so the filters and folded sections survive a reload.
 	const [view, setView] = useStoredState(
@@ -102,6 +104,7 @@ export function AppSidebar() {
 						<SidebarMenuItem>
 							<SidebarMenuButton
 								tooltip="New issue"
+								aria-keyshortcuts={singleKeys ? "c" : undefined}
 								className={`${rowClass} font-medium`}
 								onClick={() => {
 									setOpenMobile(false);
@@ -112,6 +115,14 @@ export function AppSidebar() {
 									<PlusIcon className="size-3.5!" strokeWidth={2.5} />
 								</span>
 								<span>New issue</span>
+								{singleKeys && (
+									<kbd
+										aria-hidden="true"
+										className="ml-auto font-sans text-xs font-normal text-muted-foreground max-md:hidden group-data-[collapsible=icon]:hidden"
+									>
+										C
+									</kbd>
+								)}
 							</SidebarMenuButton>
 						</SidebarMenuItem>
 						<SidebarMenuItem>

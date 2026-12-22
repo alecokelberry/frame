@@ -398,6 +398,9 @@
 		text-size-adjust: 100%;
 		/* No pull-to-refresh or page rubber band over the app; inner scrollers contain their own. */
 		overscroll-behavior-y: none;
+		/* A long page and a short one sit in the same place, with scrollbars that take room. */
+		scrollbar-gutter: stable;
+		caret-color: var(--primary-active);
 	}
 	/* Taps respond at once (no double-tap-zoom wait), and long-press doesn't select control text. */
 	a,
@@ -426,6 +429,43 @@
 	}
 }
 
+/* View transitions. A page change fades the old page out before the new one in, so their text
+ * never overlaps, while an issue's title glides between the list and its page (each copy at its
+ * own size, so the letters don't stretch). A theme change (data-recoloring) simply crossfades. */
+::view-transition-group(*),
+::view-transition-old(*),
+::view-transition-new(*) {
+	animation-duration: var(--duration-slow);
+	animation-timing-function: var(--ease-out);
+}
+::view-transition-old(issue-title),
+::view-transition-new(issue-title) {
+	width: auto;
+	height: auto;
+}
+:root:not([data-recoloring])::view-transition-group(page) {
+	animation: none;
+}
+:root:not([data-recoloring])::view-transition-old(page) {
+	height: auto;
+	animation: page-out var(--duration-fast) ease-out both;
+}
+:root:not([data-recoloring])::view-transition-new(page) {
+	height: auto;
+	animation: page-in var(--duration-slow) var(--ease-out) calc(var(--duration-fast) / 2) both;
+}
+@keyframes page-out {
+	to {
+		opacity: 0;
+	}
+}
+@keyframes page-in {
+	from {
+		opacity: 0;
+		translate: 0 0.25rem;
+	}
+}
+
 /* Forced colors (Windows High Contrast) drops shadows, so give rings an outline and every
  * focused control a system-colored one. Colors then come from the user's palette. */
 @media (forced-colors: active) {
@@ -447,5 +487,10 @@
 		animation-iteration-count: 1 !important;
 		transition-duration: 0.01ms !important;
 		scroll-behavior: auto !important;
+	}
+	::view-transition-group(*),
+	::view-transition-old(*),
+	::view-transition-new(*) {
+		animation: none !important;
 	}
 }

@@ -14,6 +14,7 @@ import { App } from "@/App";
 import { AuthGate } from "@/components/auth-gate";
 import { z } from "zod/mini";
 
+import { ErrorScreen } from "@/pages/error";
 import { IssuesPage } from "@/pages/issues";
 import { NotFound } from "@/pages/not-found";
 
@@ -133,6 +134,7 @@ export function createAppRouter(history?: RouterHistory) {
 		history,
 		defaultPreload: "intent",
 		defaultNotFoundComponent: NotFound,
+		defaultErrorComponent: ErrorScreen,
 		scrollRestoration: true,
 	});
 }

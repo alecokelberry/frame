@@ -4,6 +4,7 @@ import { useNavigate } from "@tanstack/react-router";
 import { createContext, use, useId, useState } from "react";
 import type { ReactNode } from "react";
 
+import { CharactersLeft } from "@/components/characters-left";
 import { PriorityIcon } from "@/components/priority-icon";
 import { Button } from "@/components/ui/button";
 import {
@@ -26,6 +27,7 @@ import {
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { issuePriorities, useIssueActions } from "@/lib/issues";
+import { useKey } from "@/lib/keys";
 import type { IssuePriority } from "@/lib/issues";
 import { cn } from "@/lib/utils";
 
@@ -99,6 +101,7 @@ function NewIssueForm({ onDone, onCancel }: { onDone: () => void; onCancel: () =
 						"h-auto py-1 text-lg font-medium md:text-lg md:pointer-coarse:text-lg",
 					)}
 				/>
+				<CharactersLeft value={title} max={120} />
 				<Label htmlFor={descriptionId} className="sr-only">
 					Description
 				</Label>
@@ -148,6 +151,7 @@ function NewIssueForm({ onDone, onCancel }: { onDone: () => void; onCancel: () =
 export function NewIssueProvider({ children }: { children: ReactNode }) {
 	const [open, setOpen] = useState(false);
 	const [draft, setDraft] = useState(0);
+	useKey("c", () => setOpen(true));
 
 	return (
 		<NewIssueContext value={() => setOpen(true)}>

@@ -77,7 +77,7 @@ CI (`.github/workflows/ci.yml`) runs check, skills check, knip, test, mutation t
 
 Better Auth (`worker/auth.ts`, 1.7.x) signs the app in with passkeys. Users, sessions and passkeys live in D1 (`worker/db/auth-schema.ts`; `user` is the table account features build on). There are no passwords and no public sign-up: the Free plan's 10 ms CPU limit is too small for password hashing, and there is no email service to prove an address.
 
-- **First account:** the `SETUP_CODE` secret lets someone make an account at `/api/auth/setup/claim` (the "First time here? Set up" form), which signs them in so they can add a passkey. Once any passkey exists the endpoint refuses everyone, and the secret should be deleted too. Until then an email can be claimed again, so a half-finished setup can be redone.
+- **First account:** the `SETUP_CODE` secret lets someone make an account at `/api/auth/setup/claim` (the "First time here? Set up" form), which signs them in so they can add a passkey. Once any passkey exists the endpoint refuses everyone, `/api/auth/setup/status` reports closed (so the sign-in screen drops the form), and the secret should be deleted too. Until then an email can be claimed again, so a half-finished setup can be redone.
 - **Secrets:** `BETTER_AUTH_SECRET` and `SETUP_CODE` are Worker secrets (`cf workers secrets update`), never in the repo. `cloudflare.config.ts` gives made-up values only outside production, and CI fails if the production build contains them.
 - **API:** every `/api/*` route except `/api/auth/*` needs a session (`requireUser`). `/api/me` returns `{ id, email, name }`; the app shows the sign-in screen when it answers 401 (`AuthGate`).
 - **Passkeys:** the site is the host of `APP_URL` (production) or of the request (dev, tests). Add more from the account menu.
@@ -95,7 +95,7 @@ How to connect:
 
 ## Agent bridge
 
-`src/agent.ts` starts ui-sdk's agent bridge at startup (`createAgent`, then `registerTools` for browsers with WebMCP), so a browser agent can read the page's ui-sdk components and call their actions. Nothing is blocked, risky controls included: Alec wants agents to drive the whole app for testing. If a control ever needs a person's OK, mark it `data-agent-confirm="what it does"` and make `allow` in `src/agent.ts` ask them (ui-sdk then waits for the answer instead of refusing). Use ui-sdk components for new controls, since a plain `<a>` or `<div role=...>` is invisible to the bridge.
+`src/agent.ts` starts ui-sdk's agent bridge a second after the issue list arrives, so it stays out of the first screen's path (`createAgent`, then `registerTools` for browsers with WebMCP), so a browser agent can read the page's ui-sdk components and call their actions. Nothing is blocked, risky controls included: Alec wants agents to drive the whole app for testing. If a control ever needs a person's OK, mark it `data-agent-confirm="what it does"` and make `allow` in `src/agent.ts` ask them (ui-sdk then waits for the answer instead of refusing). Use ui-sdk components for new controls, since a plain `<a>` or `<div role=...>` is invisible to the bridge.
 
 ## Skills
 
@@ -112,7 +112,7 @@ How to connect:
 
 ## Design system
 
-Layered tokens in `src/index.css` (primitives, semantic per `data-theme`, component); `/design` documents every token (`src/design/token-docs.ts`, a test fails if one is missing), layers, breakpoints and every component. `src/design/contrast.test.ts` checks every color pair against WCAG AA in light, dark and the higher-contrast preference; forced-colors mode is handled in CSS. Tests also fail on raw colors in components and on a stale `tokens/frame.tokens.json` (DTCG 2025.10, regenerate with `pnpm tokens`). Components come from `shadcn add` on the `ui-sdk` base; keep unused ones (Alec's rule). Motion is CSS only: `enter` (content appearing after a user action), `rise` (sign-in) and `animate-draw` utilities in `src/index.css`; empty, error and not-found screens use `StateScreen`.
+Layered tokens in `src/index.css` (primitives, semantic per `data-theme`, component); `/design` documents every token (`src/design/token-docs.ts`, a test fails if one is missing), layers, breakpoints and every component. `src/design/contrast.test.ts` checks every color pair against WCAG AA in light, dark and the higher-contrast preference; forced-colors mode is handled in CSS. Tests also fail on raw colors in components and on a stale `tokens/frame.tokens.json` (DTCG 2025.10, regenerate with `pnpm tokens`). Components come from `shadcn add` on the `ui-sdk` base; keep unused ones (Alec's rule). Motion is CSS only: `enter` (content appearing after a user action), `rise` (sign-in) and `animate-draw` utilities in `src/index.css`; empty, error and not-found screens use `StateScreen`. A list row's title glides to its issue page with a CSS view transition (`src/lib/title-morph.ts`; only the page fades, the shell holds still, and a theme change crossfades everything), and a change made from a row offers Undo in a toast (`src/lib/issue-toasts.ts`; the toast code downloads at the first input). One-key shortcuts go through `useKey` (`src/lib/keys.ts`), so Settings can turn them off (WCAG 2.1.4). A file lost to a deploy reloads the page once (`src/lib/stale-build.ts`).
 
 ## Status
 

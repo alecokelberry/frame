@@ -22,6 +22,9 @@ import { Radio, RadioGroup } from "@ui-sdk/react/radio";
 import { ProfileName } from "@/components/profile-name";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Passkeys } from "@/components/passkeys";
+import { Kbd } from "@/components/ui/kbd";
+import { Switch } from "@/components/ui/switch";
+import { setSingleKeys, singleKeys, useSingleKeys } from "@/lib/keys";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useIsMobile } from "@/hooks/use-mobile";
@@ -166,32 +169,54 @@ function isPreference(value: unknown): value is ThemePreference {
 
 export function AppearanceSettings() {
 	const preference = useThemePreference();
+	const keys = useSingleKeys();
+	const keysId = useId();
 	return (
-		<div className={card}>
-			<Row label="Color mode">
-				<RadioGroup
-					aria-label="Color mode"
-					value={preference}
-					onValueChange={(value) => {
-						if (isPreference(value)) {
-							setPreference(value);
-						}
-					}}
-					className="grid grid-cols-3 gap-0.5 rounded-xl bg-muted p-1 md:flex"
-				>
-					{modes.map((mode) => (
-						<Radio
-							key={mode.value}
-							value={mode.value}
-							className="flex h-(--control-sm) items-center justify-center gap-2 rounded-lg px-3 text-sm text-muted-foreground transition-[background-color,color,box-shadow,scale] duration-(--duration-base) ease-out outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring active:scale-[0.97] data-checked:bg-tab-active data-checked:text-foreground data-checked:shadow-sm forced-colors:data-checked:outline-2 forced-colors:data-checked:outline-[Highlight] forced-colors:data-checked:outline-solid"
-						>
-							<mode.icon className="size-4" aria-hidden="true" />
-							{mode.label}
-						</Radio>
+		<>
+			<div className={card}>
+				<Row label="Color mode">
+					<RadioGroup
+						aria-label="Color mode"
+						value={preference}
+						onValueChange={(value) => {
+							if (isPreference(value)) {
+								setPreference(value);
+							}
+						}}
+						className="grid grid-cols-3 gap-0.5 rounded-xl bg-muted p-1 md:flex"
+					>
+						{modes.map((mode) => (
+							<Radio
+								key={mode.value}
+								value={mode.value}
+								className="flex h-(--control-sm) items-center justify-center gap-2 rounded-lg px-3 text-sm text-muted-foreground transition-[background-color,color,box-shadow,scale] duration-(--duration-base) ease-out outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring active:scale-[0.97] data-checked:bg-tab-active data-checked:text-foreground data-checked:shadow-sm forced-colors:data-checked:outline-2 forced-colors:data-checked:outline-[Highlight] forced-colors:data-checked:outline-solid"
+							>
+								<mode.icon className="size-4" aria-hidden="true" />
+								{mode.label}
+							</Radio>
+						))}
+					</RadioGroup>
+				</Row>
+			</div>
+			<div className={`${card} mt-6`}>
+				<div className="flex min-h-14 items-center justify-between gap-6 py-3">
+					<label htmlFor={keysId} className="text-base md:text-sm md:font-medium">
+						One-key shortcuts
+					</label>
+					<Switch id={keysId} checked={keys} onCheckedChange={setSingleKeys} />
+				</div>
+				<dl className="grid gap-2 py-3 text-sm text-muted-foreground">
+					{singleKeys.map(({ key, does }) => (
+						<div key={key} className="flex items-center justify-between">
+							<dt>{does}</dt>
+							<dd>
+								<Kbd className="uppercase">{key}</Kbd>
+							</dd>
+						</div>
 					))}
-				</RadioGroup>
-			</Row>
-		</div>
+				</dl>
+			</div>
+		</>
 	);
 }
 

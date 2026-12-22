@@ -1,6 +1,6 @@
 // The screen for anyone who isn't signed in: a passkey button, and a first-time setup form
 // that takes the setup code, makes the account and adds its first passkey.
-import { useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { FingerprintIcon } from "lucide-react";
 import { useId, useState } from "react";
 
@@ -9,7 +9,7 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { claimSetup } from "@/lib/auth-client";
+import { claimSetup, isSetupOpen } from "@/lib/auth-client";
 import { authClient } from "@/lib/better-auth";
 
 function messageOf(error: unknown, fallback: string) {
@@ -24,6 +24,8 @@ export function SignInPage() {
 	const nameId = useId();
 	const emailId = useId();
 	const codeId = useId();
+
+	const setupOpen = useQuery({ queryKey: ["setup-open"], queryFn: isSetupOpen });
 
 	// Sign-in and setup finish the same way: ask who is signed in again.
 	const signedIn = () => queryClient.invalidateQueries({ queryKey: ["me"] });
@@ -134,9 +136,11 @@ export function SignInPage() {
 							<FingerprintIcon />
 							Sign in with a passkey
 						</Button>
-						<Button variant="ghost" onClick={() => setSetup(true)}>
-							First time here? Set up
-						</Button>
+						{setupOpen.data && (
+							<Button variant="ghost" onClick={() => setSetup(true)}>
+								First time here? Set up
+							</Button>
+						)}
 					</div>
 				)}
 			</div>

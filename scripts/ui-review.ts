@@ -46,6 +46,33 @@ async function switchTheme(page: Page, mode: "Dark" | "Light") {
 
 const flows: Array<Flow> = [
 	{
+		// Open an issue from the list and go back: the title glides between the two.
+		name: "open-issue",
+		run: async (page) => {
+			await page.goto("/issues");
+			await page.getByRole("heading", { level: 1 }).waitFor();
+			await page.waitForTimeout(900);
+			const list = page.getByRole("region", { name: "Issues" });
+			await list.getByRole("link", { name: /Meeting room display/ }).click();
+			await page.waitForTimeout(1200);
+			await page.getByRole("link", { name: "All issues" }).click();
+			await page.waitForTimeout(1200);
+		},
+	},
+	{
+		// Keys only: move down the list, open, edit, cancel, then start a new issue.
+		name: "keyboard",
+		run: async (page) => {
+			await page.goto("/issues");
+			await page.getByRole("heading", { level: 1 }).waitFor();
+			await page.waitForTimeout(900);
+			for (const key of ["j", "j", "j", "k", "Enter", "e", "Escape", "c"]) {
+				await page.keyboard.press(key);
+				await page.waitForTimeout(800);
+			}
+		},
+	},
+	{
 		name: "new-issue",
 		run: async (page, mobile) => {
 			await page.goto("/");
@@ -152,6 +179,12 @@ const flows: Array<Flow> = [
 				await page.waitForTimeout(500);
 				await page.getByRole("menuitem", { name: item }).click();
 				await page.waitForTimeout(1000);
+			}
+			// The toast's Undo (new in the after build).
+			const undo = page.getByRole("button", { name: "Undo" });
+			if (await undo.count()) {
+				await undo.first().click();
+				await page.waitForTimeout(1200);
 			}
 		},
 	},

@@ -1,14 +1,25 @@
 // Frame's app shell: sidebar, a quiet top bar named after the page, and the page itself.
 import { Outlet, useMatches, useParams } from "@tanstack/react-router";
-import { useEffect } from "react";
+import { lazy, Suspense, useEffect } from "react";
 
 import { AppSidebar } from "@/components/app-sidebar";
 import { NewIssueProvider } from "@/components/new-issue";
 import { SearchProvider } from "@/components/search";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { SidebarInset, SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
+import { useFirstInput } from "@/hooks/use-first-input";
 import { useScrolled } from "@/hooks/use-scrolled";
 import { useIssuesQuery } from "@/lib/issues";
+
+// Toasts only follow an action, so their code downloads at the first one.
+// If it can't download (offline, or replaced by a deploy), the app carries on without toasts.
+const Toaster = lazy(async () => {
+	try {
+		return { default: (await import("@/components/ui/toast")).Toaster };
+	} catch {
+		return { default: () => <></> };
+	}
+});
 
 export function App() {
 	const title = useMatches({
@@ -17,6 +28,8 @@ export function App() {
 
 	// The page has its own heading; the top bar repeats it only once that has scrolled away.
 	const scrolled = useScrolled(56);
+
+	const used = useFirstInput();
 
 	const issueId = useParams({ strict: false }).issueId;
 	const { data: issues, isPending } = useIssuesQuery();
@@ -47,8 +60,16 @@ export function App() {
 								</div>
 							</div>
 						</header>
-						<Outlet />
+						{/* Named for view transitions (index.css), so only the page changes and the shell holds still. */}
+						<div className="flex flex-1 flex-col [view-transition-name:page]">
+							<Outlet />
+						</div>
 					</SidebarInset>
+					{used && (
+						<Suspense>
+							<Toaster />
+						</Suspense>
+					)}
 				</SearchProvider>
 			</NewIssueProvider>
 		</SidebarProvider>

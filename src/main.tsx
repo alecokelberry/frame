@@ -3,7 +3,6 @@ import { RouterProvider } from "@tanstack/react-router";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import "./index.css";
-import { startAgent } from "./agent";
 import { meQuery } from "./lib/api";
 import { issuesQuery } from "./lib/issues";
 import { createAppRouter } from "./router";
@@ -15,9 +14,6 @@ if (!root) {
 }
 
 watchTheme();
-// Before the first render, so the bridge sees every component as it mounts.
-startAgent();
-
 const queryClient = new QueryClient({ defaultOptions: { queries: { retry: 1 } } });
 const router = createAppRouter();
 
@@ -25,7 +21,13 @@ const router = createAppRouter();
 // for the sign-in check. If nobody is signed in the issues answer 401 and are asked again
 // once someone is.
 void queryClient.prefetchQuery(meQuery);
-void queryClient.prefetchQuery({ ...issuesQuery, retry: false });
+const issues = queryClient.prefetchQuery({ ...issuesQuery, retry: false });
+
+// The agent bridge is only for AI agents, so it downloads after the first screen has its data,
+// where it can't slow that down. ui-sdk hands a late bridge the components already on screen.
+void issues.then(() =>
+	setTimeout(() => void import("./agent").then(({ startAgent }) => startAgent()), 1000),
+);
 
 createRoot(root).render(
 	<StrictMode>
