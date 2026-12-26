@@ -9,17 +9,17 @@
 	"skills": {
 		"router-query": {
 			"source": "@tanstack/react-router",
-			"version": "1.171.0",
+			"version": "1.172.1",
 			"hash": "32417e8d8bb6a967c25a90df70f7fef3d9a4dad0412ff5b7a35309053cee13a2"
 		},
 		"router-core": {
 			"source": "@tanstack/router-core",
-			"version": "1.172.0",
+			"version": "1.173.1",
 			"hash": "d956939a648f2d934b6e289ac453392f245be58e0200786b00a325440fc40b25"
 		},
 		"shadcn": {
 			"source": "shadcn-ui/ui",
-			"version": "b37b8de86abf8da35698ac8a0249118959330ed6",
+			"version": "7d685c2bd1f478c9227ccf762c5724d98d15bbcd",
 			"hash": "1dceab9e08a4ac2d1a3631855dbd9c5dc4cfdb1c0b7eb360efc9ca8e2bf6a592"
 		},
 		"cloudflare": {
@@ -119,7 +119,7 @@
 		},
 		"frontend-design": {
 			"source": "anthropics/skills",
-			"version": "c82f95bc9d46711013adb11f692bcd915f559ce0",
+			"version": "719bc4d770751e89b8937629f83a2f87bcdef070",
 			"hash": "7e9c2af00fd5b3144f49ce6fb1b16037b392ab9c2f049423b0b6114d99381ba2"
 		},
 		"accessibility": {
